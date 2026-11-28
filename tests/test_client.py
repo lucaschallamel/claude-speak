@@ -450,10 +450,12 @@ class PermissionPromptTest(TempDataTest):
         said = line.removeprefix("Claude wants to run a command: ").removesuffix(". Approve?")
         self.assertLessEqual(len(said), cs.PERMISSION_DESCRIPTION_CHARS)
         self.assertTrue(said.endswith("word"))
+        line = cs.permission_text("Bash", {"description": "x" * 200})  # no space to cut at
+        self.assertEqual(line, f"Claude wants to run a command: {'x' * cs.PERMISSION_DESCRIPTION_CHARS}. Approve?")
         self.assertEqual(cs.permission_text("Bash", {"description": "List\n  files."}),
                          "Claude wants to run a command: List files. Approve?")
 
-    def test_hook_cannot_hold_the_dialog_long(self):  # S4 finding 4: the dialog waits for the hook
+    def test_hook_timeout_is_short(self):  # S4 finding 4: a decision printed within it would still count
         hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]["PermissionRequest"]
         self.assertLessEqual(hooks[0]["hooks"][0]["timeout"], 2)
 

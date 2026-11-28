@@ -43,7 +43,7 @@ Permission prompts are where hands-free use stalls. Nothing tells you today.
 
 ## Technical Requirements
 
-- Add a `PermissionRequest` hook (matcher `*`) in `hooks/hooks.json`, routed to `claude-speak hook`, with a short timeout. The dialog waits for the hook to return, so it must stay at about 50 ms (`spawn_worker`, detached).
+- Add a `PermissionRequest` hook (matcher `*`) in `hooks/hooks.json`, routed to `claude-speak hook`, with a 2 s timeout. Claude Code shows the dialog at once and runs the hook alongside it. A decision the hook printed within its timeout would still settle the request, and one after the timeout is ignored (measured at S4). So the short timeout narrows the window in which a stray decision could count. The hook itself returns in about 50 ms (`spawn_worker`, detached).
 - In `cmd_hook`, on `PermissionRequest`: skip `AskUserQuestion`. Otherwise build the line from `tool_name` and, when present, `tool_input.description`, prefix `[fear handup]` and call `spawn_worker(..., force_full=True, priority="urgent")`. `force_full` guarantees no summary call whatever the length.
 - Write nothing to stdout on this path (AC3); a test asserts it.
 - Unchanged: a new prompt hushes the session (`UserPromptSubmit`), and the reply spoken at `Stop` replaces the prompt in the session's queue.

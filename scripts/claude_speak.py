@@ -653,15 +653,19 @@ def permission_text(tool_name, tool_input) -> str:
         # mcp__<server>__<tool>: speakable() would strip "__" as bold and run the words together.
         server, _, tool = tool_name[5:].partition("__")
         server, tool = server.replace("_", " ").strip(), tool.replace("_", " ").strip()
-        what = f"{server}: {tool}" if server and tool else f"a {server} tool" if server else "an MCP tool"
-        return f"Claude wants to use {what}. Approve?"
+        if not server:
+            return "Claude wants to use an MCP tool. Approve?"
+        if not tool:
+            return f"Claude wants to use a {server} tool. Approve?"
+        return f"Claude wants to use {server}: {tool}. Approve?"
     if tool_name != "Bash":
-        return f"Claude wants to use {tool_name.replace('_', ' ')}. Approve?"
+        return f"Claude wants to use {tool_name}. Approve?"
     description = tool_input.get("description") if isinstance(tool_input, dict) else None
     if isinstance(description, str) and description.strip():
         description = " ".join(description.split())
         if len(description) > PERMISSION_DESCRIPTION_CHARS:  # cut at a word; it is only a hint
-            description = description[:PERMISSION_DESCRIPTION_CHARS + 1].rsplit(" ", 1)[0]
+            cut = description[:PERMISSION_DESCRIPTION_CHARS + 1]
+            description = cut.rsplit(" ", 1)[0] if " " in cut else cut[:PERMISSION_DESCRIPTION_CHARS]
         return f"Claude wants to run a command: {description.removesuffix('.')}. Approve?"
     return "Claude wants to run a command. Approve?"
 
