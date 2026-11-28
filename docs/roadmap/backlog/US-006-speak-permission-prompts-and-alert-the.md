@@ -15,6 +15,7 @@ github_issue: 6
 
 > [!note]- Progress updates
 >
+> - **2026-11-28**: [S4_CODE_REVIEW] Ponytail review: 3 nice-to-have findings fixed (bc4d4bc); live check: prompts in one turn come one at a time, and the dialog does not wait for the hook (a decision within the timeout still counts), so the docs were corrected; 176 tests.
 > - **2026-11-28**: [S4_CODE_REVIEW] Fresh review PASS (1 medium, 4 low, 5 info); all mitigated at Lucas's request: MCP names spoken as words, description capped at 80 characters, wrapper stderr, hook timeout 2 s; 175 tests.
 > - **2026-11-28**: [S3_EXECUTE] PermissionRequest hook, `permission_text`, hook errors to stderr; 9 tests; live run: playback 1.1-1.4 s after the dialog (server up), auto mode raises no PermissionRequest.
 > - **2026-11-28**: [S2_PLAN] Plan written (one hook entry, one helper, one branch; 9 alternatives rejected, 9 risks guarded). AC1 reworded: playback starts within about 1 s, lead-in kept (Lucas).

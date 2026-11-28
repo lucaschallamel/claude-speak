@@ -95,6 +95,9 @@ stages:
       - 'F8-F10 (info): tests and docs accurate; AC1 rests on the S3 live run; no change'
       - 'Not covered by the review: live Claude Code handling of plain stdout or stderr from a PermissionRequest hook; a full security audit'
       - 'Tests after fixes: 175 OK (python3 -m unittest discover tests, exit 0); fixes in 544171b, reviewed at S5'
+      - 'Ponytail review on main...5e8373d (Lucas asked): Ship; 3 nice-to-have findings, all fixed at Lucas request (review, assess, mitigate all): hard cut for a description with no space (test with a 200-character word; mutation fails it), MCP branch as three plain ifs (empty-server mutation fails the test), dead underscore swap removed; fixes in bc4d4bc'
+      - 'Ponytail not-checked items measured live (Claude Code 2.1.332, tmux): two parallel Bash calls raise PermissionRequest one at a time, the second after the first dialog is answered, and both lines are spoken (3.8 s on a cold dev server, 1.25 s warm); a hook past its 2 s timeout is killed and its late deny ignored, the dialog stays'
+      - 'Correction found by the same live check: the dialog does not wait for the hook. It shows at once, hooks run alongside it, and a deny printed 1.5 s in (within a 5 s timeout) closed the dialog and the command never ran. F4 above (dialog waits) was wrong in its reason; the 2 s timeout stays because it narrows the window in which a stray decision could count. Story, CLAUDE.md and the test name corrected in bc4d4bc'
     commit: '544171b'
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
