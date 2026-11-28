@@ -15,7 +15,7 @@ github_issue: 6
 
 > [!note]- Progress updates
 >
-> - **2026-11-28**: [S3_EXECUTE] PermissionRequest hook, `permission_text`, hook errors to stderr; 10 tests; live run: playback 1.1-1.4 s after the dialog (server up), auto mode raises no PermissionRequest.
+> - **2026-11-28**: [S3_EXECUTE] PermissionRequest hook, `permission_text`, hook errors to stderr; 9 tests; live run: playback 1.1-1.4 s after the dialog (server up), auto mode raises no PermissionRequest.
 > - **2026-11-28**: [S2_PLAN] Plan written (one hook entry, one helper, one branch; 9 alternatives rejected, 9 risks guarded). AC1 reworded: playback starts within about 1 s, lead-in kept (Lucas).
 > - **2026-11-28**: [S1_KICKOFF] Notification measured at 6 s and generic; switched to an observe-only PermissionRequest hook (Lucas). ACs rewritten (AC3-AC5 added); other notification types split to US-047; points stay 2.
 > - **2026-11-28**: [S0_SELECT] Story selected, branch created, pipeline initiated (standard profile).

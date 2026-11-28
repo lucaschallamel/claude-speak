@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S3_EXECUTE
+current_stage: S4_CODE_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
@@ -58,7 +58,22 @@ stages:
       - 'Found at S2: the server lead-in (2 s after a quiet spell) delays the first word of a prompt that has no summary call; AC1 reworded to playback start (Lucas)'
       - 'Deviation from S1: AC1 wording only'
     commit: 'committed with S3'
-  S3_EXECUTE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S3_EXECUTE:
+    status: completed
+    completed_at: '2026-11-28T14:15:00Z'
+    reviewers:
+      - 'Author (Claude Code): self-review against AC1-AC5'
+    evidence:
+      - 'Code: hooks/hooks.json PermissionRequest (matcher *, timeout 5); scripts/claude_speak.py PERMISSION_CUE, permission_text(), PermissionRequest branch in cmd_hook, main() sends a hook error to stderr'
+      - 'Tests: PermissionPromptTest, 9 tests; full suite 171 tests OK (python3 -m unittest discover tests, exit 0)'
+      - 'Mutation check: each of 7 reverts fails the tests (error to stdout, AskUserQuestion skip removed, full-stop trim removed, force_full off, print in the branch, cue empty, real-process print)'
+      - 'Live run (Claude Code 2.1.332, tmux, working copy via --plugin-dir, logging player via --settings env, installed plugin disabled): hook at -0.05 s; server up: device woken at +0.12/+0.18 s, speech clip at +1.13/+1.36 s with 992/823 ms lead-in left, so first word about +2.1 s; server not running (model on disk): clip at +6.7 s; player got mood fear, gesture handup, text as AC1'
+      - 'R3 resolved: --permission-mode auto approved the command with no dialog and no PermissionRequest event; only the Stop reply was spoken'
+      - 'AC self-review: AC1 met for playback start (clip about 1.1-1.4 s, device wake 0.15 s; first word after the lead-in, as decided at S2); AC2 headless and auto-speak off tested; AC3 empty stdout and exit 0 tested in-process and in a separate interpreter, error path included; AC4 AskUserQuestion skipped, tested; AC5 cue in body and no summary, tested'
+      - 'Deviation from plan: main() error output moved to stderr for the hook command (found by the real-process test: an exception printed claude-speak: <error> to stdout); server.py docstring left unchanged to keep server.py out of the diff'
+      - 'Found, not changed (out of scope): with --plugin-dir, Claude Code sets CLAUDE_PLUGIN_DATA (claude-speak-inline), which wins over CLAUDE_SPEAK_DATA, so the CLAUDE.md dev-run advice does not apply to --plugin-dir; the first dev run downloaded the model (336 MB) into claude-speak-inline'
+      - 'Fast tier: no npm/ci:local in this repo; the unittest suite is the gate (as in earlier stories)'
+    commit: '0beb31f'
   S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
