@@ -8,7 +8,8 @@
 ## Currently working on
 
 US-034 avatar integration contract, through `/cu:pipe` (standard profile), Orca worktree
-`US-034-avatar-integration-contract`. S0-S8 done 2026-11-28; S9 close docs, then S10 PR.
+`US-034-avatar-integration-contract`: merged as PR #45 (d26b54a) on 2026-11-28; closed. Next
+story to choose.
 
 ## Current phase
 
@@ -41,8 +42,8 @@ Characters, was taken next (2026-11-28); order in `docs/ROADMAP.md`.
 
 - [ ] 0.5.0 release (end of milestone 3): bump `plugin.json`, keep `pkill` once in the update
       block for the 0.4.x server, then `claude-speak status` across a real 0.5.0 to 0.5.x update.
-- [/] US-034: S9 close docs, S10 PR; the PR body names the custom-player change (no
-      `CLAUDE_SPEAK_*` in the player env) and that a 0.4.0 server ignores the cue until 0.5.0.
+- [x] US-034: merged as PR #45 (d26b54a), CI 4/4 green; closed. The 0.5.0 release notes repeat
+      the custom-player change (no `CLAUDE_SPEAK_*` in the player env).
 - [ ] agent-avatar #16: avatar-play forwards mood and gesture from the player env; until then
       spoken replies show no mood on the avatar.
 - [ ] Then US-006 (measure the Notification delay at S1).

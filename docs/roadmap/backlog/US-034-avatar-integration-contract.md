@@ -5,7 +5,7 @@ title: 'Avatar integration contract: what each player run carries'
 epic: '4 Characters'
 priority: 'Medium'
 story_points: 3
-status: 'In Progress'
+status: 'Done'
 assignee: ''
 author: 'Claude Code'
 created: '2026-11-16'
@@ -21,6 +21,7 @@ github_issue: 34
 > - **2026-11-28**: [S3_EXECUTE] Built: player env contract in server.py, cue in the /speak body, docs/avatar-interface.md; 157 tests green, real-server smoke passed.
 > - **2026-11-28**: [S8_CAPTURE] Dev journal, memory bank (four files, archive rolled) and README review captured.
 > - **2026-11-28**: [S9_CLOSE] Close docs committed (journal, memory bank, pipeline record); AC1-AC5 ticked as verified at S7; status stays In Progress until the merge.
+> - **2026-11-28**: [S10_MERGE] PR #45 squash-merged as d26b54a after CI 4/4 green; issue #34 closed; status Done, card DONE.
 
 # US-034: Avatar integration contract: what each player run carries
 

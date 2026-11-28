@@ -29,9 +29,9 @@ methodology: continuous-flow
 
 ## DOING
 
-- [/] [[US-034-avatar-integration-contract]]
-
 ## DONE
+
+- [x] [[US-034-avatar-integration-contract]]
 
 - [x] [[US-031-settings-drift-test]]
 
