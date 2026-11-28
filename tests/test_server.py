@@ -861,6 +861,14 @@ class PlayerContractTest(unittest.TestCase):
         self.assertEqual(self.sp.playing, 0)
         self.assertIn("player failed to start", log.call_args.args[0])
 
+    @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
+    def test_a_player_that_exits_with_an_error_does_not_stop_the_utterance(self):
+        fake = self.dir / "failing_player.py"
+        fake.write_text(FAKE_PLAYER + "sys.exit(1)\n")
+        self.sp.player[2] = str(fake)
+        runs = self.run_job(server.Job("s1", THREE_CHUNKS, "bm_george", 1.0))
+        self.assertEqual([r["CLAUDE_SPEAK_CHUNK"] for r in runs], ["1", "2", "3"])
+
     def test_a_job_that_raises_does_not_stop_the_playback_loop(self):
         sp, ran = speaker(), []
 

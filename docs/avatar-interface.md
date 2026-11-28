@@ -42,7 +42,7 @@ capped at 2000 characters and the other fields at 64.
 | `CLAUDE_SPEAK_KIND`       | `speech`                                                             | `warm`   |
 | `CLAUDE_SPEAK_UTTERANCE`  | An id shared by every chunk of the utterance, kept across a resume   | empty    |
 | `CLAUDE_SPEAK_CHUNK`      | This chunk's number, from 1                                          | empty    |
-| `CLAUDE_SPEAK_CHUNKS`     | How many chunks the utterance has                                    | empty    |
+| `CLAUDE_SPEAK_CHUNKS`     | How many chunks the utterance has; all of them play unless the speech is stopped, replaced or preempted (then it resumes) | empty    |
 | `CLAUDE_SPEAK_SESSION`    | The Claude Code session id the speech came from (may be empty)      | empty    |
 | `CLAUDE_SPEAK_MOOD`       | The utterance's mood, **on chunk 1 only**; empty when there is none | empty    |
 | `CLAUDE_SPEAK_GESTURE`    | The utterance's gesture, **on chunk 1 only**; empty when none       | empty    |
@@ -78,7 +78,9 @@ in `scripts/claude_speak.py`); the server passes them on without checking them.
   server's environment, `CLAUDE_SPEAK_AVATAR_URL` included, is removed. A player that needs
   settings (an avatar URL, say) reads them under a name that does not start with
   `CLAUDE_SPEAK_`, or has them built in.
-- It does not wait for the avatar. If the player fails, that clip is not heard; the server goes
-  on with the next one.
+- It does not wait for the avatar, and it does not read the player's exit status. A player that
+  runs and exits with an error has had its clip; the server goes on with the next chunk. A
+  player that cannot start at all (missing, or refused by the system) drops the rest of that
+  utterance; the server logs it and goes on with the next utterance.
 - A server from before this contract ignores `mood`, `gesture` and `persona`, so its replies
   carry no cue. It is replaced on the next plugin version bump.
