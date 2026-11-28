@@ -45,7 +45,7 @@ Then, in the same milestone:
 
 Tell sessions apart, and give the avatar what it needs. Starts with the avatar contract.
 
-- [ ] [US-034](roadmap/backlog/US-034-avatar-integration-contract.md) ([#34](https://github.com/lucaschallamel/claude-speak/issues/34)): Avatar integration contract: what each player run carries
+- [x] [US-034](roadmap/backlog/US-034-avatar-integration-contract.md) ([#34](https://github.com/lucaschallamel/claude-speak/issues/34)): Avatar integration contract: what each player run carries
 - [ ] [US-036](roadmap/backlog/US-036-distinct-voice-per-session.md) ([#36](https://github.com/lucaschallamel/claude-speak/issues/36)): Distinct voice per session
 - [ ] [US-013](roadmap/backlog/US-013-quick-voice-switcher-that-reaches-all.md) ([#13](https://github.com/lucaschallamel/claude-speak/issues/13)): Quick voice switcher that reaches all 54 Kokoro voices
 - [ ] [US-016](roadmap/backlog/US-016-personas.md) ([#16](https://github.com/lucaschallamel/claude-speak/issues/16)): Personas: a voice, tone and avatar per session

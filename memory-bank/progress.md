@@ -17,7 +17,7 @@
   older server is replaced. Reaches installs with 0.5.0.
 - Merged to main (US-031, PR #43, 2026-11-20): `SettingsDriftTest` fails when a setting is missing from one of
   its places, a default differs, or a skill flag and the `config` parser disagree.
-- On branch, PR pending (US-034, 2026-11-28): each player run is told what it plays through
+- Merged to main (US-034, PR #45, 2026-11-28): each player run is told what it plays through
   `CLAUDE_SPEAK_*` environment variables (contract in `docs/avatar-interface.md`); spoken replies
   carry their cue in the `/speak` body; no request field or player failure stops playback.
 - 162 unit tests (15 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on

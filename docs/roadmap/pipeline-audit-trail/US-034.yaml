@@ -13,10 +13,10 @@ change_surface:
   security_sensitive: false
   compliance_sensitive: false
 current_stage: S10_MERGE
-status: active
+status: completed
 status_reason: ''
 initiated_at: '2026-11-28T12:50:03Z'
-completed_at: ''
+completed_at: '2026-11-28T13:39:04Z'
 stages:
   S0_SELECT:
     status: completed
@@ -177,16 +177,37 @@ stages:
       - 'Fast tier: python3 -m unittest discover tests: 162 OK; user-story-validator: 24/24 passed'
       - 'Closure checklist 3-8: journal exists, memory bank updated, readme-update ran, DoD verified (S7), verified_claims recorded (7, S6); items 1, 2, 9-11 belong to S10'
     commit: 'e590189'
-  S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
+  S10_MERGE:
+    status: completed
+    completed_at: '2026-11-28T13:39:04Z'
+    pr_head: 'b15ef15e3b904127bb028df589a1da1eb9d894f0'
+    pr_url: 'https://github.com/lucaschallamel/claude-speak/pull/45'
+    merge_approval:
+      quote: 'Approved, merge the PR, go back to main, close cleanly this story, and advise about the best candidate to pick up next'
+      at: '2026-11-28T13:39:02Z'
+      head: 'b15ef15e3b904127bb028df589a1da1eb9d894f0'
+    evidence:
+      - 'Battery on b15ef15 before the push: 162 passed, 0 failed, 0 skipped (numpy installed); bare CI form 162 run, 16 skipped; Python 3.10 OK, 16 skipped; ruff 0.15.4 CI select and defaults clean; story validator and pipeline audit exit 0; git diff --check clean'
+      - 'Branch pushed to origin on Lucas''s go (continue to S10)'
+      - 'PR #45 created with /cu:mr-create on Lucas''s A (gates 1-6 pass; secret scan: no keys or tokens, only the co-author noreply address and the intended "Closes #34"; private avatar repository not named)'
+      - 'CI on PR #45 at b15ef15: unittest ubuntu/macos x 3.10/3.13, 4/4 pass'
+      - 'Before merge: PR head b15ef15 = approved head; 0 behind origin/main; MERGEABLE CLEAN'
+      - 'Merged on the platform: gh pr merge 45 --squash --match-head-commit b15ef15 (repository convention) -> d26b54a51e593bd74085e0d967808ec26ee9efc9 at 2026-11-28T13:39:04Z; issue #34 closed by the merge'
+      - 'commit_count: 8'
+      - 'Changed after review: README.md, docs/avatar-interface.md, docs/dev-journal/2026/11/2026-11-28-us-034-avatar-integration-contract.md, docs/roadmap/backlog/US-034-avatar-integration-contract.md, docs/roadmap/pipeline-audit-trail/US-034.yaml, memory-bank/activeContext.md, memory-bank/archive/activeContext-archive.md, memory-bank/progress.md, memory-bank/systemPatterns.md, memory-bank/techContext.md, scripts/server.py, tests/test_server.py'
+      - 'Those changes came from: S4 fixes 68013e8 (read by the S5 review), S5 fixes 2f39dd3 (read by the S7 review at 6b09a6a), S7 fix 753c8fa (doc and one test, no runtime code), then S8-S9 capture and bookkeeping; covered by the battery and CI on b15ef15, not by a further fresh review (no runtime code changed after the S7 review)'
+      - 'Ancestry check unverified: the squash merge leaves the reviewed commits off main, so pipeline_validator verify S10_MERGE ancestry is expected to fail; recorded here, pr_head not changed (Rule 07 Control 1)'
+      - 'Post-merge close: chore/US-034-close from main d26b54a: story Done, card DONE, ROADMAP ticked, memory-bank status lines, pipeline completed; merged on the feature approval (decision of 2026-11-20: a close PR that only flips status, with CI green); the in progress label is removed when it merges'
+    commit: 'd26b54a'
 closure_checks:
-  backlog_status: { status: pending, reason: '' }
-  board_status: { status: pending, reason: '' }
+  backlog_status: { status: pass, reason: 'story status Done after the merge (close PR)' }
+  board_status: { status: pass, reason: 'card in DONE (close PR)' }
   dev_journal: { status: pass, reason: 'docs/dev-journal/2026/11/2026-11-28-us-034-avatar-integration-contract.md' }
   memory_bank: { status: pass, reason: 'activeContext.md, progress.md, systemPatterns.md, techContext.md updated; archive rolled' }
   readme_review: { status: pass, reason: '/cu:readme-update ran: 3 READMEs reviewed, nothing to update' }
   commit_evidence: { status: pass, reason: 'stage commits d9d8748 (S1), 3de39e8 (S3), 68013e8 (S4), 2f39dd3 (S5), 6b09a6a (S6), 753c8fa (S7), S9 close commit' }
-  pr_readiness: { status: pending, reason: '' }
-  pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
+  pr_readiness: { status: pass, reason: 'battery green on b15ef15, branch pushed, 0 behind main' }
+  pr_creation: { status: pass, reason: 'PR #45 https://github.com/lucaschallamel/claude-speak/pull/45' }
   deliverables_resolved: { status: pass, reason: 'AC1-AC5 verified at S7; docs/avatar-interface.md delivered; avatar side tracked as agent-avatar #16' }
   dod_verified: { status: pass, reason: 'S7 /cu:dod-verify: 0 FAIL; WARNs mitigated or closed at S8/S9' }
 quality_gates:
@@ -258,7 +279,7 @@ verified_claims:
     exit_code: 0
     scope: 'project'
     category: 'validator'
-pr_readiness: { status: pending, branch: 'lucaschallamel/US-034-avatar-integration-contract', branch_clean: false, ready_for_pr: false, evidence: [] }
+pr_readiness: { status: pass, branch: 'lucaschallamel/US-034-avatar-integration-contract', branch_clean: true, ready_for_pr: true, evidence: ['battery green on b15ef15', 'PR #45 merged as d26b54a'] }
 bypasses: []
 notes: |
   S10 checklist (from S5): the PR body names the behaviour change for custom players (no
