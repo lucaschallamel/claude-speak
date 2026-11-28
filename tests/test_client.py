@@ -477,9 +477,9 @@ class PermissionPromptTest(TempDataTest):
         import subprocess
         (self.data / "bin").mkdir()
         shutil.copy(ROOT / "bin" / "claude-speak", self.data / "bin")  # no scripts/ beside it
-        run = lambda cmd: subprocess.run(["bash", str(self.data / "bin" / "claude-speak"), cmd],
-                                         input=json.dumps(self.BASH), capture_output=True, text=True,
-                                         timeout=30)
+        def run(cmd):
+            return subprocess.run(["bash", str(self.data / "bin" / "claude-speak"), cmd],
+                                  input=json.dumps(self.BASH), capture_output=True, text=True, timeout=30)
         hook = run("hook")
         self.assertEqual((hook.returncode, hook.stdout), (0, ""))
         self.assertIn("claude_speak.py", hook.stderr)  # python3 really failed (it exits 2)
