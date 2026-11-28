@@ -47,7 +47,7 @@ capped at 2000 characters and the other fields at 64.
 | `CLAUDE_SPEAK_MOOD`       | The utterance's mood, **on chunk 1 only**; empty when there is none | empty    |
 | `CLAUDE_SPEAK_GESTURE`    | The utterance's gesture, **on chunk 1 only**; empty when none       | empty    |
 | `CLAUDE_SPEAK_PERSONA`    | The persona speaking; empty until personas exist (US-016)           | empty    |
-| `CLAUDE_SPEAK_TEXT`       | The words of this chunk, for captions                                | empty    |
+| `CLAUDE_SPEAK_TEXT`       | The words of this chunk as spoken, for captions (with another session active, chunk 1 starts with the project name) | empty    |
 | `CLAUDE_SPEAK_LEAD_IN_MS` | Silence at the start of this clip, in milliseconds                   | `0`      |
 
 Mood and gesture values come from the client's vocabulary (`AVATAR_MOODS` and `AVATAR_GESTURES`
@@ -74,6 +74,10 @@ in `scripts/claude_speak.py`); the server passes them on without checking them.
 
 - It has no avatar-specific code beyond passing these fields. It does not know where an avatar
   runs, and only the client posts `/cue`.
+- It passes no configuration of its own to the player: every `CLAUDE_SPEAK_*` variable of the
+  server's environment, `CLAUDE_SPEAK_AVATAR_URL` included, is removed. A player that needs
+  settings (an avatar URL, say) reads them under a name that does not start with
+  `CLAUDE_SPEAK_`, or has them built in.
 - It does not wait for the avatar. If the player fails, that clip is not heard; the server goes
   on with the next one.
 - A server from before this contract ignores `mood`, `gesture` and `persona`, so its replies

@@ -828,6 +828,23 @@ class PlayerContractTest(unittest.TestCase):
         self.assertEqual({r["CLAUDE_SPEAK_MOOD"] + r["CLAUDE_SPEAK_GESTURE"] for r in runs}, {""})
         self.assertEqual([r["CLAUDE_SPEAK_LEAD_IN_MS"] for r in runs], ["500", "0"])  # a resume wakes the output too
 
+    @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
+    def test_a_reply_preempted_in_run_resumes_with_the_same_utterance(self):
+        job = server.Job("s1", THREE_CHUNKS, "bm_george", 1.0, mood="happy", gesture="ok")
+        spawn = self.sp._spawn
+
+        def preempting_spawn(path, fields=server.WARM_FIELDS):
+            if fields.get("chunk") == 1:
+                job.preempt = True  # a question from another session, while chunk 1 plays
+            return spawn(path, fields)
+        self.sp._spawn = preempting_spawn
+        self.run_job(job)
+        self.assertEqual([(j.session, j.played) for j in self.sp.queue], [("s1", 1)])
+        runs = self.run_job(self.sp.queue.pop(0))
+        self.assertEqual([r["CLAUDE_SPEAK_CHUNK"] for r in runs], ["1", "2", "3"])
+        self.assertEqual({r["CLAUDE_SPEAK_UTTERANCE"] for r in runs}, {job.utterance})
+        self.assertEqual([r["CLAUDE_SPEAK_MOOD"] for r in runs], ["happy", "", ""])
+
     def test_a_warm_run_is_marked_and_carries_nothing_else(self):
         self.sp.silence, self.sp.closed = self.dir / "silence.wav", False
         self.sp.silence.write_bytes(b"")

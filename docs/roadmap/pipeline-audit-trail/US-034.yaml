@@ -73,8 +73,29 @@ stages:
       - 'Real-server smoke (dev data dir, models linked, fake player via CLAUDE_SPEAK_PLAYER): 2 runs, same utterance id, chunk 1/2 and 2/2, mood happy and gesture thumbup on chunk 1 only, LEAD_IN_MS 2000 then 0; CLAUDE_SPEAK_DATA, CLAUDE_SPEAK_PLAYER and CLAUDE_SPEAK_AVATAR_URL absent from the player env'
       - 'Deviation log: none from S2; valid_cue() added to keep the vocabulary check in one place'
       - 'Not covered: a warm run through a real server (unit-tested only); the avatar side (agent-avatar #16)'
+    commit: '3de39e8'
+  S4_CODE_REVIEW:
+    status: in_progress
+    completed_at: ''
+    reviewed_commit: '3de39e8ffc1a55b1503221118280d332dedabbf5'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/quality-review.md, fresh-context-review.md, story, git diff main...3de39e8, CLAUDE.md, test suite; Verdict dictated: no'
+      - 'Author pass after the fresh report'
+    evidence:
+      - 'Delegated to /cu:quality-review (fresh reviewer): **Overall Status**: PASS'
+      - 'Findings: 0 critical, 0 high, 0 medium, 2 low, 7 info (6 fresh, 3 author)'
+      - 'User disposition: review, assess and mitigate all findings and risks'
+      - 'F1 (low) fixed: docs/avatar-interface.md says the player gets no CLAUDE_SPEAK_* config, CLAUDE_SPEAK_AVATAR_URL included, and must read settings under another name'
+      - 'F2 (low) fixed: PlayerContractTest.test_a_reply_preempted_in_run_resumes_with_the_same_utterance drives a real preemption through _run with the real subprocess player (chunks 1, 2, 3; one utterance id; cue on chunk 1 only); mutation (resume drops the id) makes it fail; 25 consecutive runs of PlayerContractTest, 0 failures'
+      - 'F3 (info) fixed: lead_in_ms guarded against rate 0'
+      - 'F4 (info) no change: checked, a stored clip is whole, so its replay never synthesises with the empty voice'
+      - 'F5 (info) no change: version bump belongs to the 0.5.0 release (project rule)'
+      - 'F6 (info) no change: diff is additive, client stays stdlib only'
+      - 'F7 (info) fixed: TEXT row says the words are as spoken, project-name prefix included when another session is active'
+      - 'F8 (info) fixed: _spawn defaults fields to WARM_FIELDS instead of treating falsy fields as warm'
+      - 'F9 (info) no change: S3 commit type feat instead of docs(...) complete S3; squash merge makes it moot'
+      - 'python3 -m unittest discover tests: Ran 158 tests, OK'
     commit: ''
-  S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }

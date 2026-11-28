@@ -388,15 +388,15 @@ class Speaker:
         if self.warm_proc and self.warm_proc.poll() is None:
             self.warm_proc.terminate()
 
-    def _spawn(self, path: Path | str, fields: dict | None = None) -> subprocess.Popen:
-        """Start the player, telling it fields (PLAYER_FIELDS; a warm run without them); call
+    def _spawn(self, path: Path | str, fields: dict = WARM_FIELDS) -> subprocess.Popen:
+        """Start the player, telling it fields (PLAYER_FIELDS; by default a warm run); call
         with state_lock held."""
         now = time.time()
         if self.playing == 0 and now - self.quiet_since > STAY_AWAKE:
             self.awake_since = now
         self.playing += 1
         return subprocess.Popen(self.player + [str(path)],
-                                env=player_env(os.environ, fields or WARM_FIELDS),
+                                env=player_env(os.environ, fields),
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def _reap(self, proc: subprocess.Popen) -> None:
@@ -629,7 +629,7 @@ class Speaker:
                     fields = {"kind": "speech", "utterance": job.utterance, "chunk": n,
                               "chunks": total, "session": job.session, "persona": job.persona,
                               "text": pieces[n - 1] if n <= len(pieces) else "",
-                              "lead_in_ms": round(lead * 1000 / rate)}
+                              "lead_in_ms": round(lead * 1000 / rate) if rate else 0}
                     if n == 1:  # the cue applies once per utterance; a resume never repeats it
                         fields.update(mood=job.mood, gesture=job.gesture)
                     fd, path = tempfile.mkstemp(prefix="claude-speak-", suffix=".wav")
