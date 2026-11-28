@@ -1,0 +1,78 @@
+schema_version: 2
+story_id: US-006
+story_path: docs/roadmap/backlog/US-006-speak-permission-prompts-and-alert-the.md
+github_issue: 'lucaschallamel/claude-speak#6'
+feature_branch: lucaschallamel/US-006-speak-permission-prompts-and-alert-the
+worktree: ~/orca/workspaces/claude-speak/US-006-speak-permission-prompts-and-alert-the
+review_profile: standard
+change_surface:
+  code: true
+  docs: true
+  tests: true
+  architecture: false
+  security_sensitive: false
+  compliance_sensitive: false
+current_stage: S2_PLAN
+status: active
+status_reason: ''
+initiated_at: '2026-11-28T13:45:50Z'
+completed_at: ''
+stages:
+  S0_SELECT:
+    status: completed
+    completed_at: '2026-11-28T13:45:50Z'
+    evidence:
+      - 'Orca worktree US-006-speak-permission-prompts-and-alert-the on branch lucaschallamel/US-006-speak-permission-prompts-and-alert-the, cut from main f4ca175 (Orca branch name kept; it carries the story ID)'
+      - 'Story status Draft -> In Progress; progress entry added; Kanban card TODO -> DOING'
+      - 'Label in progress added to issue #6 (standing decision of 2026-11-20)'
+      - 'pipeline_validator audit at init: passed (US-004, US-005, US-030, US-031, US-034), exit 0'
+      - 'Review profile standard (2 points; new Notification hook and an avatar cue); security_sensitive false pending S1 (diff will touch hooks/hooks.json and scripts/claude_speak.py, on the trust-boundary list)'
+    commit: 'S0 changes committed with S1'
+  S1_KICKOFF:
+    status: completed
+    completed_at: '2026-11-28T14:10:00Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:story-kickoff'
+      - 'Lucas: four decisions via AskUserQuestion (observe-only PermissionRequest; other notification types to #47; tool + description wording; clearing deferred to the avatar story), all the recommended options'
+    evidence:
+      - 'Issue #6 re-read 2026-11-28: two comments (2026-11-07 decisions, 2026-11-16 backlog review), both already in the story file'
+      - 'Measurement on a real interactive session (Claude Code 2.1.332, tmux, throwaway logging hook): Notification permission_prompt at +6.0 s after the dialog with a generic message; PermissionRequest at -0.012 s with tool_name and tool_input; no Notification when answered within 1.5 s; AskUserQuestion raises PermissionRequest and Notification'
+      - 'Kickoff artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-006-s1-kickoff.md'
+      - 'Challenge log: 6 entries (standard minimum 3); 5 resolved, 1 open (auto mode and PermissionRequest, measured at S3)'
+      - 'Story file updated: AC1 measured from the dialog, wording set; AC2 adds auto-speak off; AC3 (observe-only), AC4 (AskUserQuestion once) and AC5 (cue in body, no summary) added; technical requirements, check-first results and S1 decisions rewritten'
+      - 'Story points re-estimated: stay at 2'
+      - 'Follow-up filed: #47 (US-047, milestone 3), story file, TODO card and ROADMAP line added'
+      - 'Decisions posted on issue #6'
+      - 'Security: proposed not security-sensitive; trust boundary touched (hooks/hooks.json, scripts/claude_speak.py); control is AC3 (no stdout, exit 0), stated at S5'
+    commit: ''
+  S2_PLAN: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S3_EXECUTE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
+  S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
+closure_checks:
+  backlog_status: { status: pending, reason: '' }
+  board_status: { status: pending, reason: '' }
+  dev_journal: { status: pending, reason: '' }
+  memory_bank: { status: pending, reason: '' }
+  readme_review: { status: pending, reason: '' }
+  commit_evidence: { status: pending, reason: '' }
+  pr_readiness: { status: pending, reason: '' }
+  pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
+  deliverables_resolved: { status: pending, reason: '' }
+  dod_verified: { status: pending, reason: '' }
+quality_gates:
+  lint: { status: pending, evidence: '' }
+  unit_tests: { status: pending, evidence: '' }
+  integration_tests: { status: pending, evidence: '' }
+  functional_tests: { status: pending, evidence: '' }
+  docs_quality: { status: pending, evidence: '' }
+  validators: { status: pending, evidence: '' }
+verified_claims: []
+pr_readiness: { status: pending, branch: '', branch_clean: false, ready_for_pr: false, evidence: [] }
+bypasses: []
+notes: ''

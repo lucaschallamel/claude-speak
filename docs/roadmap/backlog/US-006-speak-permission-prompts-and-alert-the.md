@@ -5,16 +5,18 @@ title: 'Speak permission prompts and alert the avatar'
 epic: '3 Smarter speech'
 priority: 'High'
 story_points: 2
-status: 'Draft'
+status: 'In Progress'
 assignee: ''
 author: 'Claude Code'
 created: '2026-11-07'
-last_modified: '2026-11-16'
+last_modified: '2026-11-28'
 github_issue: 6
 ---
 
 > [!note]- Progress updates
 >
+> - **2026-11-28**: [S1_KICKOFF] Notification measured at 6 s and generic; switched to an observe-only PermissionRequest hook (Lucas). ACs rewritten (AC3-AC5 added); other notification types split to US-047; points stay 2.
+> - **2026-11-28**: [S0_SELECT] Story selected, branch created, pipeline initiated (standard profile).
 > - **2026-11-16**: Backlog review: Kept, first story of the next release. Priority High.
 > - **2026-11-14**: Story file created from GitHub issue #6 (filed 2026-11-07); status Draft.
 
@@ -24,24 +26,47 @@ github_issue: 6
 
 ## Story Overview
 
-When Claude waits for permission, say so aloud, e.g. "Claude wants to run a Bash command, approve?". The avatar also shows an attention state.
+When Claude waits for permission, say so aloud, e.g. "Claude wants to run a command: Create empty file. Approve?". The avatar also shows an attention state.
 
 Permission prompts are where hands-free use stalls. Nothing tells you today.
 
 ## Acceptance Criteria
 
-- [ ] **AC1**: A permission prompt is heard within about 1 s of the notification.
-- [ ] **AC2**: Nothing is spoken when the session is headless.
+- [ ] **AC1**: A permission prompt is heard within about 1 s of the dialog appearing. The line names the tool and, for Bash, the command's own description, then asks to approve: "Claude wants to run a command: Create empty probe-marker.txt. Approve?", or "Claude wants to use Edit. Approve?" for other tools. The raw command is never read aloud.
+- [ ] **AC2**: Nothing is spoken when the session is headless (`CLAUDE_CODE_ENTRYPOINT=sdk*` without `CLAUDE_SPEAK_HEADLESS=1`), or when auto-speak is off.
+- [ ] **AC3**: The hook only observes. It prints nothing on stdout and exits 0, so Claude Code always shows its own dialog and never takes an approval or denial from claude-speak.
+- [ ] **AC4**: An `AskUserQuestion` call is spoken once, by the existing `PreToolUse` path, not again by the permission path.
+- [ ] **AC5**: The spoken prompt carries the `[fear handup]` cue in the `/speak` body (US-034 contract), so the player gets mood `fear` and gesture `handup` on chunk 1. No summary call is made.
 
 ## Technical Requirements
 
-- Add a `Notification` hook. When `notification_type` is `permission_prompt`, speak `message` directly, with no summary call so it stays fast, at the highest priority (see priority lanes).
-- An `idle_prompt` setting, off by default.
-- Send an attention cue, e.g. `[fear handup]`, to `CLAUDE_SPEAK_AVATAR_URL`. The avatar side (eye contact, highlighted border until answered) is a matching story in the avatar repo. The next `UserPromptSubmit` or tool event clears it.
+- Add a `PermissionRequest` hook (matcher `*`) in `hooks/hooks.json`, routed to `claude-speak hook`, with a short timeout. The dialog waits for the hook to return, so it must stay at about 50 ms (`spawn_worker`, detached).
+- In `cmd_hook`, on `PermissionRequest`: skip `AskUserQuestion`. Otherwise build the line from `tool_name` and, when present, `tool_input.description`, prefix `[fear handup]` and call `spawn_worker(..., force_full=True, priority="urgent")`. `force_full` guarantees no summary call whatever the length.
+- Write nothing to stdout on this path (AC3); a test asserts it.
+- Unchanged: a new prompt hushes the session (`UserPromptSubmit`), and the reply spoken at `Stop` replaces the prompt in the session's queue.
 
-## Check first
+## Check first (done at S1, 2026-11-28)
 
-The `Notification` payload fields for the installed Claude Code version.
+Measured with a throwaway logging hook on a real interactive session (Claude Code 2.1.332, driven in tmux; installed claude-speak silenced with `CLAUDE_SPEAK_NESTED=1`):
+
+| Event | Time relative to the dialog | Payload |
+| --- | --- | --- |
+| `PreToolUse` | -0.06 to -0.20 s | `tool_name`, `tool_input` |
+| `PermissionRequest` | -0.012 s | `tool_name`, `tool_input`, `permission_mode` |
+| `Notification` (`permission_prompt`) | +6.0 s | `message` "Claude needs your permission", no tool name |
+
+- `Notification` is not fired when the prompt is answered within the 6 s.
+- `AskUserQuestion` raises `PermissionRequest` and, 6 s later, `Notification` (`permission_prompt`).
+
+`Notification` misses AC1 and cannot tell an `AskUserQuestion` from a tool permission, so it would speak questions twice.
+
+## Decisions (S1, 2026-11-28, Lucas)
+
+- Speak permission prompts from an observe-only `PermissionRequest` hook. This reopens the 2026-11-07 decision only for observing: the hook never returns a decision, and voice approval stays out of scope.
+- `elicitation_dialog` and `agent_needs_input` move to a follow-up story, US-047 (#47), to be measured there.
+- Wording: tool name plus Bash's `description` field; never the raw command.
+- Clearing the avatar's attention state is deferred to the avatar's sticky-outline story, which needs the clear signal. claude-speak only sends the cue with the spoken prompt.
+- No `idle_prompt` setting (backlog review). Story points stay at 2.
 
 ## Settled decisions (from the issue thread)
 
