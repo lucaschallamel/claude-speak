@@ -15,6 +15,8 @@ github_issue: 6
 
 > [!note]- Progress updates
 >
+> - **2026-11-28**: [S3_EXECUTE] PermissionRequest hook, `permission_text`, hook errors to stderr; 10 tests; live run: playback 1.1-1.4 s after the dialog (server up), auto mode raises no PermissionRequest.
+> - **2026-11-28**: [S2_PLAN] Plan written (one hook entry, one helper, one branch; 9 alternatives rejected, 9 risks guarded). AC1 reworded: playback starts within about 1 s, lead-in kept (Lucas).
 > - **2026-11-28**: [S1_KICKOFF] Notification measured at 6 s and generic; switched to an observe-only PermissionRequest hook (Lucas). ACs rewritten (AC3-AC5 added); other notification types split to US-047; points stay 2.
 > - **2026-11-28**: [S0_SELECT] Story selected, branch created, pipeline initiated (standard profile).
 > - **2026-11-16**: Backlog review: Kept, first story of the next release. Priority High.
@@ -32,7 +34,7 @@ Permission prompts are where hands-free use stalls. Nothing tells you today.
 
 ## Acceptance Criteria
 
-- [ ] **AC1**: A permission prompt is heard within about 1 s of the dialog appearing. The line names the tool and, for Bash, the command's own description, then asks to approve: "Claude wants to run a command: Create empty probe-marker.txt. Approve?", or "Claude wants to use Edit. Approve?" for other tools. The raw command is never read aloud.
+- [ ] **AC1**: Playback of a permission prompt starts within about 1 s of the dialog appearing (server up). After a quiet spell the first word follows `CLAUDE_SPEAK_LEAD_IN` of silence (default 2 s, lower it for wired speakers), so a sleeping Bluetooth device does not lose the start. The line names the tool and, for Bash, the command's own description, then asks to approve: "Claude wants to run a command: Create empty probe-marker.txt. Approve?", or "Claude wants to use Edit. Approve?" for other tools. The raw command is never read aloud.
 - [ ] **AC2**: Nothing is spoken when the session is headless (`CLAUDE_CODE_ENTRYPOINT=sdk*` without `CLAUDE_SPEAK_HEADLESS=1`), or when auto-speak is off.
 - [ ] **AC3**: The hook only observes. It prints nothing on stdout and exits 0, so Claude Code always shows its own dialog and never takes an approval or denial from claude-speak.
 - [ ] **AC4**: An `AskUserQuestion` call is spoken once, by the existing `PreToolUse` path, not again by the permission path.
@@ -67,6 +69,7 @@ Measured with a throwaway logging hook on a real interactive session (Claude Cod
 - Wording: tool name plus Bash's `description` field; never the raw command.
 - Clearing the avatar's attention state is deferred to the avatar's sticky-outline story, which needs the clear signal. claude-speak only sends the cue with the spoken prompt.
 - No `idle_prompt` setting (backlog review). Story points stay at 2.
+- S2: the server's lead-in stays as it is. AC1 measures the start of playback; the first word follows the lead-in after a quiet spell (Lucas).
 
 ## Settled decisions (from the issue thread)
 

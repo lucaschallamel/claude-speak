@@ -198,6 +198,11 @@ The client (`scripts/claude_speak.py`) is stdlib-only Python. The voice server (
 - **Questions are spoken**: when Claude asks you a question with options (`AskUserQuestion`),
   a `PreToolUse` hook reads it out, including the recommended option, since `Stop` doesn't
   fire until you answer.
+- **Permission prompts are spoken**: when Claude waits for your permission, a
+  `PermissionRequest` hook says which tool, and for Bash the command's own description (never
+  the command itself), e.g. "Claude wants to run a command: Create the build folder. Approve?".
+  The hook only listens: it never approves or denies anything. After a quiet spell the first
+  word follows `CLAUDE_SPEAK_LEAD_IN` of silence (2 s); lower it for wired speakers.
 - **Avatar cues**: the summary starts with a `[mood gesture]` cue that is never spoken. It
   reaches the player with the first clip of the reply, so a
   [TalkingHead](https://github.com/met4citizen/TalkingHead) avatar can act it out as the words

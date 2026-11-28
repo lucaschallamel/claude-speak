@@ -7,9 +7,9 @@
 
 ## Currently working on
 
-US-034 avatar integration contract, through `/cu:pipe` (standard profile), Orca worktree
-`US-034-avatar-integration-contract`: merged as PR #45 (d26b54a) on 2026-11-28; closed. Next
-story to choose.
+US-006 speak permission prompts, through `/cu:pipe` (standard profile), Orca worktree
+`US-006-speak-permission-prompts-and-alert-the`: S3 done (observe-only `PermissionRequest`
+hook). US-034 merged as PR #45 (d26b54a) and closed earlier the same day.
 
 ## Current phase
 

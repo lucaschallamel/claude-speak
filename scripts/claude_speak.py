@@ -63,6 +63,8 @@ TRANSCRIPT_TAIL = 256 * 1024
 AVATAR_MOODS = ("neutral", "happy", "love", "sad", "angry", "fear", "disgust")
 AVATAR_GESTURES = ("none", "handup", "index", "ok", "thumbup", "thumbdown", "side", "shrug", "namaste")
 CUE = re.compile(r"^\s*\[(\w+)\s+(\w+)\]\s*")
+# Avatar cue sent with a spoken permission prompt.
+PERMISSION_CUE = "[fear handup]"
 
 SUMMARY_PROMPT = (
     "You are the voice of a coding assistant. The user message contains, inside "
@@ -640,6 +642,19 @@ def question_text(tool_input: dict) -> str:
     return "\n".join(lines)
 
 
+def permission_text(tool_name, tool_input) -> str:
+    """What to say when Claude waits for permission: the tool, and for Bash its own
+    description of the command. Never the raw command, which may hold secrets."""
+    if not isinstance(tool_name, str) or not tool_name:
+        return "Claude needs your permission. Approve?"
+    if tool_name != "Bash":
+        return f"Claude wants to use {tool_name}. Approve?"
+    description = tool_input.get("description") if isinstance(tool_input, dict) else None
+    if isinstance(description, str) and description.strip():
+        return f"Claude wants to run a command: {description.strip().removesuffix('.')}. Approve?"
+    return "Claude wants to run a command. Approve?"
+
+
 def log_error(data: Path, message: str) -> None:
     with open(data / "claude-speak.log", "a") as fh:
         fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {message}\n")
@@ -706,6 +721,14 @@ def cmd_hook(args) -> None:
         if (transcript and Path(transcript).exists()
                 and _as_bool(os.environ.get("CLAUDE_SPEAK_INTERJECT", "1"))):
             maybe_interject(data, session_id, Path(transcript), settings, label)
+        return
+    if event.get("hook_event_name") == "PermissionRequest":
+        # Observe only: print nothing and exit 0, so Claude Code shows its own dialog and
+        # never reads an approval or a denial from this hook.
+        if event.get("tool_name") != "AskUserQuestion":  # PreToolUse already speaks it
+            text = permission_text(event.get("tool_name"), event.get("tool_input"))
+            spawn_worker(data, f"{PERMISSION_CUE} {text}", settings, force_full=True,
+                         session=session_id, label=label, priority="urgent")
         return
     if event.get("hook_event_name") == "PreToolUse":
         # A question to the user doesn't end the turn, so Stop won't speak it.
@@ -1032,8 +1055,9 @@ def main() -> None:
     try:
         handler(args)
     except Exception as exc:
-        # Never fail a hook or a skill render over speech.
-        print(f"claude-speak: {exc}")
+        # Never fail a hook or a skill render over speech. A hook keeps stdout empty: Claude Code
+        # reads a hook's stdout (PermissionRequest: as a decision), stderr of an exit 0 it ignores.
+        print(f"claude-speak: {exc}", file=sys.stderr if args.cmd == "hook" else sys.stdout)
         if args.cmd in ("say", "setup"):
             sys.exit(1)
 

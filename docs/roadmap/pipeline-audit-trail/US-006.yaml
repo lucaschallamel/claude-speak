@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S2_PLAN
+current_stage: S3_EXECUTE
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
@@ -44,8 +44,20 @@ stages:
       - 'Follow-up filed: #47 (US-047, milestone 3), story file, TODO card and ROADMAP line added'
       - 'Decisions posted on issue #6'
       - 'Security: proposed not security-sensitive; trust boundary touched (hooks/hooks.json, scripts/claude_speak.py); control is AC3 (no stdout, exit 0), stated at S5'
-    commit: ''
-  S2_PLAN: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+    commit: '314509f'
+  S2_PLAN:
+    status: completed
+    completed_at: '2026-11-28T14:25:00Z'
+    reviewers:
+      - 'Author (Claude Code)'
+      - 'Lucas: lead-in decision via AskUserQuestion (keep CLAUDE_SPEAK_LEAD_IN, reword AC1), the recommended option'
+    evidence:
+      - 'Plan artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-006-s2-plan.md'
+      - 'Alternatives: 9 considered (Notification, both hooks de-duplicated, PreToolUse guess, /cue, permission_suggestions, raw command, shorter urgent lead-in, an off setting, prepare without force_full); all rejected with reasons'
+      - 'What could go wrong: 9 risks with guards (stdout or exit 2 read as a decision, hook stall, auto mode, stale line after an answer, two sessions, avatar gap, odd payload, upstream friction, lead-in)'
+      - 'Found at S2: the server lead-in (2 s after a quiet spell) delays the first word of a prompt that has no summary call; AC1 reworded to playback start (Lucas)'
+      - 'Deviation from S1: AC1 wording only'
+    commit: 'committed with S3'
   S3_EXECUTE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
