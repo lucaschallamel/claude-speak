@@ -1,0 +1,76 @@
+schema_version: 2
+story_id: US-034
+story_path: docs/roadmap/backlog/US-034-avatar-integration-contract.md
+github_issue: 'lucaschallamel/claude-speak#34'
+feature_branch: lucaschallamel/US-034-avatar-integration-contract
+worktree: ~/orca/workspaces/claude-speak/US-034-avatar-integration-contract
+review_profile: standard
+change_surface:
+  code: true
+  docs: true
+  tests: true
+  architecture: true
+  security_sensitive: false
+  compliance_sensitive: false
+current_stage: S2_PLAN
+status: active
+status_reason: ''
+initiated_at: '2026-11-28T12:50:03Z'
+completed_at: ''
+stages:
+  S0_SELECT:
+    status: completed
+    completed_at: '2026-11-28T12:50:03Z'
+    evidence:
+      - 'Orca worktree US-034-avatar-integration-contract on branch lucaschallamel/US-034-avatar-integration-contract, cut from main d480bb3 (Orca branch name kept; it carries the story ID)'
+      - 'Story status Draft -> In Progress; progress entry added; Kanban card TODO -> DOING'
+      - 'Label in progress added to issue #34 (standing decision of 2026-11-20)'
+      - 'pipeline_validator audit at init: passed (US-004, US-005, US-030, US-031), exit 0'
+      - 'Review profile standard (3 points; server env contract, /speak body and a new doc); security_sensitive false pending S1 (diff touches scripts/server.py, on the trust-boundary list)'
+    commit: 'S0 changes committed with S1'
+  S1_KICKOFF:
+    status: completed
+    completed_at: '2026-11-28T12:55:37Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:story-kickoff'
+      - 'Lucas: three decisions via AskUserQuestion (switch /cue now; reserve persona; cue on chunk 1 only), all the recommended options'
+    evidence:
+      - 'Issue #34 re-read 2026-11-28: no comments before kickoff'
+      - 'Kickoff artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-034-s1-kickoff.md'
+      - 'Challenge log: 6 entries (standard minimum 3); all resolved'
+      - 'Story file updated: AC1 lists the fields; AC2 and AC3 sharpened; AC4 (replay) and AC5 (client body, no /cue, env stripped) added; technical requirements and decisions section rewritten'
+      - 'Story points re-estimated: stay at 3'
+      - 'Decisions posted on issue #34 (comment 7239562096); avatar-side story filed as agent-avatar #16 (private, not linked from the public issue)'
+      - 'Security: not security-sensitive (local Unix socket, Popen list args, no shell); trust boundary touched (scripts/server.py, scripts/claude_speak.py), stated at S5'
+    commit: ''
+  S2_PLAN: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S3_EXECUTE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
+  S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
+closure_checks:
+  backlog_status: { status: pending, reason: '' }
+  board_status: { status: pending, reason: '' }
+  dev_journal: { status: pending, reason: '' }
+  memory_bank: { status: pending, reason: '' }
+  readme_review: { status: pending, reason: '' }
+  commit_evidence: { status: pending, reason: '' }
+  pr_readiness: { status: pending, reason: '' }
+  pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
+  deliverables_resolved: { status: pending, reason: '' }
+  dod_verified: { status: pending, reason: '' }
+quality_gates:
+  lint: { status: pending, evidence: '' }
+  unit_tests: { status: pending, evidence: '' }
+  integration_tests: { status: pending, evidence: '' }
+  functional_tests: { status: pending, evidence: '' }
+  docs_quality: { status: pending, evidence: '' }
+  validators: { status: pending, evidence: '' }
+verified_claims: []
+pr_readiness: { status: pending, branch: 'lucaschallamel/US-034-avatar-integration-contract', branch_clean: false, ready_for_pr: false, evidence: [] }
+bypasses: []
+notes: ''

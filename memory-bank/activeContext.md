@@ -5,6 +5,11 @@
 **Purpose**: the current focus. Rolling: keep the last one or two sessions, move older ones to
 [archive/](archive/activeContext-archive.md).
 
+## Currently working on
+
+US-034 avatar integration contract, through `/cu:pipe` (standard profile), Orca worktree
+`US-034-avatar-integration-contract`. S1 done 2026-11-28.
+
 ## Current phase
 
 Milestone 2 Quiet shipped as v0.4.0 (2026-11-15). Backlog reviewed on 2026-11-16: milestone 4
