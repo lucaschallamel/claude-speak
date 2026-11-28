@@ -9,5 +9,5 @@ elif command -v uv >/dev/null 2>&1; then
   exec uv run --quiet --no-project --python ">=3.10" "$root/scripts/claude_speak.py" "$@"
 fi
 
-echo "claude-speak: needs python3 or uv on PATH (https://docs.astral.sh/uv/)"
+echo "claude-speak: needs python3 or uv on PATH (https://docs.astral.sh/uv/)" >&2  # a hook keeps stdout empty
 exit 0

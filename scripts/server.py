@@ -11,8 +11,8 @@ Listens for HTTP on a unix socket in the data dir. Speech from different
 sessions is queued; a new /speak from the same session replaces its older one.
 Exits by itself after a period with nothing to do.
 
-Speech plays in lanes: a replay first, then "urgent" (questions), "normal" (replies),
-"low" (status lines), first come first served within a lane. Speech from another
+Speech plays in lanes: a replay first, then "urgent" (questions, permission prompts),
+"normal" (replies), "low" (status lines), first come first served within a lane. Speech from another
 session in a higher lane cuts a status line at once and a reply at its next chunk;
 the reply resumes afterwards. A status line not started 5 s after "at" is dropped.
 

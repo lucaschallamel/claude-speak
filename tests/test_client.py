@@ -436,6 +436,40 @@ class PermissionPromptTest(TempDataTest):
         self.assertEqual(cs.permission_text("Bash", ["not", "a", "dict"]), "Claude wants to run a command. Approve?")
         self.assertEqual(cs.permission_text("Bash", {"description": 3}), "Claude wants to run a command. Approve?")
 
+    def test_mcp_tool_names_are_spoken_as_words(self):  # S4 finding 1
+        cases = {"mcp__github__create_issue": "Claude wants to use github: create issue. Approve?",
+                 "mcp__plugin_figma_figma__use": "Claude wants to use plugin figma figma: use. Approve?",
+                 "mcp__github": "Claude wants to use a github tool. Approve?",
+                 "mcp__": "Claude wants to use an MCP tool. Approve?"}
+        for name, line in cases.items():
+            self.assertEqual(cs.permission_text(name, {}), line)
+            self.assertEqual(cs.speakable(line), line)  # nothing is stripped on the way to the voice
+
+    def test_long_description_is_cut_at_a_word(self):  # S4 finding 2
+        line = cs.permission_text("Bash", {"description": "word " * 40})
+        said = line.removeprefix("Claude wants to run a command: ").removesuffix(". Approve?")
+        self.assertLessEqual(len(said), cs.PERMISSION_DESCRIPTION_CHARS)
+        self.assertTrue(said.endswith("word"))
+        self.assertEqual(cs.permission_text("Bash", {"description": "List\n  files."}),
+                         "Claude wants to run a command: List files. Approve?")
+
+    def test_hook_cannot_hold_the_dialog_long(self):  # S4 finding 4: the dialog waits for the hook
+        hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]["PermissionRequest"]
+        self.assertLessEqual(hooks[0]["hooks"][0]["timeout"], 2)
+
+    def test_wrapper_without_python_keeps_stdout_empty(self):  # S4 finding 3
+        import shutil
+        import subprocess
+        bindir = self.data / "bin"
+        bindir.mkdir()
+        for tool in ("bash", "dirname"):  # what the wrapper needs, without python3 or uv
+            (bindir / tool).symlink_to(shutil.which(tool))
+        proc = subprocess.run([str(bindir / "bash"), str(ROOT / "bin" / "claude-speak"), "hook"],
+                              input=json.dumps(self.BASH), capture_output=True, text=True,
+                              env={"PATH": str(bindir)}, timeout=30)
+        self.assertEqual((proc.returncode, proc.stdout), (0, ""))
+        self.assertIn("needs python3 or uv", proc.stderr)
+
     def test_raw_command_is_never_spoken(self):
         self.assertNotIn("secret", cs.permission_text("Bash", {"command": "export TOKEN=secret",
                                                                "description": "Set a token"}))

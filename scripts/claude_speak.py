@@ -65,6 +65,8 @@ AVATAR_GESTURES = ("none", "handup", "index", "ok", "thumbup", "thumbdown", "sid
 CUE = re.compile(r"^\s*\[(\w+)\s+(\w+)\]\s*")
 # Avatar cue sent with a spoken permission prompt.
 PERMISSION_CUE = "[fear handup]"
+# Longest Bash description read out in a permission prompt; it is Claude's own words.
+PERMISSION_DESCRIPTION_CHARS = 80
 
 SUMMARY_PROMPT = (
     "You are the voice of a coding assistant. The user message contains, inside "
@@ -647,11 +649,20 @@ def permission_text(tool_name, tool_input) -> str:
     description of the command. Never the raw command, which may hold secrets."""
     if not isinstance(tool_name, str) or not tool_name:
         return "Claude needs your permission. Approve?"
+    if tool_name.startswith("mcp__"):
+        # mcp__<server>__<tool>: speakable() would strip "__" as bold and run the words together.
+        server, _, tool = tool_name[5:].partition("__")
+        server, tool = server.replace("_", " ").strip(), tool.replace("_", " ").strip()
+        what = f"{server}: {tool}" if server and tool else f"a {server} tool" if server else "an MCP tool"
+        return f"Claude wants to use {what}. Approve?"
     if tool_name != "Bash":
-        return f"Claude wants to use {tool_name}. Approve?"
+        return f"Claude wants to use {tool_name.replace('_', ' ')}. Approve?"
     description = tool_input.get("description") if isinstance(tool_input, dict) else None
     if isinstance(description, str) and description.strip():
-        return f"Claude wants to run a command: {description.strip().removesuffix('.')}. Approve?"
+        description = " ".join(description.split())
+        if len(description) > PERMISSION_DESCRIPTION_CHARS:  # cut at a word; it is only a hint
+            description = description[:PERMISSION_DESCRIPTION_CHARS + 1].rsplit(" ", 1)[0]
+        return f"Claude wants to run a command: {description.removesuffix('.')}. Approve?"
     return "Claude wants to run a command. Approve?"
 
 
@@ -1049,6 +1060,8 @@ def main() -> None:
     p.add_argument("--data-dir")
     p.add_argument("--session")
 
+    # The hook command line must always parse: argparse exits 2 on an error, and exit 2 from a
+    # PermissionRequest hook denies the tool.
     args, _unknown = parser.parse_known_args()
     handler = {"hook": cmd_hook, "_worker": cmd_worker, "speak": cmd_speak, "rephrase": cmd_rephrase, "auto": cmd_auto,
                "config": cmd_config, "say": cmd_say, "stop": cmd_stop, "status": cmd_status, "setup": cmd_setup, "again": cmd_again}[args.cmd]

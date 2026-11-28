@@ -13,7 +13,7 @@ No build step or linter config. Tests are stdlib `unittest` and need no model, a
 ```bash
 python3 -m unittest discover tests                                   # all tests
 python3 -m unittest tests.test_client.SpeakableTest.test_links_and_urls   # one test
-CLAUDE_SPEAK_DATA=/tmp/claude-speak claude --plugin-dir .   # run Claude Code with this working copy as the plugin
+claude --plugin-dir .            # run Claude Code with this working copy as the plugin (see below)
 claude plugin validate .         # check .claude-plugin/ manifests
 CLAUDE_SPEAK_DATA=/tmp/claude-speak ./bin/claude-speak say "hello"   # test the voice directly
 ./bin/claude-speak status        # server, player and settings
@@ -24,7 +24,7 @@ echo '{"hook_event_name":"Stop","session_id":"x","transcript_path":"/path/to.jso
   | CLAUDE_SPEAK_DATA=/tmp/claude-speak ./bin/claude-speak hook
 ```
 
-Give dev runs their own `CLAUDE_SPEAK_DATA`: the server socket is keyed by the data dir, and a working copy with a higher `version` than the installed plugin would otherwise retire the installed server, so every other session would speak through the dev code.
+Give dev runs their own `CLAUDE_SPEAK_DATA`: the server socket is keyed by the data dir, and a working copy with a higher `version` than the installed plugin would otherwise retire the installed server, so every other session would speak through the dev code. Under `claude --plugin-dir .`, Claude Code sets `CLAUDE_PLUGIN_DATA` to `~/.claude/plugins/data/claude-speak-inline/`, which wins over `CLAUDE_SPEAK_DATA`. So a dev session already has its own data dir and server, and its first run downloads the model there. The installed plugin's hooks still run in that session too. To turn them off, pass `--settings` with `"enabledPlugins": {"claude-speak@claude-speak": false}`. User settings may set `CLAUDE_SPEAK_PLAYER` (an avatar player); override it in the same `--settings` `env` for a silent run.
 
 Errors from detached runs go to `claude-speak.log` in the data dir; the server writes `server.log`. Installed data dir: `~/.claude/plugins/data/claude-speak-claude-speak/`.
 
