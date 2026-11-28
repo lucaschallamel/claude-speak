@@ -12,7 +12,7 @@ change_surface:
   architecture: true
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S4_CODE_REVIEW
+current_stage: S5_ARCH_SEC_COMP_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T12:50:03Z'
@@ -75,8 +75,8 @@ stages:
       - 'Not covered: a warm run through a real server (unit-tested only); the avatar side (agent-avatar #16)'
     commit: '3de39e8'
   S4_CODE_REVIEW:
-    status: in_progress
-    completed_at: ''
+    status: completed
+    completed_at: '2026-11-28T13:15:43Z'
     reviewed_commit: '3de39e8ffc1a55b1503221118280d332dedabbf5'
     reviewers:
       - 'Fresh reviewer: general-purpose subagent; inputs: commands/quality-review.md, fresh-context-review.md, story, git diff main...3de39e8, CLAUDE.md, test suite; Verdict dictated: no'
@@ -95,7 +95,10 @@ stages:
       - 'F8 (info) fixed: _spawn defaults fields to WARM_FIELDS instead of treating falsy fields as warm'
       - 'F9 (info) no change: S3 commit type feat instead of docs(...) complete S3; squash merge makes it moot'
       - 'python3 -m unittest discover tests: Ran 158 tests, OK'
-    commit: ''
+      - 'Fixes committed after the reviewed commit: 68013e8 (docs/avatar-interface.md, scripts/server.py, tests/test_server.py)'
+      - 'Ponytail review on main...68013e8 (Lucas asked): Looks good, Ship; no findings; noted a pre-existing gap (Popen failure kills the playback thread), not from this change'
+      - 'User: continue to S5'
+    commit: '68013e8'
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
@@ -123,4 +126,8 @@ quality_gates:
 verified_claims: []
 pr_readiness: { status: pending, branch: 'lucaschallamel/US-034-avatar-integration-contract', branch_clean: false, ready_for_pr: false, evidence: [] }
 bypasses: []
-notes: ''
+notes: |
+  S10 checklist (from S5): the PR body names the behaviour change for custom players (no
+  CLAUDE_SPEAK_* config in the player env) and that a running 0.4.0 server keeps ignoring the
+  cue until the 0.5.0 version bump retires it. No bump in this story (project rule: bump at the
+  milestone release).

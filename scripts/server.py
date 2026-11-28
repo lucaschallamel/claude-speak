@@ -207,11 +207,13 @@ def split_chunks(text: str) -> list[str]:
 def player_env(base, fields: dict) -> dict:
     """The environment for one player run: base without its CLAUDE_SPEAK_* variables (those
     belong to the session that started the server), plus every PLAYER_FIELDS name. Values are
-    strings with NUL removed (Popen refuses NUL in the environment) and capped."""
+    strings Popen accepts, capped: NUL removed, and anything that is not UTF-8 (a lone surrogate,
+    which JSON allows) replaced with "?"; either would make Popen raise."""
     env = {k: v for k, v in base.items() if not k.startswith("CLAUDE_SPEAK_")}
     for name in PLAYER_FIELDS:
         cap = TEXT_CAP if name == "text" else FIELD_CAP
-        env[f"CLAUDE_SPEAK_{name.upper()}"] = str(fields.get(name, "")).replace("\0", "")[:cap]
+        value = str(fields.get(name, "")).replace("\0", "").encode("utf-8", "replace").decode()
+        env[f"CLAUDE_SPEAK_{name.upper()}"] = value[:cap]
     return env
 
 
@@ -394,10 +396,10 @@ class Speaker:
         now = time.time()
         if self.playing == 0 and now - self.quiet_since > STAY_AWAKE:
             self.awake_since = now
-        self.playing += 1
-        return subprocess.Popen(self.player + [str(path)],
-                                env=player_env(os.environ, fields),
+        proc = subprocess.Popen(self.player + [str(path)], env=player_env(os.environ, fields),
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.playing += 1  # after Popen: a player that fails to start is never reaped
+        return proc
 
     def _reap(self, proc: subprocess.Popen) -> None:
         proc.wait()
@@ -598,6 +600,8 @@ class Speaker:
                 job.started = time.time()
             try:
                 self._run(job)
+            except Exception as exc:  # one bad job must not silence the server until it restarts
+                log(f"playback failed: {exc}")
             finally:
                 with self.state_lock:
                     self.current = None
@@ -665,7 +669,11 @@ class Speaker:
                     if job.cancelled or job.preempt:  # preempt: here, between two chunks
                         break
                     self._end_warm()
-                    proc = self.proc = self._spawn(path, fields)
+                    try:
+                        proc = self.proc = self._spawn(path, fields)
+                    except (OSError, ValueError) as exc:  # player gone, or an env value refused
+                        log(f"player failed to start: {exc}")
+                        break  # below: the producer stops and its files are deleted
                 self._reap(proc)
                 job.played += 1
             finally:

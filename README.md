@@ -205,7 +205,9 @@ The client (`scripts/claude_speak.py`) is stdlib-only Python. The voice server (
   set (e.g. `http://127.0.0.1:8765`).
 - **Avatar interface**: each player run is told what it plays (utterance id, chunk number,
   session, cue, persona, the words and the lead-in) in `CLAUDE_SPEAK_*` environment variables.
-  The contract is in [docs/avatar-interface.md](docs/avatar-interface.md).
+  The contract is in [docs/avatar-interface.md](docs/avatar-interface.md). The player no longer
+  inherits the voice server's own `CLAUDE_SPEAK_*` settings: a custom player that read one (such
+  as `CLAUDE_SPEAK_AVATAR_URL`) must read it under another name.
 - **Interjections**: after each tool call, a `PostToolUse` hook speaks Claude's latest
   mid-turn status line, at most every 15 seconds and only while nothing else is playing.
   Set `CLAUDE_SPEAK_INTERJECT=0` to turn this off.

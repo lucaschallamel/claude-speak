@@ -845,6 +845,38 @@ class PlayerContractTest(unittest.TestCase):
         self.assertEqual({r["CLAUDE_SPEAK_UTTERANCE"] for r in runs}, {job.utterance})
         self.assertEqual([r["CLAUDE_SPEAK_MOOD"] for r in runs], ["happy", "", ""])
 
+    @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
+    def test_a_lone_surrogate_from_json_reaches_the_player_replaced(self):
+        persona = json.loads('"\\ud800x"')  # valid JSON, not encodable: Popen would raise
+        [run] = self.run_job(server.Job("s1", "Hi.", "bm_george", 1.0, persona=persona))
+        self.assertEqual(run["CLAUDE_SPEAK_PERSONA"], "?x")
+
+    @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
+    def test_a_player_that_fails_to_start_drops_the_utterance_cleanly(self):
+        self.sp.player = [str(self.dir / "no-such-player")]
+        with mock.patch.object(server, "log") as log, private_tmp() as tmp:
+            self.sp.synth = lambda *_: (server.np.ones(10, server.np.float32), 24000)
+            self.sp._run(server.Job("s1", THREE_CHUNKS, "bm_george", 1.0))  # must not raise
+            self.assertTrue(wait_until(lambda: not any(tmp.iterdir())), "leftover temp files")
+        self.assertEqual(self.sp.playing, 0)
+        self.assertIn("player failed to start", log.call_args.args[0])
+
+    def test_a_job_that_raises_does_not_stop_the_playback_loop(self):
+        sp, ran = speaker(), []
+
+        def run(job):
+            ran.append(job.text)
+            if job.text == "bad":
+                raise RuntimeError("boom")
+        sp._run = run
+        with mock.patch.object(server, "log") as log:
+            threading.Thread(target=sp._loop, daemon=True).start()
+            sp.speak("bad", "bm_george", 1.0, session="a")
+            self.assertTrue(wait_until(lambda: ran == ["bad"]), ran)
+            sp.speak("good", "bm_george", 1.0, session="b")
+            self.assertTrue(wait_until(lambda: ran == ["bad", "good"]), ran)
+        self.assertIn("boom", log.call_args.args[0])
+
     def test_a_warm_run_is_marked_and_carries_nothing_else(self):
         self.sp.silence, self.sp.closed = self.dir / "silence.wav", False
         self.sp.silence.write_bytes(b"")
