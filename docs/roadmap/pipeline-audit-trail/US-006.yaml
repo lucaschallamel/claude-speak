@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S6_TEST_QUALITY_VERIFY
+current_stage: S7_CRITICAL_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
@@ -123,7 +123,20 @@ stages:
       - 'Tests after fixes: 180 OK (python3 -m unittest discover tests, exit 0); fixes in 6054528'
       - 'Not covered: a full cu:security-audit (not run, by choice); Claude Code versions other than 2.1.332; an audible check that /stop cuts a line mid-playback (the fake player exits at once; Speaker._cancel_session is the existing, tested path)'
     commit: '6054528'
-  S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S6_TEST_QUALITY_VERIFY:
+    status: completed
+    completed_at: '2026-11-28T17:10:00Z'
+    reviewers:
+      - 'Delegated to /cu:qa-gate; gates adapted to this project (stdlib unittest, pinned uvx ruff, no npm or prettier), as in US-005'
+    evidence:
+      - 'Gate 1: python3 -m unittest discover tests: 180 tests OK, exit 0; again with numpy and kokoro_onnx blocked (the bare CI jobs): 180 run, 16 skipped, exit 0'
+      - 'Gate 2: uvx ruff@0.15.4 check --no-cache on scripts/server.py, scripts/claude_speak.py, tests/test_server.py, tests/test_client.py, and --select E4,E7,E9,F,I on scripts/ tests/: first run failed (E731, an assigned lambda in the S5 wrapper test), fixed in f78eb5c, then All checks passed!, exit 0'
+      - 'Gate 2b: python3 -m py_compile on both scripts, hooks/hooks.json parses, bash -n bin/claude-speak: ok; shellcheck not installed (unverified)'
+      - 'Gate 3: not applicable: no markdown/JSON formatter in the project (no package.json or prettier config)'
+      - 'Gate 4: user-story-validator.py docs/roadmap/backlog/: All validations passed, exit 0; pipeline_validator verify S0-S5: all pass'
+      - 'claude plugin validate .: fails on the plugin name ("claude-speak" is now reserved for Anthropic names) in plugin.json and marketplace.json; the same failure on main (git archive main), so pre-existing and outside US-006; reported to Lucas'
+      - 'Integration and functional: live runs on Claude Code 2.1.332 (S3: playback 1.1-1.4 s after the dialog, server up; auto mode raises no PermissionRequest; S4: parallel prompts one at a time; S5: approved prompt hushed 0.1 s after approval, call hash equal across events)'
+    commit: 'f78eb5c'
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
@@ -140,13 +153,53 @@ closure_checks:
   deliverables_resolved: { status: pending, reason: '' }
   dod_verified: { status: pending, reason: '' }
 quality_gates:
-  lint: { status: pending, evidence: '' }
-  unit_tests: { status: pending, evidence: '' }
-  integration_tests: { status: pending, evidence: '' }
-  functional_tests: { status: pending, evidence: '' }
-  docs_quality: { status: pending, evidence: '' }
-  validators: { status: pending, evidence: '' }
-verified_claims: []
+  lint:
+    status: pass
+    evidence: 'uvx ruff@0.15.4 check --no-cache (defaults) on the four Python files and --select E4,E7,E9,F,I on scripts/ tests/: All checks passed! (after f78eb5c); py_compile ok; hooks.json parses; bash -n ok; shellcheck not installed'
+  unit_tests:
+    status: pass
+    evidence: 'python3 -m unittest discover tests: 180 tests OK; bare-CI run (numpy, kokoro_onnx blocked): 180 run, 16 skipped, OK'
+  integration_tests:
+    status: pass
+    evidence: 'Real separate-process hook runs in the suite (run_main, wrapper with a missing script and without python3); live Claude Code 2.1.332 tmux runs at S3, S4 and S5 (see stage evidence)'
+  functional_tests:
+    status: pass
+    evidence: 'Live with the working copy as plugin: prompt spoken 1.1-1.4 s after the dialog with the [fear handup] cue on chunk 1; approved prompt hushed; reply spoken after; auto mode silent for self-approved calls'
+  docs_quality:
+    status: not_applicable
+    evidence: 'No markdown/JSON formatter in the project (no package.json or prettier config). README.md, CLAUDE.md, story and avatar-interface.md reviewed at S4 and S5.'
+  validators:
+    status: pass
+    evidence: 'user-story-validator.py docs/roadmap/backlog/: all pass, exit 0; pipeline_validator verify S0-S5: pass. claude plugin validate fails on the reserved plugin name, also on main (pre-existing)'
+verified_claims:
+  - claim: 'Unit test suite passes'
+    command: 'python3 -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (180 tests OK)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Unit test suite passes as the bare CI jobs run it (numpy and kokoro_onnx blocked)'
+    command: 'python3 -c "sys.modules[numpy]=None; sys.modules[kokoro_onnx]=None; unittest discover tests"'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (180 run, 16 skipped)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Python linting passes on the changed files'
+    command: 'uvx ruff@0.15.4 check --no-cache scripts/server.py scripts/claude_speak.py tests/test_server.py tests/test_client.py'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'All backlog stories pass validation'
+    command: 'python3 ~/.claude/plugins/cache/copper/cu/4.2.0/skills/backlog-management/scripts/user-story-validator.py docs/roadmap/backlog/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (all pass)'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
 pr_readiness: { status: pending, branch: '', branch_clean: false, ready_for_pr: false, evidence: [] }
 bypasses: []
 notes: ''
