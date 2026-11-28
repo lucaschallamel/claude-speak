@@ -67,6 +67,8 @@ CUE = re.compile(r"^\s*\[(\w+)\s+(\w+)\]\s*")
 PERMISSION_CUE = "[fear handup]"
 # Longest Bash description read out in a permission prompt; it is Claude's own words.
 PERMISSION_DESCRIPTION_CHARS = 80
+# Longest tool name read out; Claude Code's own names are far shorter, an MCP name is not bounded.
+PERMISSION_TOOL_CHARS = 64
 
 SUMMARY_PROMPT = (
     "You are the voice of a coding assistant. The user message contains, inside "
@@ -649,6 +651,7 @@ def permission_text(tool_name, tool_input) -> str:
     description of the command. Never the raw command, which may hold secrets."""
     if not isinstance(tool_name, str) or not tool_name:
         return "Claude needs your permission. Approve?"
+    tool_name = tool_name[:PERMISSION_TOOL_CHARS]
     if tool_name.startswith("mcp__"):
         # mcp__<server>__<tool>: speakable() would strip "__" as bold and run the words together.
         server, _, tool = tool_name[5:].partition("__")
@@ -666,8 +669,27 @@ def permission_text(tool_name, tool_input) -> str:
         if len(description) > PERMISSION_DESCRIPTION_CHARS:  # cut at a word; it is only a hint
             cut = description[:PERMISSION_DESCRIPTION_CHARS + 1]
             description = cut.rsplit(" ", 1)[0] if " " in cut else cut[:PERMISSION_DESCRIPTION_CHARS]
-        return f"Claude wants to run a command: {description.removesuffix('.')}. Approve?"
+        # Said as Claude's claim: under prompt injection it can understate what the dialog shows.
+        return f"Claude wants to run a command it describes as: {description.removesuffix('.')}. Approve?"
     return "Claude wants to run a command. Approve?"
+
+
+def tool_call_key(event: dict) -> str:
+    """One tool call, the same in its PermissionRequest and PostToolUse events. A hash, so the
+    marker file never holds the raw command."""
+    call = json.dumps([event.get("tool_name"), event.get("tool_input")], sort_keys=True, default=str)
+    return hashlib.sha256(call.encode()).hexdigest()
+
+
+def hush_session(data: Path, session_id: str) -> None:
+    """Stop the session's speech: what plays now, and workers still preparing (cmd_worker drops a
+    job older than the hush marker). Never starts the server."""
+    (data / f"hush-{_safe_id(session_id)}").touch()
+    (data / f"perm-{_safe_id(session_id)}").unlink(missing_ok=True)
+    try:
+        request(data, "POST", "/stop", {"session": session_id}, timeout=1)
+    except (OSError, http.client.HTTPException):
+        pass
 
 
 def log_error(data: Path, message: str) -> None:
@@ -720,12 +742,7 @@ def cmd_hook(args) -> None:
     if event.get("hook_event_name") == "UserPromptSubmit":
         # A new prompt makes the session's old summary noise. Never starts the server.
         if session_id:
-            # Workers still writing a summary check this and drop it (cmd_worker).
-            (data / f"hush-{_safe_id(session_id)}").touch()
-            try:
-                request(data, "POST", "/stop", {"session": session_id}, timeout=1)
-            except (OSError, http.client.HTTPException):
-                pass
+            hush_session(data, session_id)
         return
 
     settings = load_settings(data=data)
@@ -733,6 +750,13 @@ def cmd_hook(args) -> None:
         return
     label = Path(event.get("cwd") or "").name
     if event.get("hook_event_name") == "PostToolUse":
+        perm = data / f"perm-{_safe_id(session_id)}"
+        try:
+            answered = bool(session_id) and perm.read_text() == tool_call_key(event)
+        except OSError:
+            answered = False
+        if answered:  # the prompt for this call was approved: "...Approve?" is now noise
+            hush_session(data, session_id)
         if (transcript and Path(transcript).exists()
                 and _as_bool(os.environ.get("CLAUDE_SPEAK_INTERJECT", "1"))):
             maybe_interject(data, session_id, Path(transcript), settings, label)
@@ -742,6 +766,8 @@ def cmd_hook(args) -> None:
         # never reads an approval or a denial from this hook.
         if event.get("tool_name") != "AskUserQuestion":  # PreToolUse already speaks it
             text = permission_text(event.get("tool_name"), event.get("tool_input"))
+            if session_id:  # PostToolUse hushes the line once this call is approved
+                (data / f"perm-{_safe_id(session_id)}").write_text(tool_call_key(event))
             spawn_worker(data, f"{PERMISSION_CUE} {text}", settings, force_full=True,
                          session=session_id, label=label, priority="urgent")
         return
@@ -1064,8 +1090,9 @@ def main() -> None:
     p.add_argument("--data-dir")
     p.add_argument("--session")
 
-    # The hook command line must always parse: argparse exits 2 on an error, and exit 2 from a
-    # PermissionRequest hook denies the tool.
+    # The hook command line must always parse: argparse exits 2 on an error. Claude Code documents
+    # exit 2 from a PermissionRequest hook as a denial (2.1.332 did not deny in a live test);
+    # bin/claude-speak forces exit 0 for `hook` anyway.
     args, _unknown = parser.parse_known_args()
     handler = {"hook": cmd_hook, "_worker": cmd_worker, "speak": cmd_speak, "rephrase": cmd_rephrase, "auto": cmd_auto,
                "config": cmd_config, "say": cmd_say, "stop": cmd_stop, "status": cmd_status, "setup": cmd_setup, "again": cmd_again}[args.cmd]

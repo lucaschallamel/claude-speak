@@ -200,9 +200,10 @@ The client (`scripts/claude_speak.py`) is stdlib-only Python. The voice server (
   fire until you answer.
 - **Permission prompts are spoken**: when Claude waits for your permission, a
   `PermissionRequest` hook says which tool, and for Bash the command's own description (never
-  the command itself), e.g. "Claude wants to run a command: Create the build folder. Approve?".
+  the command itself), e.g. "Claude wants to run a command it describes as: Create the build folder. Approve?".
   The description is Claude's own account, read as a hint (at most 80 characters): approve
-  what the dialog shows. The hook only listens: it never approves or denies anything. After a quiet spell the first
+  what the dialog shows. Like a reply, the line is written to `server.log` (first 100
+  characters) and handed to the player. Once you approve, the rest of the line is cut. The hook only listens: it never approves or denies anything. After a quiet spell the first
   word follows `CLAUDE_SPEAK_LEAD_IN` of silence (2 s); lower it for wired speakers.
 - **Avatar cues**: the summary starts with a `[mood gesture]` cue that is never spoken. It
   reaches the player with the first clip of the reply, so a

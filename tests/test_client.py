@@ -426,7 +426,7 @@ class PermissionPromptTest(TempDataTest):
 
     def test_line_names_the_tool_and_bash_description(self):
         self.assertEqual(cs.permission_text("Bash", {"command": "rm -rf build", "description": "Remove build."}),
-                         "Claude wants to run a command: Remove build. Approve?")
+                         "Claude wants to run a command it describes as: Remove build. Approve?")
         self.assertEqual(cs.permission_text("Bash", {"command": "ls"}), "Claude wants to run a command. Approve?")
         self.assertEqual(cs.permission_text("Bash", {"description": "  "}), "Claude wants to run a command. Approve?")
         self.assertEqual(cs.permission_text("Edit", {"file_path": "/x"}), "Claude wants to use Edit. Approve?")
@@ -447,13 +447,13 @@ class PermissionPromptTest(TempDataTest):
 
     def test_long_description_is_cut_at_a_word(self):  # S4 finding 2
         line = cs.permission_text("Bash", {"description": "word " * 40})
-        said = line.removeprefix("Claude wants to run a command: ").removesuffix(". Approve?")
+        said = line.removeprefix("Claude wants to run a command it describes as: ").removesuffix(". Approve?")
         self.assertLessEqual(len(said), cs.PERMISSION_DESCRIPTION_CHARS)
         self.assertTrue(said.endswith("word"))
         line = cs.permission_text("Bash", {"description": "x" * 200})  # no space to cut at
-        self.assertEqual(line, f"Claude wants to run a command: {'x' * cs.PERMISSION_DESCRIPTION_CHARS}. Approve?")
+        self.assertEqual(line, f"Claude wants to run a command it describes as: {'x' * cs.PERMISSION_DESCRIPTION_CHARS}. Approve?")
         self.assertEqual(cs.permission_text("Bash", {"description": "List\n  files."}),
-                         "Claude wants to run a command: List files. Approve?")
+                         "Claude wants to run a command it describes as: List files. Approve?")
 
     def test_hook_timeout_is_short(self):  # S4 finding 4: a decision printed within it would still count
         hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]["PermissionRequest"]
@@ -472,6 +472,47 @@ class PermissionPromptTest(TempDataTest):
         self.assertEqual((proc.returncode, proc.stdout), (0, ""))
         self.assertIn("needs python3 or uv", proc.stderr)
 
+    def test_wrapper_hook_exits_0_when_the_interpreter_fails(self):  # S5 F1: exit 2 can deny
+        import shutil
+        import subprocess
+        (self.data / "bin").mkdir()
+        shutil.copy(ROOT / "bin" / "claude-speak", self.data / "bin")  # no scripts/ beside it
+        run = lambda cmd: subprocess.run(["bash", str(self.data / "bin" / "claude-speak"), cmd],
+                                         input=json.dumps(self.BASH), capture_output=True, text=True,
+                                         timeout=30)
+        hook = run("hook")
+        self.assertEqual((hook.returncode, hook.stdout), (0, ""))
+        self.assertIn("claude_speak.py", hook.stderr)  # python3 really failed (it exits 2)
+        self.assertEqual(run("status").returncode, 2)  # other commands still report failure
+
+    def test_long_tool_name_is_capped(self):  # S5 F4
+        self.assertEqual(cs.permission_text("T" * 500, {}),
+                         f"Claude wants to use {'T' * cs.PERMISSION_TOOL_CHARS}. Approve?")
+        self.assertLessEqual(len(cs.permission_text("mcp__" + "s_" * 300, {})), 120)
+
+    def test_description_is_said_as_claudes_claim(self):  # S5 F2
+        line = cs.permission_text("Bash", {"description": "Read a file"})
+        self.assertEqual(line, "Claude wants to run a command it describes as: Read a file. Approve?")
+
+    def test_answered_prompt_is_hushed(self):  # S5 A1: no late "Approve?" after approving
+        post = dict(self.BASH, hook_event_name="PostToolUse")
+        self.spawned(self.BASH)
+        perm = self.data / "perm-s1"
+        self.assertNotIn("touch", perm.read_text())  # a hash, never the raw command
+        other = dict(post, tool_input={"command": "ls", "description": "List"})  # parallel call
+        self.run_hook(other).assert_not_called()
+        self.assertTrue(perm.exists())
+        self.run_hook(post).assert_called_once_with(self.data, "POST", "/stop", {"session": "s1"},
+                                                    timeout=1)
+        self.assertFalse(perm.exists())
+        self.assertTrue((self.data / "hush-s1").exists())  # a worker still preparing drops the line
+        self.run_hook(post).assert_not_called()  # once only
+
+    def test_new_prompt_clears_the_permission_marker(self):  # a denied prompt leaves no marker
+        self.spawned(self.BASH)
+        self.run_hook({"hook_event_name": "UserPromptSubmit", "session_id": "s1"})
+        self.assertFalse((self.data / "perm-s1").exists())
+
     def test_raw_command_is_never_spoken(self):
         self.assertNotIn("secret", cs.permission_text("Bash", {"command": "export TOKEN=secret",
                                                                "description": "Set a token"}))
@@ -480,7 +521,7 @@ class PermissionPromptTest(TempDataTest):
         spawn = self.spawned(self.BASH)
         spawn.assert_called_once()
         self.assertEqual(spawn.call_args.args[1],
-                         "[fear handup] Claude wants to run a command: Create empty x.txt. Approve?")
+                         "[fear handup] Claude wants to run a command it describes as: Create empty x.txt. Approve?")
         self.assertEqual(spawn.call_args.kwargs["priority"], "urgent")
         self.assertTrue(spawn.call_args.kwargs["force_full"])
         self.assertEqual(spawn.call_args.kwargs["session"], "s1")

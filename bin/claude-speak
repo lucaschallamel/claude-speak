@@ -4,10 +4,18 @@
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 if command -v python3 >/dev/null 2>&1; then
-  exec python3 "$root/scripts/claude_speak.py" "$@"
+  run=(python3)
 elif command -v uv >/dev/null 2>&1; then
-  exec uv run --quiet --no-project --python ">=3.10" "$root/scripts/claude_speak.py" "$@"
+  run=(uv run --quiet --no-project --python ">=3.10")
+else
+  echo "claude-speak: needs python3 or uv on PATH (https://docs.astral.sh/uv/)" >&2  # a hook keeps stdout empty
+  exit 0
 fi
 
-echo "claude-speak: needs python3 or uv on PATH (https://docs.astral.sh/uv/)" >&2  # a hook keeps stdout empty
-exit 0
+if [ "${1:-}" = hook ]; then
+  # Claude Code reads a hook's exit code (2 can deny a permission request), and the interpreter
+  # exits 2 on its own errors, such as a missing script. A hook only listens: always exit 0.
+  "${run[@]}" "$root/scripts/claude_speak.py" "$@"
+  exit 0
+fi
+exec "${run[@]}" "$root/scripts/claude_speak.py" "$@"
