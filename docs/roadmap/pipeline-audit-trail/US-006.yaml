@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S5_ARCH_SEC_COMP_REVIEW
+current_stage: S6_TEST_QUALITY_VERIFY
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
@@ -99,7 +99,30 @@ stages:
       - 'Ponytail not-checked items measured live (Claude Code 2.1.332, tmux): two parallel Bash calls raise PermissionRequest one at a time, the second after the first dialog is answered, and both lines are spoken (3.8 s on a cold dev server, 1.25 s warm); a hook past its 2 s timeout is killed and its late deny ignored, the dialog stays'
       - 'Correction found by the same live check: the dialog does not wait for the hook. It shows at once, hooks run alongside it, and a deny printed 1.5 s in (within a 5 s timeout) closed the dialog and the command never ran. F4 above (dialog waits) was wrong in its reason; the 2 s timeout stays because it narrows the window in which a stray decision could count. Story, CLAUDE.md and the test name corrected in bc4d4bc'
     commit: '544171b'
-  S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S5_ARCH_SEC_COMP_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T16:50:00Z'
+    reviewed_commit: '33723aae6343af4419373611d71a7bfdeef5d464'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/arch-review.md, fresh-context-review.md, story, CLAUDE.md, docs/avatar-interface.md, trust-boundary list, git diff main...33723aa; ran the test suite and probed exit codes; Verdict dictated: no'
+      - 'Author pass after the fresh report, with a live check of F1'
+    evidence:
+      - 'Delegated to /cu:arch-review (fresh reviewer): **Overall Status**: PASS; risk register R1-R5 present'
+      - 'Findings: 0 critical, 0 high, 1 medium, 3 low, 4 info (6 fresh, 2 author)'
+      - 'trust boundary touched, not security-sensitive: no stdout on any hook path (tests in a separate interpreter), exit 0 forced by bin/claude-speak for hook, live check: exit 2 from a PermissionRequest hook did not deny on Claude Code 2.1.332. Reviewer suggested security-sensitive; Lucas chose the fixes without the full cu:security-audit (option C)'
+      - 'User disposition: review, assess and mitigate all issues, findings and risks, with precision and care'
+      - 'F1 (medium, fresh; exit 2 reproduced, denial not observed live) fixed: bin/claude-speak runs the interpreter without exec for hook and exits 0; test_wrapper_hook_exits_0_when_the_interpreter_fails (missing script: python3 exits 2, hook exits 0, status still 2); restoring the exec wrapper fails it'
+      - 'F2 (low, fresh) fixed: the description is said as Claude claim: "Claude wants to run a command it describes as: ... Approve?"; test_description_is_said_as_claudes_claim plus the wording tests; reverting fails 4 tests'
+      - 'F3 (low, fresh) mitigated by docs: README says the line goes to server.log (first 100 characters) and to the player, like a reply; no redaction (guessing token patterns is not worth the code for a hint capped at 80 characters)'
+      - 'A1 (low, author) fixed: PermissionRequest writes perm-<session> with a sha256 of tool_name and tool_input; PostToolUse for the same call calls hush_session (hush marker plus /stop for the session); a new prompt clears the marker; test_answered_prompt_is_hushed (parallel call does not hush, once only, marker never holds the command), test_new_prompt_clears_the_permission_marker; mutations (no hush, no marker, no unlink, key not compared) each fail'
+      - 'A1 live (2.1.332, tmux, Haiku, --permission-mode default): the call hash matches across PermissionRequest and PostToolUse for Bash and Write; with the working copy as plugin, approval at +1.5 s gave a hush marker 0.1 s later and no perm marker left'
+      - 'F4 (info, fresh) fixed: tool names capped at PERMISSION_TOOL_CHARS (64); test_long_tool_name_is_capped; removing the cap fails it'
+      - 'F5, F6 (info, fresh): one process per prompt as for other hooks; architecture fit good; no change'
+      - 'A2 (info, author; R5 Claude Code semantics change) mitigated: with F1 the hook prints nothing and exits 0 under any semantics, so a change can only make the voice go quiet; CLAUDE.md has a manual recheck after upgrades. A scripted tmux probe was not built (cost against a harmless failure mode)'
+      - 'Comments corrected: main() and the CLAUDE.md invariant no longer state that exit 2 denies; they say it is documented as a denial and not observed on 2.1.332'
+      - 'Tests after fixes: 180 OK (python3 -m unittest discover tests, exit 0); fixes in 6054528'
+      - 'Not covered: a full cu:security-audit (not run, by choice); Claude Code versions other than 2.1.332; an audible check that /stop cuts a line mid-playback (the fake player exits at once; Speaker._cancel_session is the existing, tested path)'
+    commit: '6054528'
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
