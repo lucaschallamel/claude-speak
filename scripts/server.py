@@ -17,10 +17,12 @@ session in a higher lane cuts a status line at once and a reply at its next chun
 the reply resumes afterwards. A status line not started 5 s after "at" is dropped.
 
   GET  /health   model, player, voices, busy, version and quitting
-  POST /speak    {"text", "voice", "speed", "session", "label", "priority"?, "at"?}; returns
-                 at once, plays in turn; "priority" is urgent, normal (default) or low, "at"
-                 the epoch time of the hook that asked for it; priority is a request, not
-                 checked: anyone who can reach the socket (only the user) may ask for urgent
+  POST /speak    {"text", "voice", "speed", "session", "label", "priority"?, "at"?, "mood"?,
+                 "gesture"?, "persona"?}; returns at once, plays in turn; "priority" is urgent,
+                 normal (default) or low, "at" the epoch time of the hook that asked for it;
+                 priority is a request, not checked: anyone who can reach the socket (only the
+                 user) may ask for urgent; mood, gesture and persona reach the player
+                 (docs/avatar-interface.md)
   POST /warm     play silence to wake the output device before speech is ready
   POST /synth    same body; returns the whole utterance as a WAV
   POST /stop     stop playback and clear the queue; {"session"} stops only that session
@@ -30,6 +32,9 @@ the reply resumes afterwards. A status line not started 5 s after "at" is droppe
   POST /quit     exit once nothing is queued or playing, for a newer version; meanwhile
                  /speak, /replay, /warm and /synth answer 503; after DRAIN_CAP seconds it
                  stops its speech and exits anyway
+
+Each player run gets its own environment: the server's, without its CLAUDE_SPEAK_* variables,
+plus PLAYER_FIELDS (player_env; contract in docs/avatar-interface.md).
 """
 
 from __future__ import annotations
@@ -51,6 +56,7 @@ import tempfile
 import threading
 import time
 import urllib.request
+import uuid
 import wave
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler
@@ -126,6 +132,14 @@ NORMAL, LOW, REPLAY_PRIORITY = PRIORITIES["normal"], PRIORITIES["low"], -1
 # A status line (low) not started this long after its hook is no longer worth hearing.
 STALE_LOW = 5.0
 
+# What each player run is told, as CLAUDE_SPEAK_<NAME> (docs/avatar-interface.md). Every name is
+# set on every run, empty when it doesn't apply. Values are capped: TEXT (one chunk, about
+# CHUNK_CHARS, longer only when a piece has no break) far below the 128 KiB a value may hold.
+PLAYER_FIELDS = ("kind", "utterance", "chunk", "chunks", "session", "mood", "gesture",
+                 "persona", "text", "lead_in_ms")
+FIELD_CAP, TEXT_CAP = 64, 2000
+WARM_FIELDS = {"kind": "warm", "lead_in_ms": 0}
+
 # Dictation state file (voxtype's default). Speech stops when it leaves "idle",
 # so Claude never talks over the user.
 DICTATION_STATE = os.environ.get("CLAUDE_SPEAK_DICTATION_STATE") or os.path.join(
@@ -190,6 +204,19 @@ def split_chunks(text: str) -> list[str]:
     return _pack([c for s in sentences for c in re.split(r"(?<=[,;])\s+", s)], CHUNK_CHARS)
 
 
+def player_env(base, fields: dict) -> dict:
+    """The environment for one player run: base without its CLAUDE_SPEAK_* variables (those
+    belong to the session that started the server), plus every PLAYER_FIELDS name. Values are
+    strings Popen accepts, capped: NUL removed, and anything that is not UTF-8 (a lone surrogate,
+    which JSON allows) replaced with "?"; either would make Popen raise."""
+    env = {k: v for k, v in base.items() if not k.startswith("CLAUDE_SPEAK_")}
+    for name in PLAYER_FIELDS:
+        cap = TEXT_CAP if name == "text" else FIELD_CAP
+        value = str(fields.get(name, "")).replace("\0", "").encode("utf-8", "replace").decode()
+        env[f"CLAUDE_SPEAK_{name.upper()}"] = value[:cap]
+    return env
+
+
 def wav_bytes(samples: np.ndarray, rate: int) -> bytes:
     pcm = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
     buf = io.BytesIO()
@@ -219,6 +246,10 @@ class Job:
     preempt: bool = False  # stop at the next chunk boundary, then resume
     prefetched: threading.Event | None = None  # set once _prefetch has made (or failed) chunk 1
     count: int = -1  # chunks in text, split once (chunk_count()); -1: not split yet
+    utterance: str = field(default_factory=lambda: uuid.uuid4().hex)  # kept across a resume
+    mood: str = ""     # avatar cue for the player, on chunk 1 only; the server doesn't check it
+    gesture: str = ""
+    persona: str = ""
 
     def chunk_count(self) -> int:
         if self.count < 0:
@@ -231,6 +262,10 @@ class Clip:
     chunks: list  # per-chunk samples, without the lead-in silence
     rate: int
     stored_at: float
+    text: str = ""  # what was said, and its cue: a replay passes them to the player again
+    mood: str = ""
+    gesture: str = ""
+    persona: str = ""
 
 
 def hook_time(at, now: float) -> float:
@@ -355,14 +390,16 @@ class Speaker:
         if self.warm_proc and self.warm_proc.poll() is None:
             self.warm_proc.terminate()
 
-    def _spawn(self, path: Path | str) -> subprocess.Popen:
-        """Start the player; call with state_lock held."""
+    def _spawn(self, path: Path | str, fields: dict = WARM_FIELDS) -> subprocess.Popen:
+        """Start the player, telling it fields (PLAYER_FIELDS; by default a warm run); call
+        with state_lock held."""
         now = time.time()
         if self.playing == 0 and now - self.quiet_since > STAY_AWAKE:
             self.awake_since = now
-        self.playing += 1
-        return subprocess.Popen(self.player + [str(path)],
+        proc = subprocess.Popen(self.player + [str(path)], env=player_env(os.environ, fields),
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.playing += 1  # after Popen: a player that fails to start is never reaped
+        return proc
 
     def _reap(self, proc: subprocess.Popen) -> None:
         proc.wait()
@@ -380,7 +417,7 @@ class Speaker:
         return max(MIN_LEAD_IN, LEAD_IN - woke)
 
     def speak(self, text: str, voice: str, speed: float, session: str = "", label: str = "",
-              priority=None, at=None) -> None:
+              priority=None, at=None, mood: str = "", gesture: str = "", persona: str = "") -> None:
         # Read before anything changes: a request that fails here cancels nothing.
         # priority is the client's request; any process that can reach the socket (the user's) may ask.
         lane = PRIORITIES.get(priority, NORMAL) if isinstance(priority, str) else NORMAL
@@ -398,7 +435,8 @@ class Speaker:
             if label and others:
                 text = f"{re.sub(r'[-_.]+', ' ', label)}: {text}"
             self._cancel_session(session)
-            job = Job(session, text, voice, speed, priority=lane, at=asked_at)
+            job = Job(session, text, voice, speed, priority=lane, at=asked_at,
+                      mood=mood, gesture=gesture, persona=persona)
             self._enqueue(job)
             self._preempt_for(job)
             self.busy_until = now + 3600
@@ -465,7 +503,8 @@ class Speaker:
     def _resumed(job: Job) -> Job:
         """The rest of a preempted job: chunks made but not yet played are reused."""
         rest = Job(job.session, job.text, job.voice, job.speed, priority=job.priority, at=job.at,
-                   clip=Clip(list(job.made), job.rate, time.time()), played=job.played)
+                   clip=Clip(list(job.made), job.rate, time.time()), played=job.played,
+                   utterance=job.utterance, mood=job.mood, gesture=job.gesture, persona=job.persona)
         rest.made = rest.clip.chunks[:job.played]  # whole once the rest is made, for /replay
         return rest
 
@@ -493,13 +532,16 @@ class Speaker:
                 done = max(cur.clip.chunks if cur.clip else [], list(cur.made), key=len)
                 rate = cur.rate or (cur.clip.rate if cur.clip else 0)
                 job = Job(cur.session, cur.text, cur.voice, cur.speed,
-                          clip=Clip(done, rate, now), replay=True, priority=REPLAY_PRIORITY)
+                          clip=Clip(done, rate, now), replay=True, priority=REPLAY_PRIORITY,
+                          mood=cur.mood, gesture=cur.gesture, persona=cur.persona)
             else:
                 key = session or self.last_clip
                 clip = self.clips.get(key)
                 if not clip or now - clip.stored_at >= REPLAY_KEEP:
                     return False
-                job = Job(key, "", "", 1.0, clip=clip, replay=True, priority=REPLAY_PRIORITY)
+                # A stored clip is whole, so its text adds no synthesis (_audio); it reaches the player.
+                job = Job(key, clip.text, "", 1.0, clip=clip, replay=True, priority=REPLAY_PRIORITY,
+                          mood=clip.mood, gesture=clip.gesture, persona=clip.persona)
             self._cancel_current()
             self.queue.insert(0, job)
             self.busy_until = now + 3600
@@ -518,7 +560,8 @@ class Speaker:
         with self.state_lock:
             now = time.time()
             self.clips = {s: c for s, c in self.clips.items() if now - c.stored_at < REPLAY_KEEP}
-            self.clips[job.session] = Clip(list(chunks), rate, now)
+            self.clips[job.session] = Clip(list(chunks), rate, now, job.text, job.mood,
+                                           job.gesture, job.persona)
             self.last_clip = job.session
             while len(self.clips) > REPLAY_SESSIONS:
                 del self.clips[min(self.clips, key=lambda s: self.clips[s].stored_at)]
@@ -557,6 +600,8 @@ class Speaker:
                 job.started = time.time()
             try:
                 self._run(job)
+            except Exception as exc:  # one bad job must not silence the server until it restarts
+                log(f"playback failed: {exc}")
             finally:
                 with self.state_lock:
                     self.current = None
@@ -567,7 +612,9 @@ class Speaker:
         if not self.player:
             log("no audio player found (tried afplay, pw-play, paplay, aplay, ffplay)")
             return
-        clips: queue.Queue = queue.Queue(maxsize=2)
+        clips: queue.Queue = queue.Queue(maxsize=2)  # (wav path, player fields), None at the end
+        first, pieces = job.played, split_chunks(job.text)  # first: chunks played before this run
+        total = max(len(pieces), len(job.clip.chunks) if job.clip else 0)
 
         def produce():
             try:
@@ -578,42 +625,55 @@ class Speaker:
                     job.made.append(samples)
                     # Stored as soon as the last chunk is made, before a put that may wait.
                     self._remember(job, job.made, job.rate)
+                    lead = 0
                     if i == 0:
-                        lead = np.zeros(int(self.lead_in() * rate), samples.dtype)
-                        samples = np.concatenate([lead, samples])
+                        lead = int(self.lead_in() * rate)
+                        samples = np.concatenate([np.zeros(lead, samples.dtype), samples])
+                    n = first + i + 1  # 1-based chunk number in the whole utterance
+                    fields = {"kind": "speech", "utterance": job.utterance, "chunk": n,
+                              "chunks": total, "session": job.session, "persona": job.persona,
+                              "text": pieces[n - 1] if n <= len(pieces) else "",
+                              "lead_in_ms": round(lead * 1000 / rate) if rate else 0}
+                    if n == 1:  # the cue applies once per utterance; a resume never repeats it
+                        fields.update(mood=job.mood, gesture=job.gesture)
                     fd, path = tempfile.mkstemp(prefix="claude-speak-", suffix=".wav")
                     with os.fdopen(fd, "wb") as fh:
                         fh.write(wav_bytes(samples, rate))
-                    clips.put(path)
+                    clips.put((path, fields))
             except Exception as exc:
                 log(f"synthesis failed: {exc}")
             finally:
                 clips.put(None)
 
         def drain():
-            while (path := clips.get()) is not None:
-                os.unlink(path)
+            while (item := clips.get()) is not None:
+                os.unlink(item[0])
 
         threading.Thread(target=produce, daemon=True).start()
         while True:
             try:
-                path = clips.get(timeout=0.05)
+                item = clips.get(timeout=0.05)
             except queue.Empty:
                 if job.cancelled or job.preempt:
                     break
                 continue
-            if path is None:
+            if item is None:
                 # The producer stops early when preempted (_audio); chunks left unplayed resume.
                 if job.preempt and job.played < job.chunk_count():
                     clips.put(None)  # put the end back: drain() below waits for it
                     break
                 return
+            path, fields = item
             try:
                 with self.state_lock:
                     if job.cancelled or job.preempt:  # preempt: here, between two chunks
                         break
                     self._end_warm()
-                    proc = self.proc = self._spawn(path)
+                    try:
+                        proc = self.proc = self._spawn(path, fields)
+                    except (OSError, ValueError) as exc:  # player gone, or an env value refused
+                        log(f"player failed to start: {exc}")
+                        break  # below: the producer stops and its files are deleted
                 self._reap(proc)
                 job.played += 1
             finally:
@@ -688,7 +748,8 @@ class Handler(BaseHTTPRequestHandler):
                 session = str(body.get("session") or "")
                 log(f"speak [{voice} x{speed}] {session[:8] or '-'}: {text[:100]!r}{'...' if len(text) > 100 else ''}")
                 speaker.speak(text, voice, speed, session, str(body.get("label") or ""),
-                              body.get("priority"), body.get("at"))
+                              body.get("priority"), body.get("at"),
+                              *(str(body.get(k) or "") for k in ("mood", "gesture", "persona")))
                 self._json(202, {"ok": True})
             elif self.path == "/synth" and text:
                 with speaker.synth_request():

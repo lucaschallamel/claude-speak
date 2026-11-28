@@ -371,7 +371,7 @@ class LanesTest(TempDataTest):
 
     def test_the_worker_sends_the_lane_and_the_hook_time(self):
         send, job = self.work("low", 1)
-        send.assert_called_once_with(self.data, "Checking.", {}, "s1", "", "low", job["t"])
+        send.assert_called_once_with(self.data, "Checking.", {}, "s1", "", "low", job["t"], "", "")
 
     def test_the_speak_body_carries_priority_and_at(self):
         with mock.patch.object(cs, "ensure_server"), \
@@ -379,7 +379,35 @@ class LanesTest(TempDataTest):
             cs.send_to_server(self.data, "hi", {"voice": "v", "speed": 1.0}, "s1", "p", "urgent", 7.0)
         request.assert_called_once_with(self.data, "POST", "/speak", {
             "text": "hi", "voice": "v", "speed": 1.0, "session": "s1", "label": "p",
-            "priority": "urgent", "at": 7.0})
+            "priority": "urgent", "at": 7.0, "mood": "", "gesture": ""})
+
+    def cued(self, summary):
+        """Run the worker on a reply whose summary is summary; return (send_to_server, urlopen)."""
+        job = {"text": "reply", "settings": {}, "session": "s1", "t": time.time()}
+        with mock.patch.dict(os.environ, {"CLAUDE_SPEAK_AVATAR_URL": "http://127.0.0.1:9"}), \
+                mock.patch("sys.stdin", io.StringIO(json.dumps(job))), \
+                mock.patch.object(cs, "server_health", return_value=None), \
+                mock.patch.object(cs, "prepare", return_value=summary), \
+                mock.patch.object(cs.urllib.request, "urlopen") as urlopen, \
+                mock.patch.object(cs, "send_to_server") as send:
+            cs.cmd_worker(mock.Mock(data_dir=str(self.data)))
+        return send, urlopen
+
+    def test_a_spoken_cue_travels_with_the_speech_not_to_cue(self):
+        send, urlopen = self.cued("[happy thumbup] Fixed it.")
+        self.assertEqual(send.call_args.args[1], "Fixed it.")
+        self.assertEqual(send.call_args.args[-2:], ("happy", "thumbup"))
+        urlopen.assert_not_called()
+
+    def test_a_cue_with_nothing_to_say_still_goes_to_cue(self):
+        send, urlopen = self.cued("[sad shrug]")
+        send.assert_not_called()
+        self.assertTrue(urlopen.call_args.args[0].full_url.endswith("/cue"))
+
+    def test_an_unknown_spoken_cue_is_dropped_and_the_text_still_spoken(self):
+        send, urlopen = self.cued("[ecstatic backflip] Fixed it.")
+        self.assertEqual(send.call_args.args[1:2] + send.call_args.args[-2:], ("Fixed it.", "", ""))
+        urlopen.assert_not_called()
 
 
 class AgainTest(TempDataTest):

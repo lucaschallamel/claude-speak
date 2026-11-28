@@ -1,0 +1,267 @@
+schema_version: 2
+story_id: US-034
+story_path: docs/roadmap/backlog/US-034-avatar-integration-contract.md
+github_issue: 'lucaschallamel/claude-speak#34'
+feature_branch: lucaschallamel/US-034-avatar-integration-contract
+worktree: ~/orca/workspaces/claude-speak/US-034-avatar-integration-contract
+review_profile: standard
+change_surface:
+  code: true
+  docs: true
+  tests: true
+  architecture: true
+  security_sensitive: false
+  compliance_sensitive: false
+current_stage: S10_MERGE
+status: active
+status_reason: ''
+initiated_at: '2026-11-28T12:50:03Z'
+completed_at: ''
+stages:
+  S0_SELECT:
+    status: completed
+    completed_at: '2026-11-28T12:50:03Z'
+    evidence:
+      - 'Orca worktree US-034-avatar-integration-contract on branch lucaschallamel/US-034-avatar-integration-contract, cut from main d480bb3 (Orca branch name kept; it carries the story ID)'
+      - 'Story status Draft -> In Progress; progress entry added; Kanban card TODO -> DOING'
+      - 'Label in progress added to issue #34 (standing decision of 2026-11-20)'
+      - 'pipeline_validator audit at init: passed (US-004, US-005, US-030, US-031), exit 0'
+      - 'Review profile standard (3 points; server env contract, /speak body and a new doc); security_sensitive false pending S1 (diff touches scripts/server.py, on the trust-boundary list)'
+    commit: 'S0 changes committed with S1'
+  S1_KICKOFF:
+    status: completed
+    completed_at: '2026-11-28T12:55:37Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:story-kickoff'
+      - 'Lucas: three decisions via AskUserQuestion (switch /cue now; reserve persona; cue on chunk 1 only), all the recommended options'
+    evidence:
+      - 'Issue #34 re-read 2026-11-28: no comments before kickoff'
+      - 'Kickoff artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-034-s1-kickoff.md'
+      - 'Challenge log: 6 entries (standard minimum 3); all resolved'
+      - 'Story file updated: AC1 lists the fields; AC2 and AC3 sharpened; AC4 (replay) and AC5 (client body, no /cue, env stripped) added; technical requirements and decisions section rewritten'
+      - 'Story points re-estimated: stay at 3'
+      - 'Decisions posted on issue #34 (comment 7239562096); avatar-side story filed as agent-avatar #16 (private, not linked from the public issue)'
+      - 'Security: not security-sensitive (local Unix socket, Popen list args, no shell); trust boundary touched (scripts/server.py, scripts/claude_speak.py), stated at S5'
+    commit: 'd9d8748'
+  S2_PLAN:
+    status: completed
+    completed_at: '2026-11-28T12:57:23Z'
+    reviewers:
+      - 'Author (Claude Code)'
+    evidence:
+      - 'Plan artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-034-s2-plan.md'
+      - 'Alternatives: 6 considered (CLI args, sidecar JSON, server posts cue, hidden state before _spawn, fake _spawn only, cue on every run); all rejected with reasons'
+      - 'What could go wrong: 8 risks with guards (NUL kills the playback thread, resume index, replay resynthesis, test fakes, env size, old server, avatar gap, upstream friction)'
+      - 'No deviation from S1; settled: queue item (path, fields), real subprocess fake player'
+    commit: 'committed with S3'
+  S3_EXECUTE:
+    status: completed
+    completed_at: '2026-11-28T13:04:48Z'
+    reviewers:
+      - 'Author (Claude Code): self-review against AC1 to AC5'
+    evidence:
+      - 'Server: player_env() and PLAYER_FIELDS; Job gains utterance (uuid4), mood, gesture, persona; Clip gains text and cue fields; _spawn(path, fields) passes env; _run queue items (path, fields) with 1-based chunk number, chunk text, lead-in ms, cue on chunk 1 only; _resumed keeps the utterance id; replay gets a new id with the text and cue; /speak reads mood, gesture, persona'
+      - 'Client: send_to_server sends mood and gesture; cmd_worker no longer posts /cue for spoken replies, only for a cue with no text; valid_cue() shared with send_cue'
+      - 'Docs: docs/avatar-interface.md (new); README fork additions and CLAUDE_SPEAK_PLAYER row; CLAUDE.md architecture'
+      - 'AC1: PlayerContractTest.test_each_chunk_run_carries_its_fields_and_the_cue_only_on_chunk_one and test_a_resumed_reply_keeps_its_utterance_and_numbering_without_the_cue (real fake-player subprocess)'
+      - 'AC2: test_a_warm_run_is_marked_and_carries_nothing_else'
+      - 'AC3: docs/avatar-interface.md lists every field, warm runs, resume, replay and /cue'
+      - 'AC4: test_a_replay_is_a_new_utterance_with_the_text_and_cue_it_replays, test_a_replay_of_the_speech_playing_keeps_its_text_and_cue'
+      - 'AC5: LanesTest cued-worker tests (body carries the cue, no /cue; cue-only still /cue; unknown cue dropped) and the server env tests (CLAUDE_SPEAK_DATA absent)'
+      - 'python3 -m unittest discover tests: Ran 157 tests, OK (151 after the client change, 147 on main)'
+      - 'Mutations in place, restored by cmp: no env=, cue on every chunk, resume new id, no NUL strip, no CLAUDE_SPEAK_ strip: each makes PlayerContractTest fail'
+      - 'Real-server smoke (dev data dir, models linked, fake player via CLAUDE_SPEAK_PLAYER): 2 runs, same utterance id, chunk 1/2 and 2/2, mood happy and gesture thumbup on chunk 1 only, LEAD_IN_MS 2000 then 0; CLAUDE_SPEAK_DATA, CLAUDE_SPEAK_PLAYER and CLAUDE_SPEAK_AVATAR_URL absent from the player env'
+      - 'Deviation log: none from S2; valid_cue() added to keep the vocabulary check in one place'
+      - 'Not covered: a warm run through a real server (unit-tested only); the avatar side (agent-avatar #16)'
+    commit: '3de39e8'
+  S4_CODE_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T13:15:43Z'
+    reviewed_commit: '3de39e8ffc1a55b1503221118280d332dedabbf5'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/quality-review.md, fresh-context-review.md, story, git diff main...3de39e8, CLAUDE.md, test suite; Verdict dictated: no'
+      - 'Author pass after the fresh report'
+    evidence:
+      - 'Delegated to /cu:quality-review (fresh reviewer): **Overall Status**: PASS'
+      - 'Findings: 0 critical, 0 high, 0 medium, 2 low, 7 info (6 fresh, 3 author)'
+      - 'User disposition: review, assess and mitigate all findings and risks'
+      - 'F1 (low) fixed: docs/avatar-interface.md says the player gets no CLAUDE_SPEAK_* config, CLAUDE_SPEAK_AVATAR_URL included, and must read settings under another name'
+      - 'F2 (low) fixed: PlayerContractTest.test_a_reply_preempted_in_run_resumes_with_the_same_utterance drives a real preemption through _run with the real subprocess player (chunks 1, 2, 3; one utterance id; cue on chunk 1 only); mutation (resume drops the id) makes it fail; 25 consecutive runs of PlayerContractTest, 0 failures'
+      - 'F3 (info) fixed: lead_in_ms guarded against rate 0'
+      - 'F4 (info) no change: checked, a stored clip is whole, so its replay never synthesises with the empty voice'
+      - 'F5 (info) no change: version bump belongs to the 0.5.0 release (project rule)'
+      - 'F6 (info) no change: diff is additive, client stays stdlib only'
+      - 'F7 (info) fixed: TEXT row says the words are as spoken, project-name prefix included when another session is active'
+      - 'F8 (info) fixed: _spawn defaults fields to WARM_FIELDS instead of treating falsy fields as warm'
+      - 'F9 (info) no change: S3 commit type feat instead of docs(...) complete S3; squash merge makes it moot'
+      - 'python3 -m unittest discover tests: Ran 158 tests, OK'
+      - 'Fixes committed after the reviewed commit: 68013e8 (docs/avatar-interface.md, scripts/server.py, tests/test_server.py)'
+      - 'Ponytail review on main...68013e8 (Lucas asked): Looks good, Ship; no findings; noted a pre-existing gap (Popen failure kills the playback thread), not from this change'
+      - 'User: continue to S5'
+    commit: '68013e8'
+  S5_ARCH_SEC_COMP_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T13:21:33Z'
+    reviewed_commit: '68013e8c44f47017409effd3cf7bff7bf5ce26d5'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/arch-review.md, fresh-context-review.md, story, git diff main...68013e8, CLAUDE.md, docs/avatar-interface.md, trust-boundary-paths.json; no ADRs; Verdict dictated: no'
+      - 'Author pass after the fresh report (reproduced finding 1)'
+    evidence:
+      - 'Delegated to /cu:arch-review (fresh reviewer): **Overall Status**: PASS'
+      - 'Findings: 0 critical, 0 high, 1 medium, 4 low, 4 info (fresh 7, author 2); risk register R1-R4'
+      - 'trust boundary touched, not security-sensitive: the new input reaches only the owner-only (0600) Unix socket and flows only into a player subprocess environment, never argv or a shell; no privilege change, no new egress, no new persistence; the one defect found (finding 1) is local availability, not confidentiality or integrity'
+      - 'User disposition: review, assess and mitigate all findings and risks'
+      - 'F1 (medium) fixed: player_env replaces non-UTF-8 (lone surrogate from JSON, reproduced: Popen UnicodeEncodeError surrogates not allowed) with ?; test_a_lone_surrogate_from_json_reaches_the_player_replaced'
+      - 'F2 (low) fixed: _spawn increments playing after Popen succeeds; test_a_player_that_fails_to_start_drops_the_utterance_cleanly asserts playing == 0'
+      - 'F3 (low) fixed: _run catches OSError/ValueError from _spawn, logs, stops the producer and deletes its files; _loop logs any exception from _run and goes on; test_a_job_that_raises_does_not_stop_the_playback_loop'
+      - 'F4 (low) noted: version bump at the 0.5.0 release; S10 checklist in notes'
+      - 'F5 (low) noted: README fork additions say custom players no longer inherit CLAUDE_SPEAK_*; PR body to repeat it (notes)'
+      - 'F6, F7, F9 (info) no change: unchanged secret exposure to a user-chosen player; argv list, no shell, caps; local only, no dependency, client stdlib only'
+      - 'F8 (info) not built: a CLAUDE_SPEAK_CONTRACT version field (YAGNI; add on the first change old players cannot handle)'
+      - 'Risks: R1 mitigated by F1-F3; R2 by the release bump; R3 by the README note and agent-avatar #16; R4 accepted (small, generic changes)'
+      - 'Mutations (restored by cmp): no UTF-8 fix, counter before Popen, no spawn catch, no loop catch: each makes PlayerContractTest fail'
+      - 'python3 -m unittest discover tests: Ran 161 tests, OK'
+      - 'Fixes committed after the reviewed commit: 2f39dd3 (scripts/server.py, tests/test_server.py, README.md)'
+      - 'User: continue to S6'
+    commit: '2f39dd3'
+  S6_TEST_QUALITY_VERIFY:
+    status: completed
+    completed_at: '2026-11-28T13:24:01Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:qa-gate, project-adapted gates as in US-031 (no package.json, pytest or prettier in this repository)'
+    evidence:
+      - '/cu:qa-gate on 2f39dd3: **Overall Status**: PASS (all gates exit 0)'
+      - 'Gate mapping: pytest -> unittest (three forms: local, bare CI, Python 3.10); npm lint:ruff -> uvx ruff@0.15.4 (CI selection and defaults); prettier -> no formatter, link and whitespace check instead; story validator and pipeline audit as written'
+      - 'claude plugin validate .: exit 1, pre-existing and outside this story (reserved claude- name rule on the upstream plugin name; no change under .claude-plugin/); surfaced to Lucas'
+      - 'User: continue to S7 (option A: plugin-name issue left out of scope, not filed)'
+    commit: '6b09a6a'
+  S7_CRITICAL_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T13:29:28Z'
+    reviewed_commit: '6b09a6a5ee1db332f506c6d4689dbbcf44fa9ce2'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/dod-verify.md (and its definition-of-done resource), fresh-context-review.md, story, git diff main...6b09a6a, pipeline_validator status output, CLAUDE.md; no ADRs; Verdict dictated: no'
+      - 'Author pass after the fresh report (checked challenge 2 against _audio and an existing test)'
+    evidence:
+      - 'Delegated to /cu:dod-verify (fresh reviewer): **Overall Status**: WARN; 23 PASS, 0 FAIL, 4 SKIP, 5 WARN; AC1-AC5 and TR1-TR6 each cited at path:line with a test'
+      - 'Challenge log: 6 entries, 2 perspectives (player author, upstream maintainer), 3 each; minimum for standard is 2 x 2'
+      - 'User disposition: review, assess and mitigate all findings and risks'
+      - 'W1 (AC3a) fixed: docs/avatar-interface.md separates a player exiting with an error (utterance goes on) from one that cannot start (rest of the utterance dropped, logged); test_a_player_that_exits_with_an_error_does_not_stop_the_utterance'
+      - 'Challenge 2 (CHUNKS on a replay of speech still playing) rejected with evidence: _audio synthesises split_chunks(job.text)[len(done):], proven by test_speech_still_being_made_restarts_from_the_top_not_an_older_clip (tests/test_server.py:208); the CHUNKS row now says every chunk plays unless stopped, replaced or preempted'
+      - 'W2-W5 (readme_review, memory bank, uncommitted pipeline YAML, ready_for_pr) close at S8 and S9 by design'
+      - 'Release items (0.5.0 bump, custom-player note) on the S10 checklist (notes)'
+      - 'CQ7, DS5, CR3, CR4 SKIP: tags advisory and unused here; no CHANGELOG in the repository; not security-sensitive (S5); no performance-sensitive path'
+      - 'python3 -m unittest discover tests: Ran 162 tests, OK'
+      - 'Fix committed after the reviewed commit: 753c8fa (docs/avatar-interface.md, tests/test_server.py)'
+      - 'User: continue to S8'
+    commit: '753c8fa'
+  S8_CAPTURE:
+    status: completed
+    completed_at: '2026-11-28T13:31:43Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:dev-journal, /cu:memory-update, /cu:readme-update, in that order'
+    evidence:
+      - 'docs/dev-journal/2026/11/2026-11-28-us-034-avatar-integration-contract.md'
+      - '/cu:dev-journal ran; test -f on the journal: exists'
+      - '/cu:memory-update: all six files reviewed; activeContext.md (US-034 session block, current phase, next steps incl. agent-avatar #16), progress.md (works, known issues, decision log), systemPatterns.md (integration-through-env pattern, _spawn/_run/_loop divergence, request-value-into-OS-interface anti-pattern), techContext.md (PlayerContractTest method) updated; productContext.md and projectbrief.md unchanged (no scope or positioning change)'
+      - 'prune-memory-bank.py: US-031 session block rolled to archive/activeContext-archive.md (appended before removal, verified present); re-run: nothing to roll; --check exit 0 (budget table not readable here, sizes not checked)'
+      - 'check-memory-bank-consistency.py (COPPER_DOCS_ROOT=.): PASS, exit 0 (no Framework counts line, counts not checked)'
+      - '/cu:readme-update: 3 READMEs reviewed (README.md, docs/dev-journal/README.md, docs/roadmap/README.md), none missing; nothing to update (README.md already links docs/avatar-interface.md since S3, lines 159 and 208)'
+    commit: 'committed with S9'
+  S9_CLOSE:
+    status: completed
+    completed_at: '2026-11-28T13:33:06Z'
+    evidence:
+      - '/cu:story-update: S8 and S9 progress entries added; AC1-AC5 ticked as verified at S7 (fresh DoD review); status stays In Progress (TD-173: Done at the merge)'
+      - '/cu:readme-update: re-checked after S8, no README-affecting change since; nothing to update'
+      - 'Fast tier: python3 -m unittest discover tests: 162 OK; user-story-validator: 24/24 passed'
+      - 'Closure checklist 3-8: journal exists, memory bank updated, readme-update ran, DoD verified (S7), verified_claims recorded (7, S6); items 1, 2, 9-11 belong to S10'
+    commit: 'e590189'
+  S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
+closure_checks:
+  backlog_status: { status: pending, reason: '' }
+  board_status: { status: pending, reason: '' }
+  dev_journal: { status: pass, reason: 'docs/dev-journal/2026/11/2026-11-28-us-034-avatar-integration-contract.md' }
+  memory_bank: { status: pass, reason: 'activeContext.md, progress.md, systemPatterns.md, techContext.md updated; archive rolled' }
+  readme_review: { status: pass, reason: '/cu:readme-update ran: 3 READMEs reviewed, nothing to update' }
+  commit_evidence: { status: pass, reason: 'stage commits d9d8748 (S1), 3de39e8 (S3), 68013e8 (S4), 2f39dd3 (S5), 6b09a6a (S6), 753c8fa (S7), S9 close commit' }
+  pr_readiness: { status: pending, reason: '' }
+  pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
+  deliverables_resolved: { status: pass, reason: 'AC1-AC5 verified at S7; docs/avatar-interface.md delivered; avatar side tracked as agent-avatar #16' }
+  dod_verified: { status: pass, reason: 'S7 /cu:dod-verify: 0 FAIL; WARNs mitigated or closed at S8/S9' }
+quality_gates:
+  lint:
+    status: pass
+    evidence: 'uvx ruff@0.15.4 check --no-cache --select E4,E7,E9,F,I scripts tests: All checks passed!; defaults on the four changed Python files: All checks passed! (on 2f39dd3)'
+  unit_tests:
+    status: pass
+    evidence: 'python3 -m unittest discover tests: 161 tests OK; bare CI form (numpy, kokoro_onnx blocked): 161 run, 15 skipped, OK; Python 3.10 via uv: OK, 15 skipped (on 2f39dd3)'
+  integration_tests:
+    status: pass
+    evidence: 'PlayerContractTest runs the real _spawn and Popen with a subprocess fake player (10 tests); S3 real-server smoke (uv server, real Kokoro, fake player via CLAUDE_SPEAK_PLAYER) passed on 3de39e8'
+  functional_tests:
+    status: pass
+    evidence: 'S3 real-server smoke: 2 runs, one utterance id, cue on chunk 1, LEAD_IN_MS 2000 then 0, server CLAUDE_SPEAK_* absent. Mutations: S3 five, S4 one, S5 four, each failing the expected test'
+  docs_quality:
+    status: pass
+    evidence: 'No markdown formatter in the project (no package.json or prettier config). Relative links in docs/avatar-interface.md, README.md and the S1/S2 artefacts: 0 broken; git diff --check: no whitespace errors; LF line endings'
+  validators:
+    status: pass
+    evidence: 'user-story-validator.py docs/roadmap/backlog/: 24/24 passed, exit 0; pipeline_validator.py audit: exit 0. claude plugin validate .: exit 1, pre-existing and unrelated: the validator now reserves plugin names starting with claude- (the upstream name claude-speak); this branch changes nothing under .claude-plugin/'
+verified_claims:
+  - claim: 'Unit test suite passes'
+    command: 'python3 -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (161 tests OK)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Unit test suite passes as the bare CI jobs run it (numpy and kokoro_onnx blocked)'
+    command: 'python3 -c "sys.modules[numpy]=None; sys.modules[kokoro_onnx]=None; unittest discover tests"'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (161 run, 15 skipped)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Unit test suite passes on Python 3.10 (oldest CI version)'
+    command: 'uv run --no-project --python 3.10 python -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (OK, 15 skipped)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Ruff CI selection passes'
+    command: 'uvx ruff@0.15.4 check --no-cache --select E4,E7,E9,F,I scripts tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'Ruff defaults pass on the changed Python files'
+    command: 'uvx ruff@0.15.4 check --no-cache scripts/server.py scripts/claude_speak.py tests/test_server.py tests/test_client.py'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'All backlog stories pass validation'
+    command: 'uv run --with pyyaml python ~/.claude/plugins/cache/copper/cu/4.2.0/skills/backlog-management/scripts/user-story-validator.py docs/roadmap/backlog/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (24/24 passed)'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+  - claim: 'Pipeline records consistent'
+    command: 'python3 ~/.claude/plugins/cache/copper/cu/4.2.0/tools/pipeline_validator.py audit --root .'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+pr_readiness: { status: pending, branch: 'lucaschallamel/US-034-avatar-integration-contract', branch_clean: false, ready_for_pr: false, evidence: [] }
+bypasses: []
+notes: |
+  S10 checklist (from S5): the PR body names the behaviour change for custom players (no
+  CLAUDE_SPEAK_* config in the player env) and that a running 0.4.0 server keeps ignoring the
+  cue until the 0.5.0 version bump retires it. No bump in this story (project rule: bump at the
+  milestone release).

@@ -49,7 +49,8 @@ Hook flow (`hooks/hooks.json`, all routed to `claude-speak hook`, dispatched on 
 - `Stop` takes the reply from `last_assistant_message`, or from the transcript tail. It hands the text to `spawn_worker()`, a detached `_worker` process, so the hook returns in about 50 ms.
 - `PreToolUse` (`AskUserQuestion`) speaks the question, because `Stop` does not fire until the user answers.
 - `PostToolUse` (`*`) calls `maybe_interject`: it speaks the latest mid-turn status line, at most every `INTERJECT_GAP` seconds.
-- The worker calls `prepare()`. Replies longer than `SUMMARY_THRESHOLD` are summarized by `_ask_claude()`, a nested `claude -p` with no tools, no MCP and no thinking. The summary is cached per session for 7 days. A leading `[mood gesture]` cue is stripped and posted to `CLAUDE_SPEAK_AVATAR_URL/cue`. The rest goes to the server.
+- The worker calls `prepare()`. Replies longer than `SUMMARY_THRESHOLD` are summarized by `_ask_claude()`, a nested `claude -p` with no tools, no MCP and no thinking. The summary is cached per session for 7 days. A leading `[mood gesture]` cue is stripped and sent in the `/speak` body with the rest; only a cue with no text is posted to `CLAUDE_SPEAK_AVATAR_URL/cue`.
+- Each player run gets its own environment (`player_env` in `server.py`): the server's without its `CLAUDE_SPEAK_*` variables, plus `PLAYER_FIELDS` (kind, utterance id, chunk i/n, session, mood and gesture on chunk 1 only, persona, the chunk text, lead-in in ms). A resume keeps the utterance id; a replay gets a new one. Contract: `docs/avatar-interface.md`; `PlayerContractTest` runs a real fake player.
 
 Invariants that are easy to break:
 

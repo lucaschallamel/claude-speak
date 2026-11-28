@@ -156,7 +156,7 @@ These environment variables go in your shell profile, or under `env` in `~/.clau
 | :-- | :-- | :-- |
 | `CLAUDE_SPEAK_MODEL` | `fp32` | `fp16` (~170 MB) or `int8` (~90 MB) for a smaller download and less memory. `fp32` sounds best. |
 | `CLAUDE_SPEAK_IDLE_TIMEOUT` | `1800` | Seconds before the idle voice server exits. |
-| `CLAUDE_SPEAK_PLAYER` | auto | Audio player command, e.g. `mpv --really-quiet`. |
+| `CLAUDE_SPEAK_PLAYER` | auto | Audio player command, e.g. `mpv --really-quiet`. Each run is told what it plays ([avatar interface](docs/avatar-interface.md)). |
 | `CLAUDE_SPEAK_LEAD_IN` | `2.0` | Seconds a sleeping output device (e.g. Bluetooth) gets to wake up before speech starts. claude-speak wakes it while the summary is written, so this usually adds no delay. Raise it if the start is still cut off, or lower it for wired speakers. |
 | `CLAUDE_SPEAK_DICTATION_STATE` | `$XDG_RUNTIME_DIR/voxtype/state` | Dictation state file. When it changes from `idle` to anything else, speech stops so Claude doesn't talk over you. No file, no watching. |
 
@@ -198,9 +198,16 @@ The client (`scripts/claude_speak.py`) is stdlib-only Python. The voice server (
 - **Questions are spoken**: when Claude asks you a question with options (`AskUserQuestion`),
   a `PreToolUse` hook reads it out, including the recommended option, since `Stop` doesn't
   fire until you answer.
-- **Avatar cues**: the summary starts with a `[mood gesture]` cue that is never spoken. With
-  `CLAUDE_SPEAK_AVATAR_URL` set (e.g. `http://127.0.0.1:8765`), it is posted to `<url>/cue`
-  for a [TalkingHead](https://github.com/met4citizen/TalkingHead) avatar page to act out.
+- **Avatar cues**: the summary starts with a `[mood gesture]` cue that is never spoken. It
+  reaches the player with the first clip of the reply, so a
+  [TalkingHead](https://github.com/met4citizen/TalkingHead) avatar can act it out as the words
+  start. A cue with nothing to say is posted to `<url>/cue` when `CLAUDE_SPEAK_AVATAR_URL` is
+  set (e.g. `http://127.0.0.1:8765`).
+- **Avatar interface**: each player run is told what it plays (utterance id, chunk number,
+  session, cue, persona, the words and the lead-in) in `CLAUDE_SPEAK_*` environment variables.
+  The contract is in [docs/avatar-interface.md](docs/avatar-interface.md). The player no longer
+  inherits the voice server's own `CLAUDE_SPEAK_*` settings: a custom player that read one (such
+  as `CLAUDE_SPEAK_AVATAR_URL`) must read it under another name.
 - **Interjections**: after each tool call, a `PostToolUse` hook speaks Claude's latest
   mid-turn status line, at most every 15 seconds and only while nothing else is playing.
   Set `CLAUDE_SPEAK_INTERJECT=0` to turn this off.

@@ -3,6 +3,25 @@
 **Purpose**: session blocks rolled out of [activeContext.md](../activeContext.md), newest first,
 moved verbatim. Not part of the session-start read; consult on demand.
 
+## Session 2026-11-20: US-031 , settings drift test
+
+- **Focus**: fourth story through `/cu:pipe` (lightweight profile), S0-S8 in the Orca worktree
+  `US-031-settings-drift-test`, branch `lucaschallamel/US-031-settings-drift-test`. Three fresh
+  reviews (S4, S5, S7) and one ponytail review; every finding mitigated at Lucas's request.
+- **Delivered**: `SettingsDriftTest` in `tests/test_client.py`, five tests: keys equal between
+  `DEFAULTS` and `userConfig`; default values equal (a bool stays a bool); `OVERRIDABLE` a subset
+  of `DEFAULTS`; each `OVERRIDABLE` flag in the real `config` parser (read through `config --help`)
+  and on a `claude-speak config` line of the skill; every skill flag known to the parser. No
+  runtime change. `CLAUDE.md` names the test and its limits. 147 tests.
+- **Key decisions**: map key to flag in the test (`auto_speak` -> `--auto`), no skill edit;
+  compare default values; S5 records "no trust boundary touched"; the `cmd_config` gap stays a
+  note; upstream in the later batch, no version bump (Lucas, S1 and after S3).
+- **Learnings**: `config` uses `parse_known_args`, so a flag the parser lacks is dropped with no
+  error: drift there is silent data loss. Mutations in a scratch copy make AC evidence cheap and
+  repeatable. The push guard refuses a push without a named branch, and also any shell command
+  whose text merely mentions the push subcommand; name the branch, and keep such text in files.
+- **Journal**: [2026-11-20-us-031-settings-drift-test](../docs/dev-journal/2026/11/2026-11-20-us-031-settings-drift-test.md)
+
 ## Session 2026-11-14/15: US-005 , priority lanes (urgent speech preempts chatty speech)
 
 - **Focus**: second story through the full `/cu:pipe`, S0-S8 so far; three S3 rounds, seven fresh

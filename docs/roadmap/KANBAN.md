@@ -21,8 +21,6 @@ methodology: continuous-flow
 
 - [ ] [[US-012-do-not-disturb-focus-aware-muting]]
 
-- [ ] [[US-034-avatar-integration-contract]]
-
 - [ ] [[US-036-distinct-voice-per-session]]
 
 - [ ] [[US-013-quick-voice-switcher-that-reaches-all]]
@@ -30,6 +28,8 @@ methodology: continuous-flow
 - [ ] [[US-016-personas]]
 
 ## DOING
+
+- [/] [[US-034-avatar-integration-contract]]
 
 ## DONE
 

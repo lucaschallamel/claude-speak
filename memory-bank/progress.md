@@ -1,6 +1,6 @@
 # Progress
 
-**Last Updated**: 2026-11-20
+**Last Updated**: 2026-11-28
 
 **Purpose**: what works, what is left, and the history. Details per story are in
 [docs/roadmap/backlog/](../docs/roadmap/backlog/).
@@ -17,7 +17,10 @@
   older server is replaced. Reaches installs with 0.5.0.
 - Merged to main (US-031, PR #43, 2026-11-20): `SettingsDriftTest` fails when a setting is missing from one of
   its places, a default differs, or a skill flag and the `config` parser disagree.
-- 147 unit tests (9 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
+- On branch, PR pending (US-034, 2026-11-28): each player run is told what it plays through
+  `CLAUDE_SPEAK_*` environment variables (contract in `docs/avatar-interface.md`); spoken replies
+  carry their cue in the `/speak` body; no request field or player failure stops playback.
+- 162 unit tests (15 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
   Linux and macOS.
 
 ## Milestones
@@ -31,12 +34,22 @@
 
 ## Known issues
 
+- Until agent-avatar #16 lands, spoken replies show no mood or gesture on the avatar (US-034
+  decision: `/cue` no longer sent for replies). A running 0.4.0 server ignores the new `/speak`
+  fields until the 0.5.0 bump retires it.
 - `claude plugin validate .` fails on the reserved name `claude-speak` (predates the fork; name
   kept by decision).
 - Lanes under heavy CPU load: with several busy sessions the question's worst-case wait over a
   status line can pass 2.5 s (Kokoro synthesis slows); met on a quiet machine (US-005 decision 23).
 
 ## Decision log
+
+- 2026-11-28 (US-034): spoken replies send their cue in the `/speak` body, not to `/cue`; the
+  player gets the cue on chunk 1 only; persona reserved and passed through, empty until US-016; a
+  replay is a new utterance id; the player env drops every `CLAUDE_SPEAK_*` of the server; no
+  contract version field until a breaking change. Non-UTF-8 values replaced, spawn and job
+  failures logged and survived (S5). Plugin-name validator failure stays out of scope. Every S4,
+  S5, S7 and ponytail finding mitigated (Lucas).
 
 - 2026-11-20 (US-031): the drift test maps key to `config` flag (`auto_speak` -> `--auto`)
   instead of editing the skill; default values are compared; the real parser is read through
