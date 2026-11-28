@@ -176,7 +176,7 @@ stages:
       - '/cu:readme-update: re-checked after S8, no README-affecting change since; nothing to update'
       - 'Fast tier: python3 -m unittest discover tests: 162 OK; user-story-validator: 24/24 passed'
       - 'Closure checklist 3-8: journal exists, memory bank updated, readme-update ran, DoD verified (S7), verified_claims recorded (7, S6); items 1, 2, 9-11 belong to S10'
-    commit: ''
+    commit: 'e590189'
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
   backlog_status: { status: pending, reason: '' }
