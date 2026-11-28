@@ -12,7 +12,7 @@ change_surface:
   architecture: true
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S5_ARCH_SEC_COMP_REVIEW
+current_stage: S7_CRITICAL_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T12:50:03Z'
@@ -99,8 +99,42 @@ stages:
       - 'Ponytail review on main...68013e8 (Lucas asked): Looks good, Ship; no findings; noted a pre-existing gap (Popen failure kills the playback thread), not from this change'
       - 'User: continue to S5'
     commit: '68013e8'
-  S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
-  S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S5_ARCH_SEC_COMP_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T13:21:33Z'
+    reviewed_commit: '68013e8c44f47017409effd3cf7bff7bf5ce26d5'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/arch-review.md, fresh-context-review.md, story, git diff main...68013e8, CLAUDE.md, docs/avatar-interface.md, trust-boundary-paths.json; no ADRs; Verdict dictated: no'
+      - 'Author pass after the fresh report (reproduced finding 1)'
+    evidence:
+      - 'Delegated to /cu:arch-review (fresh reviewer): **Overall Status**: PASS'
+      - 'Findings: 0 critical, 0 high, 1 medium, 4 low, 4 info (fresh 7, author 2); risk register R1-R4'
+      - 'trust boundary touched, not security-sensitive: the new input reaches only the owner-only (0600) Unix socket and flows only into a player subprocess environment, never argv or a shell; no privilege change, no new egress, no new persistence; the one defect found (finding 1) is local availability, not confidentiality or integrity'
+      - 'User disposition: review, assess and mitigate all findings and risks'
+      - 'F1 (medium) fixed: player_env replaces non-UTF-8 (lone surrogate from JSON, reproduced: Popen UnicodeEncodeError surrogates not allowed) with ?; test_a_lone_surrogate_from_json_reaches_the_player_replaced'
+      - 'F2 (low) fixed: _spawn increments playing after Popen succeeds; test_a_player_that_fails_to_start_drops_the_utterance_cleanly asserts playing == 0'
+      - 'F3 (low) fixed: _run catches OSError/ValueError from _spawn, logs, stops the producer and deletes its files; _loop logs any exception from _run and goes on; test_a_job_that_raises_does_not_stop_the_playback_loop'
+      - 'F4 (low) noted: version bump at the 0.5.0 release; S10 checklist in notes'
+      - 'F5 (low) noted: README fork additions say custom players no longer inherit CLAUDE_SPEAK_*; PR body to repeat it (notes)'
+      - 'F6, F7, F9 (info) no change: unchanged secret exposure to a user-chosen player; argv list, no shell, caps; local only, no dependency, client stdlib only'
+      - 'F8 (info) not built: a CLAUDE_SPEAK_CONTRACT version field (YAGNI; add on the first change old players cannot handle)'
+      - 'Risks: R1 mitigated by F1-F3; R2 by the release bump; R3 by the README note and agent-avatar #16; R4 accepted (small, generic changes)'
+      - 'Mutations (restored by cmp): no UTF-8 fix, counter before Popen, no spawn catch, no loop catch: each makes PlayerContractTest fail'
+      - 'python3 -m unittest discover tests: Ran 161 tests, OK'
+      - 'Fixes committed after the reviewed commit: 2f39dd3 (scripts/server.py, tests/test_server.py, README.md)'
+      - 'User: continue to S6'
+    commit: '2f39dd3'
+  S6_TEST_QUALITY_VERIFY:
+    status: completed
+    completed_at: '2026-11-28T13:24:01Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:qa-gate, project-adapted gates as in US-031 (no package.json, pytest or prettier in this repository)'
+    evidence:
+      - '/cu:qa-gate on 2f39dd3: **Overall Status**: PASS (all gates exit 0)'
+      - 'Gate mapping: pytest -> unittest (three forms: local, bare CI, Python 3.10); npm lint:ruff -> uvx ruff@0.15.4 (CI selection and defaults); prettier -> no formatter, link and whitespace check instead; story validator and pipeline audit as written'
+      - 'claude plugin validate .: exit 1, pre-existing and outside this story (reserved claude- name rule on the upstream plugin name; no change under .claude-plugin/); surfaced to Lucas'
+      - 'User: continue to S7 (option A: plugin-name issue left out of scope, not filed)'
+    commit: ''
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
@@ -117,13 +151,74 @@ closure_checks:
   deliverables_resolved: { status: pending, reason: '' }
   dod_verified: { status: pending, reason: '' }
 quality_gates:
-  lint: { status: pending, evidence: '' }
-  unit_tests: { status: pending, evidence: '' }
-  integration_tests: { status: pending, evidence: '' }
-  functional_tests: { status: pending, evidence: '' }
-  docs_quality: { status: pending, evidence: '' }
-  validators: { status: pending, evidence: '' }
-verified_claims: []
+  lint:
+    status: pass
+    evidence: 'uvx ruff@0.15.4 check --no-cache --select E4,E7,E9,F,I scripts tests: All checks passed!; defaults on the four changed Python files: All checks passed! (on 2f39dd3)'
+  unit_tests:
+    status: pass
+    evidence: 'python3 -m unittest discover tests: 161 tests OK; bare CI form (numpy, kokoro_onnx blocked): 161 run, 15 skipped, OK; Python 3.10 via uv: OK, 15 skipped (on 2f39dd3)'
+  integration_tests:
+    status: pass
+    evidence: 'PlayerContractTest runs the real _spawn and Popen with a subprocess fake player (10 tests); S3 real-server smoke (uv server, real Kokoro, fake player via CLAUDE_SPEAK_PLAYER) passed on 3de39e8'
+  functional_tests:
+    status: pass
+    evidence: 'S3 real-server smoke: 2 runs, one utterance id, cue on chunk 1, LEAD_IN_MS 2000 then 0, server CLAUDE_SPEAK_* absent. Mutations: S3 five, S4 one, S5 four, each failing the expected test'
+  docs_quality:
+    status: pass
+    evidence: 'No markdown formatter in the project (no package.json or prettier config). Relative links in docs/avatar-interface.md, README.md and the S1/S2 artefacts: 0 broken; git diff --check: no whitespace errors; LF line endings'
+  validators:
+    status: pass
+    evidence: 'user-story-validator.py docs/roadmap/backlog/: 24/24 passed, exit 0; pipeline_validator.py audit: exit 0. claude plugin validate .: exit 1, pre-existing and unrelated: the validator now reserves plugin names starting with claude- (the upstream name claude-speak); this branch changes nothing under .claude-plugin/'
+verified_claims:
+  - claim: 'Unit test suite passes'
+    command: 'python3 -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (161 tests OK)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Unit test suite passes as the bare CI jobs run it (numpy and kokoro_onnx blocked)'
+    command: 'python3 -c "sys.modules[numpy]=None; sys.modules[kokoro_onnx]=None; unittest discover tests"'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (161 run, 15 skipped)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Unit test suite passes on Python 3.10 (oldest CI version)'
+    command: 'uv run --no-project --python 3.10 python -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (OK, 15 skipped)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Ruff CI selection passes'
+    command: 'uvx ruff@0.15.4 check --no-cache --select E4,E7,E9,F,I scripts tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'Ruff defaults pass on the changed Python files'
+    command: 'uvx ruff@0.15.4 check --no-cache scripts/server.py scripts/claude_speak.py tests/test_server.py tests/test_client.py'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'All backlog stories pass validation'
+    command: 'uv run --with pyyaml python ~/.claude/plugins/cache/copper/cu/4.2.0/skills/backlog-management/scripts/user-story-validator.py docs/roadmap/backlog/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (24/24 passed)'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+  - claim: 'Pipeline records consistent'
+    command: 'python3 ~/.claude/plugins/cache/copper/cu/4.2.0/tools/pipeline_validator.py audit --root .'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
 pr_readiness: { status: pending, branch: 'lucaschallamel/US-034-avatar-integration-contract', branch_clean: false, ready_for_pr: false, evidence: [] }
 bypasses: []
 notes: |
