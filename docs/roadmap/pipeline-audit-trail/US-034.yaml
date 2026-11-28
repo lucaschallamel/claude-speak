@@ -12,7 +12,7 @@ change_surface:
   architecture: true
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S7_CRITICAL_REVIEW
+current_stage: S10_MERGE
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T12:50:03Z'
@@ -134,22 +134,61 @@ stages:
       - 'Gate mapping: pytest -> unittest (three forms: local, bare CI, Python 3.10); npm lint:ruff -> uvx ruff@0.15.4 (CI selection and defaults); prettier -> no formatter, link and whitespace check instead; story validator and pipeline audit as written'
       - 'claude plugin validate .: exit 1, pre-existing and outside this story (reserved claude- name rule on the upstream plugin name; no change under .claude-plugin/); surfaced to Lucas'
       - 'User: continue to S7 (option A: plugin-name issue left out of scope, not filed)'
+    commit: '6b09a6a'
+  S7_CRITICAL_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T13:29:28Z'
+    reviewed_commit: '6b09a6a5ee1db332f506c6d4689dbbcf44fa9ce2'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/dod-verify.md (and its definition-of-done resource), fresh-context-review.md, story, git diff main...6b09a6a, pipeline_validator status output, CLAUDE.md; no ADRs; Verdict dictated: no'
+      - 'Author pass after the fresh report (checked challenge 2 against _audio and an existing test)'
+    evidence:
+      - 'Delegated to /cu:dod-verify (fresh reviewer): **Overall Status**: WARN; 23 PASS, 0 FAIL, 4 SKIP, 5 WARN; AC1-AC5 and TR1-TR6 each cited at path:line with a test'
+      - 'Challenge log: 6 entries, 2 perspectives (player author, upstream maintainer), 3 each; minimum for standard is 2 x 2'
+      - 'User disposition: review, assess and mitigate all findings and risks'
+      - 'W1 (AC3a) fixed: docs/avatar-interface.md separates a player exiting with an error (utterance goes on) from one that cannot start (rest of the utterance dropped, logged); test_a_player_that_exits_with_an_error_does_not_stop_the_utterance'
+      - 'Challenge 2 (CHUNKS on a replay of speech still playing) rejected with evidence: _audio synthesises split_chunks(job.text)[len(done):], proven by test_speech_still_being_made_restarts_from_the_top_not_an_older_clip (tests/test_server.py:208); the CHUNKS row now says every chunk plays unless stopped, replaced or preempted'
+      - 'W2-W5 (readme_review, memory bank, uncommitted pipeline YAML, ready_for_pr) close at S8 and S9 by design'
+      - 'Release items (0.5.0 bump, custom-player note) on the S10 checklist (notes)'
+      - 'CQ7, DS5, CR3, CR4 SKIP: tags advisory and unused here; no CHANGELOG in the repository; not security-sensitive (S5); no performance-sensitive path'
+      - 'python3 -m unittest discover tests: Ran 162 tests, OK'
+      - 'Fix committed after the reviewed commit: 753c8fa (docs/avatar-interface.md, tests/test_server.py)'
+      - 'User: continue to S8'
+    commit: '753c8fa'
+  S8_CAPTURE:
+    status: completed
+    completed_at: '2026-11-28T13:31:43Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:dev-journal, /cu:memory-update, /cu:readme-update, in that order'
+    evidence:
+      - 'docs/dev-journal/2026/11/2026-11-28-us-034-avatar-integration-contract.md'
+      - '/cu:dev-journal ran; test -f on the journal: exists'
+      - '/cu:memory-update: all six files reviewed; activeContext.md (US-034 session block, current phase, next steps incl. agent-avatar #16), progress.md (works, known issues, decision log), systemPatterns.md (integration-through-env pattern, _spawn/_run/_loop divergence, request-value-into-OS-interface anti-pattern), techContext.md (PlayerContractTest method) updated; productContext.md and projectbrief.md unchanged (no scope or positioning change)'
+      - 'prune-memory-bank.py: US-031 session block rolled to archive/activeContext-archive.md (appended before removal, verified present); re-run: nothing to roll; --check exit 0 (budget table not readable here, sizes not checked)'
+      - 'check-memory-bank-consistency.py (COPPER_DOCS_ROOT=.): PASS, exit 0 (no Framework counts line, counts not checked)'
+      - '/cu:readme-update: 3 READMEs reviewed (README.md, docs/dev-journal/README.md, docs/roadmap/README.md), none missing; nothing to update (README.md already links docs/avatar-interface.md since S3, lines 159 and 208)'
+    commit: 'committed with S9'
+  S9_CLOSE:
+    status: completed
+    completed_at: '2026-11-28T13:33:06Z'
+    evidence:
+      - '/cu:story-update: S8 and S9 progress entries added; AC1-AC5 ticked as verified at S7 (fresh DoD review); status stays In Progress (TD-173: Done at the merge)'
+      - '/cu:readme-update: re-checked after S8, no README-affecting change since; nothing to update'
+      - 'Fast tier: python3 -m unittest discover tests: 162 OK; user-story-validator: 24/24 passed'
+      - 'Closure checklist 3-8: journal exists, memory bank updated, readme-update ran, DoD verified (S7), verified_claims recorded (7, S6); items 1, 2, 9-11 belong to S10'
     commit: ''
-  S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
-  S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
-  S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
   backlog_status: { status: pending, reason: '' }
   board_status: { status: pending, reason: '' }
-  dev_journal: { status: pending, reason: '' }
-  memory_bank: { status: pending, reason: '' }
-  readme_review: { status: pending, reason: '' }
-  commit_evidence: { status: pending, reason: '' }
+  dev_journal: { status: pass, reason: 'docs/dev-journal/2026/11/2026-11-28-us-034-avatar-integration-contract.md' }
+  memory_bank: { status: pass, reason: 'activeContext.md, progress.md, systemPatterns.md, techContext.md updated; archive rolled' }
+  readme_review: { status: pass, reason: '/cu:readme-update ran: 3 READMEs reviewed, nothing to update' }
+  commit_evidence: { status: pass, reason: 'stage commits d9d8748 (S1), 3de39e8 (S3), 68013e8 (S4), 2f39dd3 (S5), 6b09a6a (S6), 753c8fa (S7), S9 close commit' }
   pr_readiness: { status: pending, reason: '' }
   pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
-  deliverables_resolved: { status: pending, reason: '' }
-  dod_verified: { status: pending, reason: '' }
+  deliverables_resolved: { status: pass, reason: 'AC1-AC5 verified at S7; docs/avatar-interface.md delivered; avatar side tracked as agent-avatar #16' }
+  dod_verified: { status: pass, reason: 'S7 /cu:dod-verify: 0 FAIL; WARNs mitigated or closed at S8/S9' }
 quality_gates:
   lint:
     status: pass

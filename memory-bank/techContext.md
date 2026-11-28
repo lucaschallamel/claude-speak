@@ -1,6 +1,6 @@
 # Tech context
 
-**Last Updated**: 2026-11-20
+**Last Updated**: 2026-11-28
 
 **Purpose**: stack, setup and tools. Commands are in [CLAUDE.md](../CLAUDE.md) (Commands).
 
@@ -18,6 +18,9 @@
   Tests that drive `Speaker._run` for real need numpy (`skipIf` on the stub). Since US-005, CI
   installs numpy on the Python 3.13 jobs, which run them; the 3.10 jobs stay bare and skip them.
   They also run on any machine with numpy (omarchy has it).
+- Testing what a player receives (US-034): `PlayerContractTest` sets `sp.player` to a small
+  Python script that dumps its `CLAUDE_SPEAK_*` variables to one JSON file per run, so the real
+  `_spawn` and `Popen` are exercised; no audio. Reuse it for any later player field.
 - To run the suite as the bare 3.10 jobs do, block the deps: `sys.modules["numpy"] = None` (and
   `kokoro_onnx`) before `unittest` discovery.
 - `.github/workflows/tests.yml`: Linux and macOS × Python 3.10 and 3.13; `main` requires all four.

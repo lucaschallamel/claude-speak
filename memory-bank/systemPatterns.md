@@ -1,6 +1,6 @@
 # System patterns
 
-**Last Updated**: 2026-11-20
+**Last Updated**: 2026-11-28
 
 **Purpose**: architecture and the patterns that must hold. The full map is in
 [CLAUDE.md](../CLAUDE.md) (Architecture); this file records only what CLAUDE.md does not.
@@ -18,7 +18,10 @@ chunk through a player command, which agent-avatar replaces.
 - **One queue, per-session replacement**: newer speech from a session replaces its older speech.
 - **Additive fork changes**: new behaviour behind settings or env vars; upstream code paths kept.
 - **Integration through env**: agent-avatar is reached only through `CLAUDE_SPEAK_PLAYER` and
-  `CLAUDE_SPEAK_AVATAR_URL`.
+  `CLAUDE_SPEAK_AVATAR_URL`. Since US-034 each player run is told what it plays in its own
+  environment (`player_env`, `PLAYER_FIELDS`; contract in `docs/avatar-interface.md`): every field
+  always set, empty when unknown; the cue on chunk 1 only; resume keeps the utterance id, replay
+  gets a new one. The server knows no avatar vocabulary; the client validates cues.
 - **Newer server wins** (US-030): the client replaces only an older server (`_stale`), via `/quit`
   under `server.lock`. A quitting server drains, refuses new work with 503 (`Closed`), and exits.
   Every wait is bounded and nested: the server's `DRAIN_CAP` (100 s) sits under the client's
@@ -54,6 +57,10 @@ when pulling upstream; keep the fork's behaviour and re-apply upstream's change 
   twice (outside and inside `server.lock`), an older or quitting server is retired (`_retire`),
   the `server.log` handle is closed after `Popen`, and a 503 is retried once. Covered by
   `EnsureServerTest`.
+- `Speaker._spawn`, `_run` and `_loop` in `scripts/server.py` (US-034): `_spawn` takes the
+  player fields and passes `env=player_env(...)`, counting a run only after `Popen` succeeds;
+  `_run`'s clip queue carries `(path, fields)`, and a player that fails to start drops the rest
+  of the utterance; `_loop` logs any job error and goes on. Covered by `PlayerContractTest`.
 - `Server.__init__` in `scripts/server.py` (US-004): binds the socket under umask `0o177`, so only
   the user can connect even when it falls back to a shared `/tmp`.
 
@@ -70,6 +77,10 @@ when pulling upstream; keep the fork's behaviour and re-apply upstream's change 
 - Unbounded or un-nested waits between the two processes: a quitting server with no drain cap
   could outlive every client wait (US-030 S5). Any new wait gets a cap that sits inside the wait
   of whoever is waiting on it.
+- Request values going into an OS interface (environment, argv, file names) with only a NUL
+  strip: JSON can carry a lone surrogate that `Popen` refuses with `UnicodeEncodeError`, and an
+  exception in the playback thread silenced the server (US-034 S5). Encode to UTF-8 with
+  `replace`, and never let one job's error leave `_loop`.
 - Trusting latency numbers taken under load: check the load average first and record it with every
   measurement set (US-005: the same code measured 0.7-9.6 s at load 13-18).
 
