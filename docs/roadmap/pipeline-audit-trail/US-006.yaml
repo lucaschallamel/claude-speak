@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S4_CODE_REVIEW
+current_stage: S5_ARCH_SEC_COMP_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
@@ -74,7 +74,28 @@ stages:
       - 'Found, not changed (out of scope): with --plugin-dir, Claude Code sets CLAUDE_PLUGIN_DATA (claude-speak-inline), which wins over CLAUDE_SPEAK_DATA, so the CLAUDE.md dev-run advice does not apply to --plugin-dir; the first dev run downloaded the model (336 MB) into claude-speak-inline'
       - 'Fast tier: no npm/ci:local in this repo; the unittest suite is the gate (as in earlier stories)'
     commit: '0beb31f'
-  S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S4_CODE_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T14:45:00Z'
+    reviewed_commit: '955e16033b979ce0822a712f2f93b8c4e36b6454'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/quality-review.md, fresh-context-review.md, story, CLAUDE.md, git diff main...955e160; ran the test suite; Verdict dictated: no'
+      - 'Author pass after the fresh report'
+    evidence:
+      - 'Delegated to /cu:quality-review (fresh reviewer): **Overall Status**: PASS'
+      - 'Findings: 0 critical, 0 high, 1 medium, 4 low, 5 info (7 fresh, 3 author; finding 2 both)'
+      - 'User disposition: review, assess and mitigate all issues, findings and risks, with precision and care'
+      - 'F1 (medium, fresh; reproduced) fixed: MCP tool names spoken as server: tool (speakable stripped __ as bold); test_mcp_tool_names_are_spoken_as_words; mutation fails it'
+      - 'F2 (low, fresh + author) fixed: Bash description folded to one line, cut at a word at PERMISSION_DESCRIPTION_CHARS (80); README says it is Claude own account, a hint; test_long_description_is_cut_at_a_word; mutations (no cap, no fold) fail it'
+      - 'F3 (low, fresh) fixed: bin/claude-speak no-runtime message to stderr; test_wrapper_without_python_keeps_stdout_empty runs the wrapper with only bash and dirname on PATH; mutation fails it'
+      - 'F4 (low, author) fixed: PermissionRequest timeout 5 -> 2 s; test_hook_cannot_hold_the_dialog_long; mutation of that entry fails it'
+      - 'F5 (low, fresh; unverified, not reachable) mitigated: comment in main() that exit 2 from argparse denies the tool'
+      - 'F6 (info, author) fixed: server.py docstring names permission prompts in the urgent lane (comment only)'
+      - 'F7 (info, author; pre-existing) fixed: CLAUDE.md dev-run notes: --plugin-dir sets CLAUDE_PLUGIN_DATA (claude-speak-inline), which wins over CLAUDE_SPEAK_DATA; how to disable the installed plugin and override the player (verified in the S3 live run)'
+      - 'F8-F10 (info): tests and docs accurate; AC1 rests on the S3 live run; no change'
+      - 'Not covered by the review: live Claude Code handling of plain stdout or stderr from a PermissionRequest hook; a full security audit'
+      - 'Tests after fixes: 175 OK (python3 -m unittest discover tests, exit 0); fixes in 544171b, reviewed at S5'
+    commit: '544171b'
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
