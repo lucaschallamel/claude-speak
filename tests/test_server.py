@@ -294,7 +294,7 @@ class ReplayTest(unittest.TestCase):
         sp.player, sp.lead_in = ["true"], lambda: 0.5
         sp.synth = mock.Mock(side_effect=[(made[0], 24000), (made[1], 24000)])
         played = []
-        sp._spawn = lambda path: played.append(Path(path).stat().st_size)
+        sp._spawn = lambda path, fields=None: played.append(Path(path).stat().st_size)
         sp._reap = lambda proc: None
         sp._run(server.Job("a", "One sentence. " * 10, "bm_george", 1.0))  # two chunks
         self.assertEqual(len(played), 2)
@@ -315,7 +315,7 @@ class ReplayTest(unittest.TestCase):
             first[0] = False
             return np.ones(10, np.float32), 24000
 
-        def spawn(path):
+        def spawn(path, fields=None):
             job.cancelled = True  # stopped while its first chunk plays
         sp.player, sp.lead_in, sp.synth = ["true"], lambda: 0.0, synth
         sp._spawn, sp._reap = spawn, lambda proc: None
@@ -343,7 +343,7 @@ class ReplayTest(unittest.TestCase):
             return np.ones(10, np.float32), 24000
         played = []
         sp.player, sp.lead_in, sp.synth = ["true"], lambda: 0.0, synth
-        sp._spawn, sp._reap = played.append, lambda proc: None
+        sp._spawn, sp._reap = lambda path, fields=None: played.append(path), lambda proc: None
         sp._run(job)
         self.assertEqual(len(played), n)
 
@@ -356,7 +356,7 @@ class ReplayTest(unittest.TestCase):
         self.assertGreater(len(server.split_chunks(job.text)), 6)
         spawned = []
 
-        def spawn(path):
+        def spawn(path, fields=None):
             spawned.append(path)
             time.sleep(0.3)  # the producer fills the queue meanwhile
             job.cancelled = True
@@ -377,7 +377,7 @@ class ReplayTest(unittest.TestCase):
         n = len(server.split_chunks(job.text))
         self.assertEqual(n, 4)  # one playing, two queued, the last made and waiting to be queued
 
-        def spawn(path):
+        def spawn(path, fields=None):
             time.sleep(0.3)
             job.cancelled = True
         sp.player, sp.lead_in = ["true"], lambda: 0.0
@@ -664,7 +664,7 @@ class LanesTest(unittest.TestCase):
         """Run job through _run with a fake player; return the played chunks' sample counts."""
         played = []
 
-        def spawn(path):
+        def spawn(path, fields=None):
             played.append((Path(path).stat().st_size - 44) // 2)  # 16-bit mono WAV
             if on_spawn:
                 on_spawn(len(played))
@@ -752,6 +752,113 @@ class LanesTest(unittest.TestCase):
             self.assertEqual(sp.queue, [], text[:10])
 
 
+# Writes the CLAUDE_SPEAK_* variables of each run it is started for to <dir>/<n>.json.
+FAKE_PLAYER = """
+import json, os, sys
+out = sys.argv[1]
+fields = {k: v for k, v in os.environ.items() if k.startswith("CLAUDE_SPEAK_")}
+with open(os.path.join(out, "%03d.json" % len(os.listdir(out))), "w") as fh:
+    json.dump(fields, fh)
+"""
+
+
+class PlayerContractTest(unittest.TestCase):
+    """What each player run carries (US-034, docs/avatar-interface.md), through a real process."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.runs = self.dir / "runs"
+        self.runs.mkdir()
+        fake = self.dir / "fake_player.py"
+        fake.write_text(FAKE_PLAYER)
+        self.sp = speaker()
+        # The fake takes the output dir, then (like every player) the WAV as its last argument.
+        self.sp.player = [sys.executable, "-I", str(fake), str(self.runs)]
+        self.sp.playing, self.sp.awake_since, self.sp.quiet_since = 0, 0.0, 0.0
+        self.sp.lead_in = lambda: 0.5
+
+    def played(self) -> list[dict]:
+        return [json.loads(p.read_text()) for p in sorted(self.runs.iterdir())]
+
+    def run_job(self, job, synth=None):
+        np = server.np
+        self.sp.synth = synth or (lambda *_: (np.ones(10, np.float32), 24000))
+        with mock.patch.dict(os.environ, {"CLAUDE_SPEAK_DATA": "/session/one"}), private_tmp():
+            self.sp._run(job)
+        return self.played()
+
+    def test_the_environment_has_every_field_capped_and_nul_free(self):
+        env = server.player_env({"PATH": "/bin", "CLAUDE_SPEAK_VOICE": "x"},
+                                {"text": "a\0b" + "t" * 3000, "mood": "m" * 100, "chunk": 2})
+        self.assertEqual(env["PATH"], "/bin")
+        self.assertNotIn("CLAUDE_SPEAK_VOICE", env)
+        self.assertEqual({k for k in env if k.startswith("CLAUDE_SPEAK_")},
+                         {f"CLAUDE_SPEAK_{n.upper()}" for n in server.PLAYER_FIELDS})
+        self.assertEqual(env["CLAUDE_SPEAK_TEXT"][:3], "abt")
+        self.assertEqual(len(env["CLAUDE_SPEAK_TEXT"]), server.TEXT_CAP)
+        self.assertEqual(len(env["CLAUDE_SPEAK_MOOD"]), server.FIELD_CAP)
+        self.assertEqual((env["CLAUDE_SPEAK_CHUNK"], env["CLAUDE_SPEAK_GESTURE"]), ("2", ""))
+
+    @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
+    def test_each_chunk_run_carries_its_fields_and_the_cue_only_on_chunk_one(self):
+        job = server.Job("s1", THREE_CHUNKS, "bm_george", 1.0, mood="happy", gesture="ok",
+                         persona="ma\0tilda")  # a NUL would make Popen refuse the environment
+        runs = self.run_job(job)
+        pieces = server.split_chunks(THREE_CHUNKS)
+        self.assertEqual(len(runs), 3)
+        for n, run in enumerate(runs, 1):
+            self.assertEqual(run, {
+                "CLAUDE_SPEAK_KIND": "speech", "CLAUDE_SPEAK_UTTERANCE": job.utterance,
+                "CLAUDE_SPEAK_CHUNK": str(n), "CLAUDE_SPEAK_CHUNKS": "3",
+                "CLAUDE_SPEAK_SESSION": "s1", "CLAUDE_SPEAK_PERSONA": "matilda",
+                "CLAUDE_SPEAK_TEXT": pieces[n - 1],
+                "CLAUDE_SPEAK_MOOD": "happy" if n == 1 else "",
+                "CLAUDE_SPEAK_GESTURE": "ok" if n == 1 else "",
+                "CLAUDE_SPEAK_LEAD_IN_MS": "500" if n == 1 else "0",
+            })  # and the server's own CLAUDE_SPEAK_DATA is not among them
+
+    @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
+    def test_a_resumed_reply_keeps_its_utterance_and_numbering_without_the_cue(self):
+        np = server.np
+        job = server.Job("s1", THREE_CHUNKS, "bm_george", 1.0, mood="happy", gesture="ok")
+        job.made, job.rate, job.played = [np.ones(10, np.float32)], 24000, 1  # chunk 1 played
+        runs = self.run_job(server.Speaker._resumed(job))
+        self.assertEqual([r["CLAUDE_SPEAK_CHUNK"] for r in runs], ["2", "3"])
+        self.assertEqual({r["CLAUDE_SPEAK_UTTERANCE"] for r in runs}, {job.utterance})
+        self.assertEqual({r["CLAUDE_SPEAK_MOOD"] + r["CLAUDE_SPEAK_GESTURE"] for r in runs}, {""})
+        self.assertEqual([r["CLAUDE_SPEAK_LEAD_IN_MS"] for r in runs], ["500", "0"])  # a resume wakes the output too
+
+    def test_a_warm_run_is_marked_and_carries_nothing_else(self):
+        self.sp.silence, self.sp.closed = self.dir / "silence.wav", False
+        self.sp.silence.write_bytes(b"")
+        with mock.patch.dict(os.environ, {"CLAUDE_SPEAK_DATA": "/session/one"}):
+            self.sp.warm()
+            self.sp.warm_proc.wait(10)
+        [run] = self.played()
+        self.assertEqual(run, {f"CLAUDE_SPEAK_{n.upper()}": "" for n in server.PLAYER_FIELDS}
+                         | {"CLAUDE_SPEAK_KIND": "warm", "CLAUDE_SPEAK_LEAD_IN_MS": "0"})
+
+    @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
+    def test_a_replay_is_a_new_utterance_with_the_text_and_cue_it_replays(self):
+        np = server.np
+        said = server.Job("s1", "Short reply.", "bm_george", 1.0, mood="sad", gesture="shrug",
+                          persona="julia")
+        self.sp._remember(said, [np.ones(10, np.float32)], 24000)
+        self.assertTrue(self.sp.replay())
+        [run] = self.run_job(self.sp.queue.pop(0), synth=mock.Mock(side_effect=AssertionError("synthesised")))
+        self.assertNotEqual(run["CLAUDE_SPEAK_UTTERANCE"], said.utterance)
+        self.assertEqual((run["CLAUDE_SPEAK_TEXT"], run["CLAUDE_SPEAK_MOOD"], run["CLAUDE_SPEAK_GESTURE"],
+                          run["CLAUDE_SPEAK_PERSONA"]), ("Short reply.", "sad", "shrug", "julia"))
+
+    def test_a_replay_of_the_speech_playing_keeps_its_text_and_cue(self):
+        cur = self.sp.current = server.Job("s1", "Now.", "bm_george", 1.0, made=["c1"], rate=24000,
+                                           mood="happy", gesture="ok", persona="david")
+        self.assertTrue(self.sp.replay())
+        job = self.sp.queue[0]
+        self.assertNotEqual(job.utterance, cur.utterance)
+        self.assertEqual((job.text, job.mood, job.gesture, job.persona), ("Now.", "happy", "ok", "david"))
+
+
 class ServerSocketTest(unittest.TestCase):
     def test_only_the_user_can_connect_whatever_the_umask(self):
         tmp = tempfile.mkdtemp()
@@ -800,7 +907,14 @@ class ReplayEndpointTest(unittest.TestCase):
         status, _, fake = self.post(True, {"text": "hi", "session": "s1", "priority": "urgent",
                                            "at": 12.5}, "/speak")
         self.assertEqual(status, 202)
-        fake.speak.assert_called_once_with("hi", "af_heart", 1.0, "s1", "", "urgent", 12.5)
+        fake.speak.assert_called_once_with("hi", "af_heart", 1.0, "s1", "", "urgent", 12.5,
+                                           "", "", "")
+
+    def test_speak_passes_the_cue_and_persona_through_as_strings(self):
+        status, _, fake = self.post(True, {"text": "hi", "mood": "happy", "gesture": "ok",
+                                           "persona": 7}, "/speak")
+        self.assertEqual(status, 202)
+        self.assertEqual(fake.speak.call_args.args[-3:], ("happy", "ok", "7"))
 
 
 class QuitTest(unittest.TestCase):

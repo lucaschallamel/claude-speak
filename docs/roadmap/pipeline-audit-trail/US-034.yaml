@@ -12,7 +12,7 @@ change_surface:
   architecture: true
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S2_PLAN
+current_stage: S4_CODE_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T12:50:03Z'
@@ -42,9 +42,38 @@ stages:
       - 'Story points re-estimated: stay at 3'
       - 'Decisions posted on issue #34 (comment 7239562096); avatar-side story filed as agent-avatar #16 (private, not linked from the public issue)'
       - 'Security: not security-sensitive (local Unix socket, Popen list args, no shell); trust boundary touched (scripts/server.py, scripts/claude_speak.py), stated at S5'
+    commit: 'd9d8748'
+  S2_PLAN:
+    status: completed
+    completed_at: '2026-11-28T12:57:23Z'
+    reviewers:
+      - 'Author (Claude Code)'
+    evidence:
+      - 'Plan artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-034-s2-plan.md'
+      - 'Alternatives: 6 considered (CLI args, sidecar JSON, server posts cue, hidden state before _spawn, fake _spawn only, cue on every run); all rejected with reasons'
+      - 'What could go wrong: 8 risks with guards (NUL kills the playback thread, resume index, replay resynthesis, test fakes, env size, old server, avatar gap, upstream friction)'
+      - 'No deviation from S1; settled: queue item (path, fields), real subprocess fake player'
+    commit: 'committed with S3'
+  S3_EXECUTE:
+    status: completed
+    completed_at: '2026-11-28T13:04:48Z'
+    reviewers:
+      - 'Author (Claude Code): self-review against AC1 to AC5'
+    evidence:
+      - 'Server: player_env() and PLAYER_FIELDS; Job gains utterance (uuid4), mood, gesture, persona; Clip gains text and cue fields; _spawn(path, fields) passes env; _run queue items (path, fields) with 1-based chunk number, chunk text, lead-in ms, cue on chunk 1 only; _resumed keeps the utterance id; replay gets a new id with the text and cue; /speak reads mood, gesture, persona'
+      - 'Client: send_to_server sends mood and gesture; cmd_worker no longer posts /cue for spoken replies, only for a cue with no text; valid_cue() shared with send_cue'
+      - 'Docs: docs/avatar-interface.md (new); README fork additions and CLAUDE_SPEAK_PLAYER row; CLAUDE.md architecture'
+      - 'AC1: PlayerContractTest.test_each_chunk_run_carries_its_fields_and_the_cue_only_on_chunk_one and test_a_resumed_reply_keeps_its_utterance_and_numbering_without_the_cue (real fake-player subprocess)'
+      - 'AC2: test_a_warm_run_is_marked_and_carries_nothing_else'
+      - 'AC3: docs/avatar-interface.md lists every field, warm runs, resume, replay and /cue'
+      - 'AC4: test_a_replay_is_a_new_utterance_with_the_text_and_cue_it_replays, test_a_replay_of_the_speech_playing_keeps_its_text_and_cue'
+      - 'AC5: LanesTest cued-worker tests (body carries the cue, no /cue; cue-only still /cue; unknown cue dropped) and the server env tests (CLAUDE_SPEAK_DATA absent)'
+      - 'python3 -m unittest discover tests: Ran 157 tests, OK (151 after the client change, 147 on main)'
+      - 'Mutations in place, restored by cmp: no env=, cue on every chunk, resume new id, no NUL strip, no CLAUDE_SPEAK_ strip: each makes PlayerContractTest fail'
+      - 'Real-server smoke (dev data dir, models linked, fake player via CLAUDE_SPEAK_PLAYER): 2 runs, same utterance id, chunk 1/2 and 2/2, mood happy and gesture thumbup on chunk 1 only, LEAD_IN_MS 2000 then 0; CLAUDE_SPEAK_DATA, CLAUDE_SPEAK_PLAYER and CLAUDE_SPEAK_AVATAR_URL absent from the player env'
+      - 'Deviation log: none from S2; valid_cue() added to keep the vocabulary check in one place'
+      - 'Not covered: a warm run through a real server (unit-tested only); the avatar side (agent-avatar #16)'
     commit: ''
-  S2_PLAN: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
-  S3_EXECUTE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }

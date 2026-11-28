@@ -593,13 +593,15 @@ def ensure_server(data: Path, wait: float = 900) -> dict:
 
 
 def send_to_server(data: Path, text: str, settings: dict, session: str = "", label: str = "",
-                   priority: str = "normal", at: float | None = None) -> None:
+                   priority: str = "normal", at: float | None = None,
+                   mood: str = "", gesture: str = "") -> None:
     """Queue speech. session lets a newer reply replace an older one; label names
     the project aloud when other sessions are speaking too; priority (urgent, normal,
-    low) picks the lane, and at (the hook's time) lets the server drop a stale status line."""
+    low) picks the lane, and at (the hook's time) lets the server drop a stale status line.
+    mood and gesture: the avatar cue, passed to the player with the first chunk."""
     body = {"text": text, "voice": settings["voice"], "speed": settings["speed"],
             "session": session, "label": label, "priority": priority,
-            "at": time.time() if at is None else at}
+            "at": time.time() if at is None else at, "mood": mood, "gesture": gesture}
     for _ in range(2):  # 503: the server began quitting since the health check; the retry waits for it
         ensure_server(data)
         status, _ = request(data, "POST", "/speak", body)
@@ -608,11 +610,16 @@ def send_to_server(data: Path, text: str, settings: dict, session: str = "", lab
     log_error(data, "the voice server is quitting; speech dropped")
 
 
+def valid_cue(mood: str, gesture: str) -> bool:
+    return mood in AVATAR_MOODS and gesture in AVATAR_GESTURES
+
+
 def send_cue(mood: str, gesture: str) -> None:
-    """Tell a TalkingHead avatar page (agent-avatar) which mood and gesture to show.
+    """Tell a TalkingHead avatar page (agent-avatar) which mood and gesture to show, for a cue
+    with no speech; spoken cues travel with the speech (docs/avatar-interface.md).
     Only when CLAUDE_SPEAK_AVATAR_URL is set; best effort, never blocks speech."""
     url = os.environ.get("CLAUDE_SPEAK_AVATAR_URL")
-    if not url or mood not in AVATAR_MOODS or gesture not in AVATAR_GESTURES:
+    if not url or not valid_cue(mood, gesture):
         return
     body = json.dumps({"mood": mood, "gesture": gesture}).encode()
     req = urllib.request.Request(url.rstrip("/") + "/cue", data=body,
@@ -754,12 +761,16 @@ def cmd_worker(args) -> None:
         priority = job.get("priority", "normal")
         if priority == "low" and time.time() - job.get("t", 0) > STALE_LOW:
             return  # a status line that took this long to summarise is out of date
+        mood = gesture = ""
         if text and (cue := CUE.match(text)):
             text = text[cue.end():]
-            send_cue(*cue.groups())
+            if not text:
+                send_cue(*cue.groups())  # nothing to say: the cue alone
+            elif valid_cue(*cue.groups()):
+                mood, gesture = cue.groups()  # it plays with the speech, not before it
         if text:
             send_to_server(data, text, settings, session, job.get("label", ""),
-                           priority, job.get("t"))
+                           priority, job.get("t"), mood, gesture)
     except Exception as exc:  # detached: the log is the only place errors can go
         log_error(data, f"speak failed: {exc}")
 

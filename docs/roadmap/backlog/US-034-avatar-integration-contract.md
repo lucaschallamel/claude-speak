@@ -18,6 +18,7 @@ github_issue: 34
 > - **2026-11-16**: Story file created from GitHub issue #34, filed by the backlog review of 2026-11-16; status Draft.
 > - **2026-11-28**: [S0_SELECT] Story selected, Orca worktree and branch `lucaschallamel/US-034-avatar-integration-contract` cut from main d480bb3, pipeline initiated (standard profile); status In Progress.
 > - **2026-11-28**: [S1_KICKOFF] Scope refined, ACs rewritten (AC4 replay, AC5 client), three decisions by Lucas, profile standard, points stay 3.
+> - **2026-11-28**: [S3_EXECUTE] Built: player env contract in server.py, cue in the /speak body, docs/avatar-interface.md; 157 tests green, real-server smoke passed.
 
 # US-034: Avatar integration contract: what each player run carries
 
