@@ -5,7 +5,7 @@ title: 'send_cue never uses a proxy; release 0.5.0'
 epic: '4 Characters'
 priority: 'Medium'
 story_points: 1
-status: 'In Progress'
+status: 'Done'
 assignee: ''
 author: 'Claude Code'
 created: '2026-11-29'
@@ -14,6 +14,7 @@ last_modified: '2026-11-29'
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: [S10_MERGE] Merged as PR #55 (ed0529d), CI 4/4 green; status Done, card DONE, ROADMAP ticked in the close PR. Release 0.5.0 is on main.
 > - **2026-11-29**: [S9_CLOSE] AC1-AC5 met, each with its evidence; close docs committed; status stays In Progress until the merge (story Done, card DONE and the ROADMAP line flip in the close PR).
 > - **2026-11-29**: [S8_CAPTURE] Dev journal written; memory bank updated (activeContext, progress, systemPatterns; US-006 block archived); ROADMAP shows 0.5.0 now and the rest of milestone 3 as 0.6.0; roadmap README notes local-only stories.
 > - **2026-11-29**: [S3_EXECUTE] `send_cue` uses a no-proxy opener; cue tests patch `build_opener`; new real-server test failed before the fix and passes after; docs and 0.5.0 bump. 188 tests OK.

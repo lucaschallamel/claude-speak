@@ -12,10 +12,10 @@ change_surface:
   security_sensitive: false
   compliance_sensitive: false
 current_stage: S10_MERGE
-status: active
+status: completed
 status_reason: ''
 initiated_at: '2026-11-29T09:15:43Z'
-completed_at: ''
+completed_at: '2026-11-29T19:43:22Z'
 stages:
   S0_SELECT:
     status: completed
@@ -162,10 +162,37 @@ stages:
       - 'origin/main moved: US-009 merged (PR #53, close PR #54). Merged origin/main into the branch (merge commit, no rewrite). Conflicts in ROADMAP.md, activeContext.md, progress.md resolved keeping both stories; the US-006 block both branches archived kept once; US-009 added to every current 0.5.0 list (ROADMAP, memory bank, story, journal); story AC evidence line numbers updated'
       - 'After the merge: python3 -m unittest discover tests: Ran 210 tests, OK; uvx ruff@0.15.4 check --no-cache scripts tests: All checks passed!; plugin.json and hooks.json parse'
     commit: '9df4103'
-  S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
+  S10_MERGE:
+    status: completed
+    completed_at: '2026-11-29T19:43:22Z'
+    pr_head: 'ed535ea7474dd1549da934a1038d9a25c0b0075a'
+    pr_url: 'https://github.com/lucaschallamel/claude-speak/pull/55'
+    merge_approval:
+      quote: 'Approved, merge the PR, go back to main, close cleanly this story, and advise about the best candidate to pick up next'
+      at: '2026-11-29T19:43:00Z'
+      head: 'ed535ea7474dd1549da934a1038d9a25c0b0075a'
+    evidence:
+      - 'User: "continue to s10" (push and PR, as stated in the S9 report); not merge approval'
+      - 'Battery on ed535ea before the push: python3 -m unittest discover tests 210 OK exit 0; uvx ruff@0.15.4 check --no-cache scripts tests exit 0; tree clean'
+      - '/cu:mr-create gates: gh 2.106.0 authenticated; tree clean, no secret files; 12 commits ahead of main; pushed with upstream; no open PR before; secret scan clean (only noreply attribution emails)'
+      - 'PR #55 created (gh pr create --repo lucaschallamel/claude-speak --body-file, base main)'
+      - 'CI on PR #55 at ed535ea: unittest ubuntu/macos x 3.10/3.13, 4/4 pass'
+      - 'Merge approval: quote and head above, given after the CI result was reported'
+      - 'Merged on the platform: gh pr merge 55 --squash (repository convention, subject "US-049: send_cue never uses a proxy; release 0.5.0 (#55)") -> ed0529d53a1af48320f1cb6da412ffdc0a480939 at 2026-11-29T19:43:22Z; no issue to close (local card)'
+      - 'commit_count: 12'
+      - 'Since the S7 DoD review at 22b83e8, see the next line'
+      - 'Changed after review: CLAUDE.md, README.md, docs/ROADMAP.md, docs/avatar-interface.md, docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md, docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md, docs/roadmap/KANBAN.md, docs/roadmap/README.md, docs/roadmap/backlog/US-009-verbosity-levels-and-skipping-trivial-replies.md, docs/roadmap/backlog/US-049-send-cue-never-uses-a-proxy.md, docs/roadmap/pipeline-audit-trail/US-009.yaml, docs/roadmap/pipeline-audit-trail/US-049.yaml, docs/roadmap/pipeline-audit-trail/artifacts/US-009-s1-kickoff.md, docs/roadmap/pipeline-audit-trail/artifacts/US-009-s2-plan.md, docs/roadmap/pipeline-audit-trail/artifacts/US-049-s1-kickoff.md, docs/roadmap/pipeline-audit-trail/artifacts/US-049-s2-plan.md, memory-bank/activeContext.md, memory-bank/archive/activeContext-archive.md, memory-bank/progress.md, memory-bank/systemPatterns.md, memory-bank/techContext.md, scripts/claude_speak.py, tests/test_client.py'
+      - 'Runtime code after S7: scripts/claude_speak.py and tests/test_client.py changed only through the merge of origin/main (US-009, reviewed and merged in its own pipeline, PR #53); the lines of this story are unchanged since S7. The rest is S7 gate fixes, S8 and S9 docs and the pipeline record'
+      - 'Ancestry check unverified: the squash merge leaves the reviewed commits and pr_head off main, so pipeline_validator verify S10_MERGE (merge_approval ancestry) is expected to fail, as for US-034, US-006 and US-009; recorded here, pr_head not changed (Rule 07 Control 1)'
+      - 'Post-merge close: chore/US-049-close from main ed0529d: story Done, card DONE, ROADMAP ticked, memory-bank status lines, pipeline completed; merged on the feature approval (decision of 2026-11-20: a close PR that only flips status, with CI green)'
+    commit: 'ed0529d'
 closure_checks:
-  backlog_status: { status: pending, reason: '' }
-  board_status: { status: pending, reason: '' }
+  backlog_status:
+    status: pass
+    reason: 'Story status Done in the post-merge close (chore/US-049-close)'
+  board_status:
+    status: pass
+    reason: 'Card moved DOING to DONE in the post-merge close'
   dev_journal:
     status: pass
     reason: 'docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md'
@@ -181,7 +208,9 @@ closure_checks:
   pr_readiness:
     status: pass
     reason: 'Branch clean, up to date with origin/main, 210 tests OK, S0-S9 verified; PR at S10'
-  pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
+  pr_creation:
+    status: pass
+    reason: 'PR #55 https://github.com/lucaschallamel/claude-speak/pull/55'
   deliverables_resolved:
     status: pass
     reason: 'send_cue fix, real-socket test, mocked tests on OpenerDirector.open, README and avatar-interface.md lines, 0.5.0 bump, ROADMAP and memory bank on 0.5.0 and 0.6.0, journal; remote avatar behind a proxy out of scope and documented'

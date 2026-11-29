@@ -27,9 +27,9 @@ methodology: continuous-flow
 
 ## DOING
 
-- [/] [[US-049-send-cue-never-uses-a-proxy]]
-
 ## DONE
+
+- [x] [[US-049-send-cue-never-uses-a-proxy]]
 
 - [x] [[US-009-verbosity-levels-and-skipping-trivial-replies]]
 
