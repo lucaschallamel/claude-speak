@@ -370,10 +370,11 @@ def _is_tool_step(entry: dict) -> bool:
 
 def turn_used_tool(transcript: Path) -> bool:
     """Whether the current turn called a tool. The turn starts at the last real user
-    prompt, unless that prompt directly follows a tool step: then it was typed while
-    Claude worked and the turn already used a tool. A tail with no prompt in it is a
-    long turn, which only tool output makes; an unreadable transcript counts as a tool
-    turn too, so in doubt the reply is spoken."""
+    prompt, unless the user or assistant entry before it is a tool step: then it was
+    typed while Claude worked and the turn already used a tool. These count as a tool
+    turn too, so in doubt the reply is spoken: a tail with no prompt (a long turn, which
+    only tool output makes), a prompt at the top of a cut tail (its previous entry is
+    unknown), and an unreadable transcript."""
     try:
         prompt = False
         for line in reversed(_tail_lines(transcript)):
@@ -383,13 +384,16 @@ def turn_used_tool(transcript: Path) -> bool:
                 continue
             if not isinstance(entry, dict) or entry.get("isSidechain") or entry.get("isMeta"):
                 continue
-            if prompt:  # the entry just before the prompt
+            if prompt:  # the conversation entry just before the prompt
+                if entry.get("type") not in ("user", "assistant"):
+                    continue  # queue-operation, attachment and the like sit in between
                 return _is_tool_step(entry)
             if _is_user_prompt(entry):
                 prompt = True
             elif _is_tool_step(entry):  # a tool call, or the result of one
                 return True
-        return not prompt
+        # no prompt in the tail, or one whose previous entry fell out of it: unknown, speak
+        return not prompt or transcript.stat().st_size > TRANSCRIPT_TAIL
     except (OSError, AttributeError, TypeError):  # unreadable or malformed: speak
         return True
 

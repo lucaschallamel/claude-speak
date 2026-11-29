@@ -351,6 +351,15 @@ class TurnToolTest(unittest.TestCase):
             with mock.patch.object(cs, "TRANSCRIPT_TAIL", 1000):
                 self.assertTrue(cs.turn_used_tool(path))
 
+    def test_prompt_at_the_top_of_a_cut_tail_counts_as_a_tool_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # a large attachment pushes the tool step before the prompt out of the tail
+            path = self.write(tmp, [self.PROMPT, self.TOOL, self.RESULT,
+                                    {"type": "attachment", "pad": "x" * 2000}, self.PROMPT,
+                                    self.OK])
+            with mock.patch.object(cs, "TRANSCRIPT_TAIL", 1000):
+                self.assertTrue(cs.turn_used_tool(path))
+
     def test_prompt_typed_while_claude_worked_does_not_start_the_turn(self):
         with tempfile.TemporaryDirectory() as tmp:
             # typed while the tool ran: logged after the tool result, then "OK."
@@ -360,6 +369,15 @@ class TurnToolTest(unittest.TestCase):
             path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL,
                                     self.PROMPT, self.OK])
             self.assertTrue(cs.turn_used_tool(path))
+            # other entry types can be logged between the tool step and that prompt
+            for kind in ("queue-operation", "attachment"):
+                path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL,
+                                        self.RESULT, {"type": kind}, self.PROMPT, self.OK])
+                self.assertTrue(cs.turn_used_tool(path), kind)
+            # but they do not turn a plain prompt into a mid-turn one
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.OK,
+                                    {"type": "attachment"}, self.PROMPT, self.OK])
+            self.assertFalse(cs.turn_used_tool(path))
 
     def test_meta_entry_before_the_prompt_is_looked_past(self):
         with tempfile.TemporaryDirectory() as tmp:
