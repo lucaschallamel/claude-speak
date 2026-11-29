@@ -181,7 +181,16 @@ stages:
       - 'user-story-validator: 26/26 pass, exit 0; python3 -m unittest discover tests: 187 OK'
       - 'Close docs committed in the S9 commit below; nothing pushed yet (push at S10)'
     commit: 'f05deb9'
-  S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
+  S10_MERGE:
+    status: in_progress
+    completed_at: ''
+    pr_url: 'https://github.com/lucaschallamel/claude-speak/pull/49'
+    evidence:
+      - 'User: proceed (push and PR, after the S9 summary); not merge approval'
+      - '/cu:mr-create gates: gh authenticated (github.com, lucaschallamel); tree clean, no secret files; branch lucaschallamel/US-006-speak-permission-prompts-and-alert-the; 21 commits ahead of main; pushed with upstream; no open PR before; secret scan clean (Closes #6 intended, noreply attribution only)'
+      - 'Battery on the pushed commit 7215305: unittest 187 OK exit 0; bare CI form 187 run 17 skipped exit 0; Python 3.10 OK 17 skipped exit 0; ruff 0.15.4 exit 0; story validator and pipeline audit exit 0'
+      - 'PR #49 created (gh pr create --body-file, base main)'
+    commit: ''
 closure_checks:
   backlog_status: { status: pass, reason: 'Story In Progress, ACs ticked; flips to Done in the post-merge close PR' }
   board_status: { status: pass, reason: 'Card in DOING; moves to DONE in the post-merge close PR' }
@@ -190,7 +199,7 @@ closure_checks:
   readme_review: { status: pass, reason: 'README.md permission-prompt and lanes bullets current; docs READMEs unchanged' }
   commit_evidence: { status: pass, reason: 'Every completed stage records a commit; conventional commits on the branch' }
   pr_readiness: { status: pass, reason: 'Branch clean, 187 tests OK, S0-S9 verified; PR at S10' }
-  pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
+  pr_creation: { status: pass, reason: 'PR #49 https://github.com/lucaschallamel/claude-speak/pull/49' }
   deliverables_resolved: { status: pass, reason: 'Hook, helper, wrapper, urgent split, tests, README, CLAUDE.md, avatar-interface.md, journal, memory bank; out-of-story items tracked as #47 and #48' }
   dod_verified: { status: pass, reason: 'S7 fresh DoD verification PASS (29/0/5/4) on ff27115; warnings mitigated in 0dbd407, 2a5ff49' }
 quality_gates:
