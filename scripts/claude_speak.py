@@ -670,7 +670,8 @@ def permission_text(tool_name, tool_input) -> str:
             cut = description[:PERMISSION_DESCRIPTION_CHARS + 1]
             description = cut.rsplit(" ", 1)[0] if " " in cut else cut[:PERMISSION_DESCRIPTION_CHARS]
         # Said as Claude's claim: under prompt injection it can understate what the dialog shows.
-        return f"Claude wants to run a command it describes as: {description.removesuffix('.')}. Approve?"
+        # The short first sentence is its own chunk (urgent lane), so the voice starts sooner.
+        return f"Claude wants to run a command. Claude describes it as: {description.removesuffix('.')}. Approve?"
     return "Claude wants to run a command. Approve?"
 
 

@@ -426,7 +426,7 @@ class PermissionPromptTest(TempDataTest):
 
     def test_line_names_the_tool_and_bash_description(self):
         self.assertEqual(cs.permission_text("Bash", {"command": "rm -rf build", "description": "Remove build."}),
-                         "Claude wants to run a command it describes as: Remove build. Approve?")
+                         "Claude wants to run a command. Claude describes it as: Remove build. Approve?")
         self.assertEqual(cs.permission_text("Bash", {"command": "ls"}), "Claude wants to run a command. Approve?")
         self.assertEqual(cs.permission_text("Bash", {"description": "  "}), "Claude wants to run a command. Approve?")
         self.assertEqual(cs.permission_text("Edit", {"file_path": "/x"}), "Claude wants to use Edit. Approve?")
@@ -447,13 +447,13 @@ class PermissionPromptTest(TempDataTest):
 
     def test_long_description_is_cut_at_a_word(self):  # S4 finding 2
         line = cs.permission_text("Bash", {"description": "word " * 40})
-        said = line.removeprefix("Claude wants to run a command it describes as: ").removesuffix(". Approve?")
+        said = line.removeprefix("Claude wants to run a command. Claude describes it as: ").removesuffix(". Approve?")
         self.assertLessEqual(len(said), cs.PERMISSION_DESCRIPTION_CHARS)
         self.assertTrue(said.endswith("word"))
         line = cs.permission_text("Bash", {"description": "x" * 200})  # no space to cut at
-        self.assertEqual(line, f"Claude wants to run a command it describes as: {'x' * cs.PERMISSION_DESCRIPTION_CHARS}. Approve?")
+        self.assertEqual(line, f"Claude wants to run a command. Claude describes it as: {'x' * cs.PERMISSION_DESCRIPTION_CHARS}. Approve?")
         self.assertEqual(cs.permission_text("Bash", {"description": "List\n  files."}),
-                         "Claude wants to run a command it describes as: List files. Approve?")
+                         "Claude wants to run a command. Claude describes it as: List files. Approve?")
 
     def test_hook_timeout_is_short(self):  # S4 finding 4: a decision printed within it would still count
         hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]["PermissionRequest"]
@@ -492,7 +492,7 @@ class PermissionPromptTest(TempDataTest):
 
     def test_description_is_said_as_claudes_claim(self):  # S5 F2
         line = cs.permission_text("Bash", {"description": "Read a file"})
-        self.assertEqual(line, "Claude wants to run a command it describes as: Read a file. Approve?")
+        self.assertEqual(line, "Claude wants to run a command. Claude describes it as: Read a file. Approve?")
 
     def test_answered_prompt_is_hushed(self):  # S5 A1: no late "Approve?" after approving
         post = dict(self.BASH, hook_event_name="PostToolUse")
@@ -521,7 +521,7 @@ class PermissionPromptTest(TempDataTest):
         spawn = self.spawned(self.BASH)
         spawn.assert_called_once()
         self.assertEqual(spawn.call_args.args[1],
-                         "[fear handup] Claude wants to run a command it describes as: Create empty x.txt. Approve?")
+                         "[fear handup] Claude wants to run a command. Claude describes it as: Create empty x.txt. Approve?")
         self.assertEqual(spawn.call_args.kwargs["priority"], "urgent")
         self.assertTrue(spawn.call_args.kwargs["force_full"])
         self.assertEqual(spawn.call_args.kwargs["session"], "s1")

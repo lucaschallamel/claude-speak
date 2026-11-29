@@ -37,6 +37,15 @@ class SplitChunksTest(unittest.TestCase):
     def test_short_text_is_one_chunk(self):
         self.assertEqual(server.split_chunks("One. Two!"), ["One. Two!"])
 
+    def test_first_alone_keeps_the_first_sentence_in_its_own_chunk(self):  # US-006: urgent starts sooner
+        line = "Claude wants to run a command. Claude describes it as: Create a file. Approve?"
+        self.assertEqual(server.split_chunks(line, first_alone=True),
+                         ["Claude wants to run a command.", "Claude describes it as: Create a file. Approve?"])
+        self.assertEqual(server.split_chunks(line), [line])  # other speech is packed as before
+        self.assertEqual(server.split_chunks("Claude wants to use Edit.", first_alone=True),
+                         ["Claude wants to use Edit."])
+        self.assertEqual(server.split_chunks("  ", first_alone=True), [])
+
     def test_long_text_splits_at_sentences_under_the_limit(self):
         sentence = "This is a sentence of moderate length."
         chunks = server.split_chunks(" ".join([sentence] * 20))
@@ -492,7 +501,8 @@ class LanesTest(unittest.TestCase):
         question, second = sp.queue[0], sp.queue[1]
         self.assertTrue(question.prefetched.wait(5), "prefetch did not finish")
         self.assertIsNone(second.prefetched)  # only the question that plays next is prefetched
-        first, *rest = server.split_chunks(f"my proj: {text}")
+        first, *rest = server.split_chunks(f"my proj: {text}", first_alone=True)  # urgent
+        self.assertEqual(first, "my proj: Question from session B.")
         self.assertTrue(first.startswith("my proj: "))  # the label is part of the prefetched chunk
         self.assertEqual(question.clip.chunks, [f"made {first}"])
         # When the question plays, its first chunk is not synthesised again.
@@ -623,6 +633,31 @@ class LanesTest(unittest.TestCase):
         sp._remember(job, ["s1"], 24000)
         self.assertNotIn("a", sp.clips)  # stopped after one of three chunks: not whole, not kept
         sp._remember(job, ["s1", "s2", "s3"], 24000)
+        self.assertIn("a", sp.clips)
+
+    def test_only_urgent_speech_splits_off_its_first_sentence(self):  # US-006
+        sp = speaker()
+        for session, lane in (("u", "urgent"), ("n", "normal"), ("l", "low")):
+            sp.speak("First. Second.", "bm_george", 1.0, session, priority=lane)
+        self.assertEqual({j.session: j.chunks() for j in sp.queue},
+                         {"u": ["First.", "Second."], "n": ["First. Second."], "l": ["First. Second."]})
+
+    def test_a_replay_of_urgent_speech_being_made_keeps_its_chunks(self):  # US-006
+        sp = speaker()
+        cur = self.playing(sp, "a", server.PRIORITIES["urgent"], made=["s1"], rate=24000, first_alone=True)
+        cur.text = "Claude wants to run a command. Claude describes it as: Create a file. Approve?"
+        self.assertTrue(sp.replay("a"))
+        sp.synth = mock.Mock(side_effect=lambda chunk, *_: (chunk, 24000))
+        # Packed as one chunk, the replay would think s1 was all of it and drop the rest.
+        self.assertEqual([c for c, _ in sp._audio(sp.queue[0])],
+                         ["s1", "Claude describes it as: Create a file. Approve?"])
+
+    def test_urgent_speech_stopped_after_its_first_sentence_is_not_kept(self):  # US-006
+        sp = speaker()
+        job = server.Job("a", "First. Second.", "v", 1.0, first_alone=True)
+        sp._remember(job, ["c1"], 24000)
+        self.assertNotIn("a", sp.clips)  # one of two chunks
+        sp._remember(job, ["c1", "c2"], 24000)
         self.assertIn("a", sp.clips)
 
     def test_a_question_still_replaces_its_session_s_status_line(self):
@@ -816,6 +851,13 @@ class PlayerContractTest(unittest.TestCase):
                 "CLAUDE_SPEAK_GESTURE": "ok" if n == 1 else "",
                 "CLAUDE_SPEAK_LEAD_IN_MS": "500" if n == 1 else "0",
             })  # and the server's own CLAUDE_SPEAK_DATA is not among them
+
+    @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
+    def test_urgent_speech_reaches_the_player_with_its_first_sentence_alone(self):  # US-006
+        job = server.Job("s1", "Claude wants to use Edit. Approve?", "bm_george", 1.0, first_alone=True)
+        runs = self.run_job(job)
+        self.assertEqual([(r["CLAUDE_SPEAK_CHUNK"], r["CLAUDE_SPEAK_CHUNKS"], r["CLAUDE_SPEAK_TEXT"]) for r in runs],
+                         [("1", "2", "Claude wants to use Edit."), ("2", "2", "Approve?")])
 
     @unittest.skipIf(not hasattr(server.np, "zeros"), "needs numpy (the stub has none)")
     def test_a_resumed_reply_keeps_its_utterance_and_numbering_without_the_cue(self):
