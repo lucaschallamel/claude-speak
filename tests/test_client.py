@@ -374,6 +374,12 @@ class TurnToolTest(unittest.TestCase):
                 path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL,
                                         self.RESULT, {"type": kind}, self.PROMPT, self.OK])
                 self.assertTrue(cs.turn_used_tool(path), kind)
+            # an interrupted tool ends that turn; the next prompt starts a new one
+            interrupt = {"type": "user", "message": {"content": [
+                {"type": "text", "text": "[Request interrupted by user for tool use]"}]}}
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL, self.RESULT,
+                                    interrupt, self.PROMPT, self.OK])
+            self.assertFalse(cs.turn_used_tool(path))
             # but they do not turn a plain prompt into a mid-turn one
             path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.OK,
                                     {"type": "attachment"}, self.PROMPT, self.OK])
