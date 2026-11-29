@@ -2,7 +2,7 @@
 story_id: 'US-047'
 story_type: 'user_story'
 title: 'Speak MCP elicitation and agent-needs-input notifications'
-epic: '3 Smarter speech'
+epic: '4 Session control'
 priority: 'Medium'
 story_points: 1
 status: 'Draft'

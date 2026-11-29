@@ -2,7 +2,7 @@
 story_id: 'US-032'
 story_type: 'user_story'
 title: 'Mute one session, not all'
-epic: '3 Smarter speech'
+epic: '4 Session control'
 priority: 'High'
 story_points: 2
 status: 'Draft'

@@ -58,18 +58,20 @@ US-049 (decision of 2026-11-29). The rest of milestone 3 Smarter speech ships as
 ## Next steps
 
 - [x] US-049: merged as PR #55 (ed0529d), CI 4/4 green; closed. Release 0.5.0 is on main.
-- [ ] 0.5.0 install: Lucas updates the installed plugin only after agent-avatar US-003 is
-      deployed, runs the `pkill` line once, then `claude-speak status` across a real 0.5.0 to
-      0.5.x update.
-- [ ] 0.6.0: the rest of milestone 3 (#32, #7, #33, then #35, #37, #12).
+- [x] 0.5.0 installed on the desktop (2026-11-29): `marketplace update` then `plugin update`
+      in place, the `pkill` line once; data dir and pluginConfigs survived; `claude-speak status`
+      shows server and client 0.5.0. Sessions pick it up when restarted. Still to check:
+      `claude-speak status` across a real 0.5.0 to 0.5.x update.
+- [ ] 0.6.0: milestone 4 Session control (#32, #7, #33, then #35, #37, #12, #47). Created on
+      2026-11-29; milestone 3 closed as shipped in v0.5.0; Characters renumbered 5; parked #8,
+      #10 and #14 have no milestone.
 - [x] US-034: merged as PR #45 (d26b54a), CI 4/4 green; closed. The 0.5.0 release notes repeat
       the custom-player change (no `CLAUDE_SPEAK_*` in the player env).
-- [ ] agent-avatar #16: avatar-play forwards mood and gesture from the player env; until then
-      spoken replies show no mood on the avatar.
+- [x] agent-avatar #16: avatar-play forwards mood and gesture from the player env (closed).
 - [x] US-006: merged as PR #49 (0d9ea2d), CI 4/4 green; closed. The 0.5.0 bump retires a
       running 0.4.0 server, which until then packs urgent speech as before.
 - [x] US-009: merged as PR #53 (69153d5), CI 4/4 green; closed.
 - [-] #48 (reserved plugin name): closed as not planned (Lucas, 2026-11-29); the name stays.
-- [ ] US-047 (#47): other notification types (MCP elicitation, agent needs input).
-- [ ] Laptops: Lucas runs the 0.4.0 update block on each when he is on it.
+- [ ] Laptops: Lucas runs the 0.5.0 update block (marketplace update, plugin update, the
+      `pkill` line once) on each when he is on it.
 - [ ] From now on: `in progress` label at S0 (removed by the close PR); re-estimate points at S1.
