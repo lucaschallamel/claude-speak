@@ -21,7 +21,9 @@ chunk through a player command, which agent-avatar replaces.
   `CLAUDE_SPEAK_AVATAR_URL`. Since US-034 each player run is told what it plays in its own
   environment (`player_env`, `PLAYER_FIELDS`; contract in `docs/avatar-interface.md`): every field
   always set, empty when unknown; the cue on chunk 1 only; resume keeps the utterance id, replay
-  gets a new one. The server knows no avatar vocabulary; the client validates cues.
+  gets a new one. The server knows no avatar vocabulary; the client validates cues. The client's
+  `/cue` post never goes through a proxy (US-049: `build_opener(ProxyHandler({}))`, built per
+  call); the server's model download keeps proxy support.
 - **Newer server wins** (US-030): the client replaces only an older server (`_stale`), via `/quit`
   under `server.lock`. A quitting server drains, refuses new work with 503 (`Closed`), and exits.
   Every wait is bounded and nested: the server's `DRAIN_CAP` (100 s) sits under the client's

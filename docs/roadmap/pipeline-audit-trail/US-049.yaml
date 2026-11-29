@@ -11,7 +11,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S8_CAPTURE
+current_stage: S9_CLOSE
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T09:15:43Z'
@@ -138,15 +138,33 @@ stages:
       - 'Info 2: remote avatar behind a proxy out of scope since S1, documented'
       - 'Challenge log (lightweight, 2 perspectives): [User] Will cues reach the avatar right after updating? Only once the 0.4.0 server is gone: the 0.5.0 update block keeps the pkill line, checked against the live server at S5. resolved. [Maintainer] Does the early 0.5.0 leave the roadmap wrong? Yes until S8: ROADMAP and memory bank get 0.5.0 now, rest of milestone 3 as 0.6.0 (Lucas S1). resolved at S8'
     commit: '1183fd3'
-  S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S8_CAPTURE:
+    status: completed
+    completed_at: '2026-11-29T19:34:00Z'
+    reviewers:
+      - 'Claude Code (capture, /cu:dev-journal + /cu:memory-update + /cu:readme-update invoked in order)'
+    evidence:
+      - 'docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md'
+      - '/cu:memory-update: activeContext.md (current work, phase, US-049 session block, next steps 0.5.0 and 0.6.0), progress.md (works, milestone 3 line, decision log), systemPatterns.md (/cue never through a proxy); US-006 block appended verbatim to archive/activeContext-archive.md before removal'
+      - 'check-memory-bank-consistency.py (COPPER_DOCS_ROOT=.): PASS exit 0; prune-memory-bank.py --check: live files pruned, size budget not checked (no budget table readable)'
+      - 'ROADMAP.md: milestone 3 heading "release 0.5.0 now, the rest as 0.6.0", release note line, US-049 listed [/]'
+      - '/cu:readme-update: README.md current (proxy sentence at 212-214, pkill line at 246-248); docs/dev-journal/README.md current; docs/roadmap/README.md notes local-only stories and that GitHub #49 is a PR, not US-049'
+      - 'Story progress entries reordered newest first (matches US-006) and S8 entry added'
+    commit: ''
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
   backlog_status: { status: pending, reason: '' }
   board_status: { status: pending, reason: '' }
-  dev_journal: { status: pending, reason: '' }
-  memory_bank: { status: pending, reason: '' }
-  readme_review: { status: pending, reason: '' }
+  dev_journal:
+    status: pass
+    reason: 'docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md'
+  memory_bank:
+    status: pass
+    reason: 'activeContext, progress, systemPatterns updated; US-006 block archived; consistency check PASS'
+  readme_review:
+    status: pass
+    reason: '3 READMEs reviewed; docs/roadmap/README.md updated (local-only stories), README.md and docs/dev-journal/README.md already current'
   commit_evidence: { status: pending, reason: '' }
   pr_readiness: { status: pending, reason: '' }
   pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }

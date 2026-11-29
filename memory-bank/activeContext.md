@@ -7,43 +7,40 @@
 
 ## Currently working on
 
-Nothing in flight. US-006 merged as PR #49 (0d9ea2d) on 2026-11-29 and closed; next story per
-`docs/ROADMAP.md` (milestone 3).
+US-049 (`send_cue` never uses a proxy; release 0.5.0), at S8 in the Orca worktree
+`US-049-send-cue-no-proxy`. US-009 runs in parallel; whichever merges second rebases.
 
 ## Current phase
 
-Milestone 2 Quiet shipped as v0.4.0 (2026-11-15). Milestone 3 Smarter speech (release 0.5.0) is
-under way: US-030 and US-031 merged (2026-11-20). US-034, the first story of milestone 4
-Characters, was taken next (2026-11-28); order in `docs/ROADMAP.md`.
+Milestone 2 Quiet shipped as v0.4.0 (2026-11-15). Release 0.5.0 ships early with US-049: it
+carries US-030, US-031, US-006 (milestone 3), US-034 (milestone 4) and US-049 (decision of
+2026-11-29). The rest of milestone 3 Smarter speech ships as 0.6.0; order in `docs/ROADMAP.md`.
 
-## Session 2026-11-28/29: US-006 , spoken permission prompts
+## Session 2026-11-29: US-049 , send_cue never uses a proxy; release 0.5.0
 
-- **Focus**: sixth story through `/cu:pipe` (standard profile), S0-S8 in the Orca worktree
-  `US-006-speak-permission-prompts-and-alert-the`. Fresh reviews at S4, S5, S7 (plus a delta
-  review of the S7 code change) and one ponytail review; every finding mitigated at Lucas's
-  request.
-- **Delivered**: an observe-only `PermissionRequest` hook speaks "Claude wants to run a command.
-  Claude describes it as: ... Approve?" (Bash's `description`, never the command; other tools by
-  name, MCP names as words) with `[fear handup]`, urgent, no summary. Empty stdout and exit 0 on
-  every path (`bin/claude-speak` no longer `exec`s for `hook`). An approved prompt is hushed on
-  `PostToolUse` (`perm-<session>` marker, a hash of the call). Urgent speech keeps its first
-  sentence in its own chunk (`Job.first_alone`): first audio +0.57-0.81 s, was +1.0-1.8 s. 187
-  tests.
-- **Key decisions**: `PermissionRequest` over `Notification` (6 s late, generic); other
-  notification types split to US-047 (#47); lead-in kept, AC1 measures playback start; story
-  stays not security-sensitive (S5, no full audit); split only urgent speech (S7); plugin-name
-  issue filed as #48 (S7, see Next steps).
-- **Learnings**: measured on 2.1.332: the dialog does not wait for the hook (a decision within
-  the timeout still counts), exit 2 did not deny, auto mode raises no `PermissionRequest` for
-  calls it approves, parallel prompts come one at a time. A value that decides how a job's text
-  is split must travel with every copy of the job (resume, replay, stored clip). Measure a
-  platform behaviour before writing it down as a reason.
-- **Journal**: [2026-11-29-us-006-spoken-permission-prompts](../docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md)
+- **Focus**: seventh story through `/cu:pipe` (lightweight profile), S0-S8 in the Orca worktree
+  `US-049-send-cue-no-proxy`; local card only, no GitHub issue. Fresh reviews at S4, S5, S7 and
+  one ponytail review; every finding mitigated at Lucas's request.
+- **Delivered**: `send_cue` posts through `build_opener(ProxyHandler({}))`, so `http_proxy`, the
+  other proxy variables and macOS system proxy settings no longer swallow a cue; README and
+  `docs/avatar-interface.md` say so. `plugin.json` is 0.5.0. A real-socket test with a dead proxy
+  fails on the old code; the mocked tests patch `OpenerDirector.open` so a revert to `urlopen` is
+  caught. 188 tests.
+- **Key decisions**: 0.5.0 ships now with US-030, US-031, US-034, US-006 and US-049; the rest of
+  milestone 3 ships as 0.6.0 (Lucas, S1). Not security-sensitive (Lucas, S1). A remote avatar
+  behind a proxy is out of scope. Opener built per call, not at import (hooks start fast).
+- **Learnings**: `urlopen` and a custom opener share only `OpenerDirector`; mock there when a test
+  must notice which opener runs. A 0.4.0 server cannot `/quit`: the README `pkill` pattern was
+  checked against the live installed server before the bump.
+- **Journal**: [2026-11-29-us-049-send-cue-no-proxy](../docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md)
 
 ## Next steps
 
-- [ ] 0.5.0 release (end of milestone 3): bump `plugin.json`, keep `pkill` once in the update
-      block for the 0.4.x server, then `claude-speak status` across a real 0.5.0 to 0.5.x update.
+- [/] 0.5.0 release (US-049): `plugin.json` bumped on the branch; after the merge, tell the US-009
+      session the bump landed. Lucas updates the installed plugin only after agent-avatar US-003
+      is deployed, runs the `pkill` line once, then `claude-speak status` across a real 0.5.0 to
+      0.5.x update.
+- [ ] 0.6.0: the rest of milestone 3 (#9, #32, #7, #33, then #35, #37, #12).
 - [x] US-034: merged as PR #45 (d26b54a), CI 4/4 green; closed. The 0.5.0 release notes repeat
       the custom-player change (no `CLAUDE_SPEAK_*` in the player env).
 - [ ] agent-avatar #16: avatar-play forwards mood and gesture from the player env; until then

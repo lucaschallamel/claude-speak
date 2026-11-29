@@ -3,6 +3,30 @@
 **Purpose**: session blocks rolled out of [activeContext.md](../activeContext.md), newest first,
 moved verbatim. Not part of the session-start read; consult on demand.
 
+## Session 2026-11-28/29: US-006 , spoken permission prompts
+
+- **Focus**: sixth story through `/cu:pipe` (standard profile), S0-S8 in the Orca worktree
+  `US-006-speak-permission-prompts-and-alert-the`. Fresh reviews at S4, S5, S7 (plus a delta
+  review of the S7 code change) and one ponytail review; every finding mitigated at Lucas's
+  request.
+- **Delivered**: an observe-only `PermissionRequest` hook speaks "Claude wants to run a command.
+  Claude describes it as: ... Approve?" (Bash's `description`, never the command; other tools by
+  name, MCP names as words) with `[fear handup]`, urgent, no summary. Empty stdout and exit 0 on
+  every path (`bin/claude-speak` no longer `exec`s for `hook`). An approved prompt is hushed on
+  `PostToolUse` (`perm-<session>` marker, a hash of the call). Urgent speech keeps its first
+  sentence in its own chunk (`Job.first_alone`): first audio +0.57-0.81 s, was +1.0-1.8 s. 187
+  tests.
+- **Key decisions**: `PermissionRequest` over `Notification` (6 s late, generic); other
+  notification types split to US-047 (#47); lead-in kept, AC1 measures playback start; story
+  stays not security-sensitive (S5, no full audit); split only urgent speech (S7); plugin-name
+  issue filed as #48 (S7, see Next steps).
+- **Learnings**: measured on 2.1.332: the dialog does not wait for the hook (a decision within
+  the timeout still counts), exit 2 did not deny, auto mode raises no `PermissionRequest` for
+  calls it approves, parallel prompts come one at a time. A value that decides how a job's text
+  is split must travel with every copy of the job (resume, replay, stored clip). Measure a
+  platform behaviour before writing it down as a reason.
+- **Journal**: [2026-11-29-us-006-spoken-permission-prompts](../docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md)
+
 ## Session 2026-11-28: US-034 , avatar integration contract
 
 - **Focus**: fifth story through `/cu:pipe` (standard profile), S0-S8 in the Orca worktree
