@@ -27,13 +27,11 @@ methodology: continuous-flow
 
 - [ ] [[US-047-speak-mcp-elicitation-and-agent-needs-input]]
 
-- [ ] [[US-048-plugin-name-fails-validate-reserved-prefix]]
-
 ## DOING
 
-- [/] [[US-006-speak-permission-prompts-and-alert-the]]
-
 ## DONE
+
+- [x] [[US-006-speak-permission-prompts-and-alert-the]]
 
 - [x] [[US-034-avatar-integration-contract]]
 
@@ -58,6 +56,8 @@ methodology: continuous-flow
 - [-] [[US-010-french-and-multilingual-replies-with-a]]
 
 - [-] [[US-014-voice-blends]]
+
+- [-] [[US-048-plugin-name-fails-validate-reserved-prefix]]
 
 - [-] [[US-011-optional-local-summarizer-backend-ollama-or]]
 

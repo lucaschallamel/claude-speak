@@ -5,7 +5,7 @@ title: 'Speak permission prompts and alert the avatar'
 epic: '3 Smarter speech'
 priority: 'High'
 story_points: 2
-status: 'In Progress'
+status: 'Done'
 assignee: ''
 author: 'Claude Code'
 created: '2026-11-07'
@@ -15,6 +15,7 @@ github_issue: 6
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: [S10_MERGE] Merged as PR #49 (0d9ea2d), CI 4/4 green; issue #6 closed; story Done, card DONE.
 > - **2026-11-29**: [S9_CLOSE] AC1-AC5 ticked as met with their evidence; close docs committed; status stays In Progress until the merge.
 > - **2026-11-29**: [S8_CAPTURE] Dev journal written; memory bank updated (activeContext rolled, patterns, anti-patterns, tmux probe recipe); README lanes bullet names permission prompts and the faster start.
 > - **2026-11-29**: [S7_CRITICAL_REVIEW] Fresh DoD verification PASS (29 pass, 0 fail, 4 warn). AC1 tightened at Lucas's request: urgent speech keeps its first sentence alone, first audio +0.57-0.81 s (was +1.0-1.8 s); plugin-name issue filed (#48); fresh review of the chunking change found a stored replay misaligned, fixed; 187 tests.

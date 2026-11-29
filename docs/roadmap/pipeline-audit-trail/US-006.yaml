@@ -13,10 +13,10 @@ change_surface:
   security_sensitive: false
   compliance_sensitive: false
 current_stage: S10_MERGE
-status: active
+status: completed
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
-completed_at: ''
+completed_at: '2026-11-29T07:49:45Z'
 stages:
   S0_SELECT:
     status: completed
@@ -182,18 +182,32 @@ stages:
       - 'Close docs committed in the S9 commit below; nothing pushed yet (push at S10)'
     commit: 'f05deb9'
   S10_MERGE:
-    status: in_progress
-    completed_at: ''
+    status: completed
+    completed_at: '2026-11-29T07:49:45Z'
+    pr_head: 'a6e4a16469795774062728d9f60fb8073e83963b'
     pr_url: 'https://github.com/lucaschallamel/claude-speak/pull/49'
+    merge_approval:
+      quote: 'Merge it'
+      at: '2026-11-29T07:49:00Z'
+      head: 'a6e4a16469795774062728d9f60fb8073e83963b'
     evidence:
       - 'User: proceed (push and PR, after the S9 summary); not merge approval'
       - '/cu:mr-create gates: gh authenticated (github.com, lucaschallamel); tree clean, no secret files; branch lucaschallamel/US-006-speak-permission-prompts-and-alert-the; 21 commits ahead of main; pushed with upstream; no open PR before; secret scan clean (Closes #6 intended, noreply attribution only)'
       - 'Battery on the pushed commit 7215305: unittest 187 OK exit 0; bare CI form 187 run 17 skipped exit 0; Python 3.10 OK 17 skipped exit 0; ruff 0.15.4 exit 0; story validator and pipeline audit exit 0'
-      - 'PR #49 created (gh pr create --body-file, base main)'
-    commit: ''
+      - 'PR #49 created (gh pr create --body-file, base main); one more commit (a6e4a16) recorded the PR URL'
+      - 'CI on PR #49 at a6e4a16: unittest ubuntu/macos x 3.10/3.13, 4/4 pass; MERGEABLE CLEAN'
+      - 'Merge approval: "continue to s10" was not taken as approval (ambiguous); asked via AskUserQuestion, Lucas chose "Merge it" (merge, then open and merge the status-only close PR); quote and head above'
+      - 'Merged on the platform: gh pr merge 49 --squash (repository convention, subject US-006: ... (#49)) -> 0d9ea2d3b60c7975047e6163f6d054351a20e890 at 2026-11-29T07:49:45Z; issue #6 closed by the merge'
+      - 'commit_count: 22'
+      - 'Since the S7 DoD review at ff27115, see the next line'
+      - 'Changed after review: CLAUDE.md, README.md, docs/ROADMAP.md, docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md, docs/roadmap/KANBAN.md, docs/roadmap/backlog/US-006-speak-permission-prompts-and-alert-the.md, docs/roadmap/backlog/US-048-plugin-name-fails-validate-reserved-prefix.md, docs/roadmap/pipeline-audit-trail/US-006.yaml, memory-bank/activeContext.md, memory-bank/archive/activeContext-archive.md, memory-bank/progress.md, memory-bank/systemPatterns.md, memory-bank/techContext.md, scripts/claude_speak.py, scripts/server.py, tests/test_client.py, tests/test_server.py'
+      - 'Runtime code after S7 covered by fresh delta reviews (decision of 2026-11-20): 0dbd407 (urgent first-sentence split) reviewed before the merge, FAIL with one medium finding, fixed in 2a5ff49; 2a5ff49 reviewed after the merge (a fresh subagent on git show 2a5ff49 at head a6e4a16, scratch copy, reverts tried): PASS, no findings, Verdict dictated: no. The post-merge timing of that last review is a gap in order, recorded here'
+      - 'Ancestry check unverified: the squash merge leaves the reviewed commits and pr_head off main, so pipeline_validator verify S10_MERGE (merge_approval ancestry) is expected to fail, as for US-034; recorded here, pr_head not changed (Rule 07 Control 1)'
+      - 'Post-merge close: chore/US-006-close from main 0d9ea2d: story Done, card DONE, ROADMAP ticked, memory-bank status lines, pipeline completed; US-048 Cancelled and #48 closed as not planned (Lucas); merged on the feature approval (decision of 2026-11-20 and Lucas choice: a close PR that only flips status, with CI green); the in progress label is removed when it merges'
+    commit: '0d9ea2d'
 closure_checks:
-  backlog_status: { status: pass, reason: 'Story In Progress, ACs ticked; flips to Done in the post-merge close PR' }
-  board_status: { status: pass, reason: 'Card in DOING; moves to DONE in the post-merge close PR' }
+  backlog_status: { status: pass, reason: 'story status Done after the merge (close PR)' }
+  board_status: { status: pass, reason: 'card in DONE (close PR)' }
   dev_journal: { status: pass, reason: 'docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md' }
   memory_bank: { status: pass, reason: 'activeContext, progress, systemPatterns, techContext updated; consistency check PASS' }
   readme_review: { status: pass, reason: 'README.md permission-prompt and lanes bullets current; docs READMEs unchanged' }

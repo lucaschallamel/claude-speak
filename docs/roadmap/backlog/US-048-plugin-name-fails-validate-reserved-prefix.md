@@ -5,7 +5,7 @@ title: 'Plugin name "claude-speak" fails claude plugin validate (reserved prefix
 epic: 'Parked'
 priority: 'Low'
 story_points: 2
-status: 'Draft'
+status: 'Cancelled'
 assignee: ''
 author: 'Claude Code'
 created: '2026-11-29'
@@ -15,6 +15,7 @@ github_issue: 48
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: Cancelled (Lucas): the name `claude-speak` stays by the decision of 2026-11-20; issue #48 closed as not planned.
 > - **2026-11-29**: Story file created from GitHub issue #48, found at the S6 quality gate of US-006; status Draft.
 
 # US-048: Plugin name "claude-speak" fails claude plugin validate (reserved prefix)
