@@ -15,6 +15,7 @@ github_issue: 9
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: [S8_CAPTURE] Dev journal written, memory bank updated (US-006 block archived), READMEs reviewed (no change needed).
 > - **2026-11-29**: [S7_CRITICAL_REVIEW] Fresh DoD review FAIL on AC2 (a mid-turn prompt logged after a queue-operation or attachment entry hid the tool step); fixed with a second gap found in the re-scan (prompt at the top of a cut tail); 72 of 72 real mid-turn prompts caught; 209 tests.
 > - **2026-11-29**: [S5_ARCH_SEC_COMP_REVIEW] Fresh review PASS (1 medium, 1 low, 3 info), all mitigated: 40-character cap before the trim regex (quadratic on long non-letter runs), malformed entries speak; trust boundary touched, not security-sensitive; 208 tests.
 > - **2026-11-29**: [S4_CODE_REVIEW] Fresh review PASS (2 low, 3 info) plus an author medium; all mitigated: a prompt typed while Claude worked no longer starts the turn, server tools count; 206 tests, 10 mutations caught.
