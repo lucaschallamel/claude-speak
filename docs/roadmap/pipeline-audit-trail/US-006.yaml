@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S7_CRITICAL_REVIEW
+current_stage: S8_CAPTURE
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
@@ -137,7 +137,27 @@ stages:
       - 'claude plugin validate .: fails on the plugin name ("claude-speak" is now reserved for Anthropic names) in plugin.json and marketplace.json; the same failure on main (git archive main), so pre-existing and outside US-006; reported to Lucas'
       - 'Integration and functional: live runs on Claude Code 2.1.332 (S3: playback 1.1-1.4 s after the dialog, server up; auto mode raises no PermissionRequest; S4: parallel prompts one at a time; S5: approved prompt hushed 0.1 s after approval, call hash equal across events)'
     commit: 'f78eb5c'
-  S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S7_CRITICAL_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T08:40:00Z'
+    reviewed_commit: 'ff2711509c70f29cdd471212cd43c8fecafd2f60'
+    reviewers:
+      - 'Fresh reviewer (DoD): general-purpose subagent; inputs: commands/dod-verify.md, fresh-context-review.md, definition-of-done.md, story file, git diff f4ca175..ff27115 without the pipeline audit trail, pipeline_validator status output, CLAUDE.md; ran the test suite; Verdict dictated: no'
+      - 'Fresh reviewer (S7 code delta): general-purpose subagent on git diff ff27115..0dbd407 (scripts, tests, CLAUDE.md); Verdict dictated: no'
+      - 'Author pass after each fresh report'
+    evidence:
+      - 'Delegated to /cu:dod-verify (fresh reviewer): Overall PASS: 29 PASS / 0 FAIL / 5 SKIP / 4 WARN; every AC clause cited at a path:line'
+      - 'User disposition: review, assess, mitigate, fix all issues and risks'
+      - 'W1 (AC1a latency, fresh + author) fixed at Lucas choice (urgent lines only, via AskUserQuestion): urgent jobs keep their first sentence in a chunk of their own (server Job.first_alone, Job.chunks()); Bash line reworded so its first sentence is short; measured on a warm dev server: first audio +0.57-0.81 s (median about 0.67 s), was +1.00-1.84 s; recorded in the story (AC1 latency section); fixes in 0dbd407'
+      - 'W1 tests: split, lane flag, replay of speech being made, player chunk texts and numbering, _remember wholeness; reverting each of the 7 chunk call sites or the wording fails a test'
+      - 'Fresh review of the W1 delta: FAIL, 1 medium (a stored urgent clip replayed packed: misaligned chunk texts for the player, _remember wrongly whole), 1 low latent (_resumed lost the flag); both fixed in 2a5ff49 (Clip.first_alone, stored replay and _resumed pass it on), 2 tests, each revert fails'
+      - 'W2 (CQ7 principle tags): advisory and not used in this project code; no change'
+      - 'W3 (README review), W4 (pr_readiness), N1 (memory bank stale): S8 and S9 fields, done there'
+      - 'N2 (plugin name reserved, pre-existing): filed as issue #48 at Lucas choice; US-048 story file, ROADMAP Parked line, KANBAN TODO card (66a6715)'
+      - 'Challenge log (2 perspectives x 2): user: 1 is 1.1-1.4 s about 1 s (resolved: tightened to 0.57-0.81 s), 2 can the post-approval hush cut the next parallel prompt (resolved: call-hash match, tested, live-checked); maintainer: 3 upstream friction of the non-exec wrapper and first_alone (resolved: small, behaviour of other speech unchanged, tested), 4 Claude Code semantics change (resolved: hook neutral under any semantics, manual recheck in CLAUDE.md)'
+      - 'Tests after fixes: 187 OK (python3 -m unittest discover tests, exit 0); ruff 0.15.4 clean'
+      - 'Not covered: an audible end-to-end check of the split in a real Claude Code session (measured through the hook path with real Kokoro and a logging player); statistics beyond 3 runs per description'
+    commit: '2a5ff49'
   S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
@@ -151,7 +171,7 @@ closure_checks:
   pr_readiness: { status: pending, reason: '' }
   pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
   deliverables_resolved: { status: pending, reason: '' }
-  dod_verified: { status: pending, reason: '' }
+  dod_verified: { status: pass, reason: 'S7 fresh DoD verification PASS (29/0/5/4) on ff27115; warnings mitigated in 0dbd407, 2a5ff49' }
 quality_gates:
   lint:
     status: pass
