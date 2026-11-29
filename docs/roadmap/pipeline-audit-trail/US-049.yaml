@@ -159,7 +159,7 @@ stages:
       - '/cu:readme-update: nothing changed since the S8 review (README.md, docs/dev-journal/README.md, docs/roadmap/README.md); no further edit'
       - 'Closure checklist items 3-8: journal on disk, memory bank changed in dbf3b9b, README change in dbf3b9b, close docs committed here, DoD verified at S7, 6 verified_claims recorded'
       - 'Tests 188 OK; pipeline audit 7/7; user-story-validator exit 0'
-    commit: ''
+    commit: '9df4103'
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
   backlog_status: { status: pending, reason: '' }
