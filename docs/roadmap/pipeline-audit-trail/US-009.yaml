@@ -121,7 +121,7 @@ stages:
       - 'docs_quality not_applicable: no formatter configured in the project'
       - 'claude plugin validate: exit 1, pre-existing reserved name (#48) and root CLAUDE.md note; .claude-plugin/ unchanged by this branch; not a regression'
       - 'verified_claims: 6 recorded with commands and exit codes'
-    commit: ''
+    commit: 'committed in 184b38d (YAML repaired in the next commit)'
   S7_CRITICAL_REVIEW:
     status: pending
     completed_at: ''
@@ -237,38 +237,6 @@ verified_claims:
     exit_code: 0
     scope: 'project'
     category: 'validator'
-pr_readiness:
-    status: pending
-    reason: ''
-  pr_creation:
-    status: pending
-    reason: 'Created at S10 after all close docs committed and pushed'
-  deliverables_resolved:
-    status: pending
-    reason: ''
-  dod_verified:
-    status: pending
-    reason: ''
-quality_gates:
-  lint:
-    status: pending
-    evidence: ''
-  unit_tests:
-    status: pending
-    evidence: ''
-  integration_tests:
-    status: pending
-    evidence: ''
-  functional_tests:
-    status: pending
-    evidence: ''
-  docs_quality:
-    status: pending
-    evidence: ''
-  validators:
-    status: pending
-    evidence: ''
-verified_claims: []
 pr_readiness:
   status: pending
   branch: lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies
