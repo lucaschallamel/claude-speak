@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S5_ARCH_SEC_COMP_REVIEW
+current_stage: S7_CRITICAL_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T08:39:43Z'
@@ -93,16 +93,34 @@ stages:
       - 'Fix commit 21fc34fdaa38a93889d2f100fd61cbd77118ff3f changed scripts/claude_speak.py, tests/test_client.py, CLAUDE.md, story file after the reviewed commit; the S5 fresh review reads the new head'
     commit: '21fc34f'
   S5_ARCH_SEC_COMP_REVIEW:
-    status: pending
-    completed_at: ''
-    reviewers: []
-    evidence: []
-    commit: ''
+    status: completed
+    completed_at: '2026-11-29T11:10:00Z'
+    reviewed_commit: '21fc34fdaa38a93889d2f100fd61cbd77118ff3f'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/arch-review.md, fresh-context-review.md, story file, git diff main...21fc34fdaa38a93889d2f100fd61cbd77118ff3f, trust-boundary-paths.json from main, CLAUDE.md; no ADR; Verdict dictated: no'
+      - 'Author pass after the fresh report (Claude Code)'
+    evidence:
+      - 'Delegated to /cu:arch-review (fresh reviewer): PASS, 0 critical, 0 high, 1 medium, 1 low, 3 info; risk register R1-R4; ran the suite (206 OK) and timing and malformed-input probes'
+      - 'Author check of F1: is_trivial regex quadratic on a long non-letter run: 5k 0.09 s, 10k 0.34 s here (reviewer: 10k 1.2 s, 100k 46.8 s); 100k letters 2 ms; ran on every Stop reply'
+      - 'User disposition: Lucas: "review, assess, mitigate all issues, findings and risks, if any, with precision and care" (option C, fix then advance)'
+      - 'F1 fixed: TRIVIAL_MAX_CHARS = 40 checked before the regex; test with a 15k-char digit run under 0.5 s and a dressed word over the cap'
+      - 'F2 fixed: turn_used_tool catches OSError, AttributeError, TypeError and returns True (speak); test with message as a string and user content as an int'
+      - 'Ponytail review nice-to-have folded in: any tool step (call or result) before the prompt marks a tool turn, one condition fewer'
+      - 'F3-F5: no change (documented fix; errs toward speaking; invariants hold)'
+      - 'After fixes: 208 tests OK (exit 0); mutations: cap removed fails TrivialReplyTest in 1 s; malformed not caught fails; tool check off fails'
+      - 'trust boundary touched, not security-sensitive: the diff changes scripts/claude_speak.py (on the list) only to read the transcript the hook already reads and to return early before spawn_worker; no new input source, no stdout, exit 0 on every path, the gate can only suppress speech; fresh reviewer agrees in substance, no full audit'
+      - 'Fix commit 1bf74a537145ee4cbb3b7d0ad705ad4298046232 changed scripts/claude_speak.py, tests/test_client.py, CLAUDE.md, story file after the reviewed commit'
+    commit: '1bf74a5'
   S6_TEST_QUALITY_VERIFY:
-    status: pending
-    completed_at: ''
-    reviewers: []
-    evidence: []
+    status: completed
+    completed_at: '2026-11-29T11:30:00Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:qa-gate, adapted to the project (unittest, uvx ruff, story and pipeline validators; no npm or prettier)'
+    evidence:
+      - 'Delegated to /cu:qa-gate: PASS, all gates exit 0 on 1bf74a5 plus the S5 YAML (unit tests 208 OK, bare-CI 208 run 17 skipped, ruff clean twice, py_compile ok, story validator pass, pipeline audit and verify S0-S5 pass)'
+      - 'docs_quality not_applicable: no formatter configured in the project'
+      - 'claude plugin validate: exit 1, pre-existing reserved name (#48) and root CLAUDE.md note; .claude-plugin/ unchanged by this branch; not a regression'
+      - 'verified_claims: 6 recorded with commands and exit codes'
     commit: ''
   S7_CRITICAL_REVIEW:
     status: pending
@@ -146,6 +164,80 @@ closure_checks:
     status: pending
     reason: ''
   pr_readiness:
+    status: pending
+    reason: ''
+  pr_creation:
+    status: pending
+    reason: 'Created at S10 after all close docs committed and pushed'
+  deliverables_resolved:
+    status: pending
+    reason: ''
+  dod_verified:
+    status: pending
+    reason: ''
+quality_gates:
+  lint:
+    status: pass
+    evidence: 'uvx ruff@0.15.4 check --no-cache (defaults) on scripts/claude_speak.py and tests/test_client.py, and --select E4,E7,E9,F,I on scripts/ tests/: All checks passed!; py_compile ok'
+  unit_tests:
+    status: pass
+    evidence: 'python3 -m unittest discover tests: 208 tests OK; bare-CI run (numpy, kokoro_onnx blocked): 208 run, 17 skipped, OK'
+  integration_tests:
+    status: pass
+    evidence: 'Hook-level tests through cmd_hook (TrivialReplyHookTest); real bin/claude-speak hook run at S3 (rc 0, empty stdout, no worker on the skip path)'
+  functional_tests:
+    status: pass
+    evidence: 'S3: 163 real local transcripts scanned (Okay. in a no-tool turn skipped, OK after a tool spoken); S4/S5: re-checked after fixes; largest transcript 85 MB checked in 0.6 ms. Tool path not run live (would start a server and download the model); covered by hook tests'
+  docs_quality:
+    status: not_applicable
+    evidence: 'No markdown/JSON formatter in the project (no package.json or prettier config). README.md, CLAUDE.md and the story reviewed at S4 and S5.'
+  validators:
+    status: pass
+    evidence: 'user-story-validator.py docs/roadmap/backlog/: all pass, exit 0; pipeline_validator audit exit 0 and verify S0-S5 exit 0. claude plugin validate exits 1 on the reserved plugin name (#48, CARPARK) and the root CLAUDE.md note, both pre-existing; this branch does not touch .claude-plugin/'
+verified_claims:
+  - claim: 'Unit test suite passes'
+    command: 'python3 -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (208 tests OK)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Unit test suite passes as the bare CI jobs run it (numpy and kokoro_onnx blocked)'
+    command: 'python3 -c "sys.modules[numpy]=None; sys.modules[kokoro_onnx]=None; unittest discover tests"'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (208 run, 17 skipped)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Python linting passes on the changed files'
+    command: 'uvx ruff@0.15.4 check --no-cache scripts/claude_speak.py tests/test_client.py'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'Python linting passes with the selected rules on scripts and tests'
+    command: 'uvx ruff@0.15.4 check --no-cache --select E4,E7,E9,F,I scripts/ tests/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'All backlog stories pass validation'
+    command: 'python3 ~/.claude/plugins/cache/copper/cu/4.2.0/skills/backlog-management/scripts/user-story-validator.py docs/roadmap/backlog/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (all pass)'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+  - claim: 'Pipeline records pass the audit'
+    command: 'python3 ~/.claude/plugins/cache/copper/cu/4.2.0/tools/pipeline_validator.py audit --root .'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+pr_readiness:
     status: pending
     reason: ''
   pr_creation:
