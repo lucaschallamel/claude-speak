@@ -29,7 +29,7 @@ Say what matters, when it matters, and keep the plumbing honest.
 
 - [x] [US-030](roadmap/backlog/US-030-restart-a-stale-server-after-a.md) ([#30](https://github.com/lucaschallamel/claude-speak/issues/30)): Restart a stale server after a plugin update
 - [x] [US-031](roadmap/backlog/US-031-settings-drift-test.md) ([#31](https://github.com/lucaschallamel/claude-speak/issues/31)): Settings drift test
-- [ ] [US-006](roadmap/backlog/US-006-speak-permission-prompts-and-alert-the.md) ([#6](https://github.com/lucaschallamel/claude-speak/issues/6)): Speak permission prompts and alert the avatar
+- [x] [US-006](roadmap/backlog/US-006-speak-permission-prompts-and-alert-the.md) ([#6](https://github.com/lucaschallamel/claude-speak/issues/6)): Speak permission prompts and alert the avatar
 - [ ] [US-009](roadmap/backlog/US-009-verbosity-levels-and-skipping-trivial-replies.md) ([#9](https://github.com/lucaschallamel/claude-speak/issues/9)): Verbosity levels and skipping trivial replies
 - [ ] [US-032](roadmap/backlog/US-032-mute-one-session-not-all.md) ([#32](https://github.com/lucaschallamel/claude-speak/issues/32)): Mute one session, not all
 - [ ] [US-007](roadmap/backlog/US-007-pronounce-code-identifiers-and-paths-as.md) ([#7](https://github.com/lucaschallamel/claude-speak/issues/7)): Pronounce code identifiers and paths as words
@@ -58,7 +58,6 @@ Revisit when the need shows up in daily use.
 - [ ] [US-008](roadmap/backlog/US-008-facts-aware-summaries.md) ([#8](https://github.com/lucaschallamel/claude-speak/issues/8)): Facts-aware summaries: tests, files changed, commits
 - [ ] [US-010](roadmap/backlog/US-010-french-and-multilingual-replies-with-a.md) ([#10](https://github.com/lucaschallamel/claude-speak/issues/10)): French and multilingual replies with a matching voice
 - [ ] [US-014](roadmap/backlog/US-014-voice-blends.md) ([#14](https://github.com/lucaschallamel/claude-speak/issues/14)): Voice blends: custom voices mixed from Kokoro style vectors
-- [ ] [US-048](roadmap/backlog/US-048-plugin-name-fails-validate-reserved-prefix.md) ([#48](https://github.com/lucaschallamel/claude-speak/issues/48)): Plugin name fails `claude plugin validate` (reserved `claude-` prefix); decide rename or upstream (found in US-006)
 
 ## Cut
 
@@ -66,6 +65,7 @@ Closed as not planned on 2026-11-16 (reasons in each story file and issue).
 
 - [ ] [US-011](roadmap/backlog/US-011-optional-local-summarizer-backend-ollama-or.md) ([#11](https://github.com/lucaschallamel/claude-speak/issues/11)): Optional local summarizer backend (Ollama or heuristic)
 - [ ] [SP-015](roadmap/backlog/SP-015-second-tts-engine-for-accents-and.md) ([#15](https://github.com/lucaschallamel/claude-speak/issues/15)): Spike: second TTS engine for accents and languages Kokoro lacks (Australian, richer French)
+- [-] [US-048](roadmap/backlog/US-048-plugin-name-fails-validate-reserved-prefix.md) ([#48](https://github.com/lucaschallamel/claude-speak/issues/48)): Plugin name fails `claude plugin validate`; closed as not planned on 2026-11-29: the name was kept by decision on 2026-11-20
 
 ## Related
 

@@ -7,8 +7,8 @@
 
 ## Currently working on
 
-US-006 speak permission prompts, through `/cu:pipe` (standard profile), Orca worktree
-`US-006-speak-permission-prompts-and-alert-the`: S8 capture done; next S9 close docs and S10 PR.
+Nothing in flight. US-006 merged as PR #49 (0d9ea2d) on 2026-11-29 and closed; next story per
+`docs/ROADMAP.md` (milestone 3).
 
 ## Current phase
 
@@ -48,10 +48,9 @@ Characters, was taken next (2026-11-28); order in `docs/ROADMAP.md`.
       the custom-player change (no `CLAUDE_SPEAK_*` in the player env).
 - [ ] agent-avatar #16: avatar-play forwards mood and gesture from the player env; until then
       spoken replies show no mood on the avatar.
-- [/] US-006: S0-S8 done on its branch; S9, S10 PR and merge approval next. The 0.5.0 bump
-      retires a running 0.4.0 server, which until then packs urgent speech as before.
-- [?] #48 (reserved plugin name) was filed at US-006 S7, but 2026-11-20 had already decided to
-      keep the name for good: Lucas to say whether to close #48 or keep it as a tracker.
+- [x] US-006: merged as PR #49 (0d9ea2d), CI 4/4 green; closed. The 0.5.0 bump retires a
+      running 0.4.0 server, which until then packs urgent speech as before.
+- [-] #48 (reserved plugin name): closed as not planned (Lucas, 2026-11-29); the name stays.
 - [ ] US-047 (#47): other notification types (MCP elicitation, agent needs input).
 - [ ] Laptops: Lucas runs the 0.4.0 update block on each when he is on it.
 - [ ] From now on: `in progress` label at S0 (removed by the close PR); re-estimate points at S1.
