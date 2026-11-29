@@ -39,7 +39,7 @@ Know and control each session: mute one, track its state, focus it, do-not-distu
 
 - [ ] [US-032](roadmap/backlog/US-032-mute-one-session-not-all.md) ([#32](https://github.com/lucaschallamel/claude-speak/issues/32)): Mute one session, not all
 - [ ] [US-007](roadmap/backlog/US-007-pronounce-code-identifiers-and-paths-as.md) ([#7](https://github.com/lucaschallamel/claude-speak/issues/7)): Pronounce code identifiers and paths as words
-- [ ] [US-033](roadmap/backlog/US-033-session-lifecycle.md) ([#33](https://github.com/lucaschallamel/claude-speak/issues/33)): Session lifecycle: state registry, SessionEnd cleanup, log rotation
+- [ ] [US-033](roadmap/backlog/US-033-session-lifecycle.md) ([#33](https://github.com/lucaschallamel/claude-speak/issues/33)): Session cleanup: SessionEnd, pruning, log rotation
 
 Then, in the same milestone:
 

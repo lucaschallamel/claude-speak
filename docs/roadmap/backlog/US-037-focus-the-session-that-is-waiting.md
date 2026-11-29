@@ -9,12 +9,13 @@ status: 'Draft'
 assignee: ''
 author: 'Claude Code'
 created: '2026-11-16'
-last_modified: '2026-11-16'
+last_modified: '2026-11-29'
 github_issue: 37
 ---
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: The session state registry moved here from US-033 (split while grooming US-033): this story is its first consumer. Points to be re-estimated when groomed.
 > - **2026-11-16**: Story file created from GitHub issue #37, filed by the backlog review of 2026-11-16; status Draft.
 
 # US-037: Focus the session that is waiting
@@ -37,6 +38,7 @@ Effort: S. Could go upstream: no (Hyprland).
 
 ## Technical Requirements
 
-- Uses the session state registry (session lifecycle story) for the waiting session and its terminal pid.
+- Builds the session state registry (moved here from US-033 on 2026-11-29): each session's state (working, waiting or idle), since when, its project label and its terminal pid, kept in its `sessions/<id>` record next to the transcript path. `cmd_hook` sets working on `UserPromptSubmit`, waiting on `AskUserQuestion` and permission prompts, idle on `Stop`. `find_transcript` keeps reading the transcript path from the record. US-033's cleanup already removes the record at `SessionEnd` and after 7 days.
+- Uses the registry for the waiting session and its terminal pid.
 - On Hyprland: `hyprctl dispatch focuswindow pid:<terminal>`. Elsewhere, or under tmux or ssh: print what it found and do nothing.
 - Never approves anything: it only moves focus.

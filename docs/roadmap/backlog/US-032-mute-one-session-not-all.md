@@ -34,12 +34,12 @@ As Lucas, I want to silence one chatty long-running session without silencing th
 - [ ] **AC2**: Muting stops that session's speech at once: what is playing and any reply still being prepared. Other sessions' speech is untouched.
 - [ ] **AC3**: While muted, the session's replies (`Stop`) and status lines (interjections) are not spoken, and other sessions speak as usual.
 - [ ] **AC4**: While muted, questions (`AskUserQuestion`), permission prompts, and an explicit `/speak` or `/rephrase` from that session are still spoken.
-- [ ] **AC5**: The mute lasts until unmuted. A resumed session with the same id stays muted.
+- [ ] **AC5**: The mute lasts until unmuted. A resumed session with the same id stays muted. (US-033 also removes it at `SessionEnd` and after 7 days idle.)
 - [ ] **AC6**: Unit tests cover the toggle, the stop on mute, the gate on `Stop` and interjections, and the urgent and explicit exceptions.
 
 ## Technical Requirements
 
-- A `mute-<session>` marker in the data dir (empty file, `_safe_id`), the same pattern as `hush-` and `skip-`. No expiry. US-033 (session lifecycle) removes it at `SessionEnd`; until then a stale marker is a harmless empty file.
+- A `mute-<session>` marker in the data dir (empty file, `_safe_id`), the same pattern as `hush-` and `skip-`. No expiry of its own. US-033 (session cleanup) removes it at `SessionEnd` and after 7 days idle; until then a stale marker is a harmless empty file.
 - A `mute` subcommand in `claude_speak.py` takes `--session` and an optional `on`/`off`. Without one it toggles. Muting calls the existing `hush_session`, so the server's `/stop` for that session and the worker's hush check do the stopping. Unmuting removes the marker.
 - The gate goes in `cmd_hook`: the `Stop` path, and the `PostToolUse` interjection call. The `PermissionRequest` and `PreToolUse` (AskUserQuestion) paths return before it. `/speak` and `/rephrase` do not go through `cmd_hook`, so they are unaffected.
 - A thin `skills/speak-mute/SKILL.md` like `speak-auto`: one `` !`…` `` line passing `--session ${CLAUDE_SESSION_ID} $ARGUMENTS`, `disable-model-invocation: true`, and an `allowed-tools` limited to the CLI. The reply starts with `claude-speak:`, so `is_own_reply` keeps it silent.
@@ -58,5 +58,5 @@ Effort: S. Could go upstream: yes. Profile: standard (runtime code).
 
 - `/speak-mute` without an argument toggles and says the new state.
 - Muting stops the session's current speech at once, through `hush_session`.
-- A mute lasts until unmuted or until the session ends (cleanup in US-033).
+- A mute lasts until unmuted or until the session ends (cleanup in US-033, which also prunes it after 7 days idle; decided 2026-11-29 while grooming US-033).
 - Urgent speech (questions, permission prompts) and an explicit `/speak` or `/rephrase` still play.
