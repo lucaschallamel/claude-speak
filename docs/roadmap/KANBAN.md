@@ -29,6 +29,8 @@ methodology: continuous-flow
 
 ## DOING
 
+- [/] [[US-049-send-cue-never-uses-a-proxy]]
+
 ## DONE
 
 - [x] [[US-006-speak-permission-prompts-and-alert-the]]
