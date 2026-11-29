@@ -1,0 +1,262 @@
+schema_version: 2
+story_id: US-006
+story_path: docs/roadmap/backlog/US-006-speak-permission-prompts-and-alert-the.md
+github_issue: 'lucaschallamel/claude-speak#6'
+feature_branch: lucaschallamel/US-006-speak-permission-prompts-and-alert-the
+worktree: ~/orca/workspaces/claude-speak/US-006-speak-permission-prompts-and-alert-the
+review_profile: standard
+change_surface:
+  code: true
+  docs: true
+  tests: true
+  architecture: false
+  security_sensitive: false
+  compliance_sensitive: false
+current_stage: S10_MERGE
+status: active
+status_reason: ''
+initiated_at: '2026-11-28T13:45:50Z'
+completed_at: ''
+stages:
+  S0_SELECT:
+    status: completed
+    completed_at: '2026-11-28T13:45:50Z'
+    evidence:
+      - 'Orca worktree US-006-speak-permission-prompts-and-alert-the on branch lucaschallamel/US-006-speak-permission-prompts-and-alert-the, cut from main f4ca175 (Orca branch name kept; it carries the story ID)'
+      - 'Story status Draft -> In Progress; progress entry added; Kanban card TODO -> DOING'
+      - 'Label in progress added to issue #6 (standing decision of 2026-11-20)'
+      - 'pipeline_validator audit at init: passed (US-004, US-005, US-030, US-031, US-034), exit 0'
+      - 'Review profile standard (2 points; new Notification hook and an avatar cue); security_sensitive false pending S1 (diff will touch hooks/hooks.json and scripts/claude_speak.py, on the trust-boundary list)'
+    commit: 'S0 changes committed with S1'
+  S1_KICKOFF:
+    status: completed
+    completed_at: '2026-11-28T14:10:00Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:story-kickoff'
+      - 'Lucas: four decisions via AskUserQuestion (observe-only PermissionRequest; other notification types to #47; tool + description wording; clearing deferred to the avatar story), all the recommended options'
+    evidence:
+      - 'Issue #6 re-read 2026-11-28: two comments (2026-11-07 decisions, 2026-11-16 backlog review), both already in the story file'
+      - 'Measurement on a real interactive session (Claude Code 2.1.332, tmux, throwaway logging hook): Notification permission_prompt at +6.0 s after the dialog with a generic message; PermissionRequest at -0.012 s with tool_name and tool_input; no Notification when answered within 1.5 s; AskUserQuestion raises PermissionRequest and Notification'
+      - 'Kickoff artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-006-s1-kickoff.md'
+      - 'Challenge log: 6 entries (standard minimum 3); 5 resolved, 1 open (auto mode and PermissionRequest, measured at S3)'
+      - 'Story file updated: AC1 measured from the dialog, wording set; AC2 adds auto-speak off; AC3 (observe-only), AC4 (AskUserQuestion once) and AC5 (cue in body, no summary) added; technical requirements, check-first results and S1 decisions rewritten'
+      - 'Story points re-estimated: stay at 2'
+      - 'Follow-up filed: #47 (US-047, milestone 3), story file, TODO card and ROADMAP line added'
+      - 'Decisions posted on issue #6'
+      - 'Security: proposed not security-sensitive; trust boundary touched (hooks/hooks.json, scripts/claude_speak.py); control is AC3 (no stdout, exit 0), stated at S5'
+    commit: '314509f'
+  S2_PLAN:
+    status: completed
+    completed_at: '2026-11-28T14:25:00Z'
+    reviewers:
+      - 'Author (Claude Code)'
+      - 'Lucas: lead-in decision via AskUserQuestion (keep CLAUDE_SPEAK_LEAD_IN, reword AC1), the recommended option'
+    evidence:
+      - 'Plan artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-006-s2-plan.md'
+      - 'Alternatives: 9 considered (Notification, both hooks de-duplicated, PreToolUse guess, /cue, permission_suggestions, raw command, shorter urgent lead-in, an off setting, prepare without force_full); all rejected with reasons'
+      - 'What could go wrong: 9 risks with guards (stdout or exit 2 read as a decision, hook stall, auto mode, stale line after an answer, two sessions, avatar gap, odd payload, upstream friction, lead-in)'
+      - 'Found at S2: the server lead-in (2 s after a quiet spell) delays the first word of a prompt that has no summary call; AC1 reworded to playback start (Lucas)'
+      - 'Deviation from S1: AC1 wording only'
+    commit: 'committed with S3'
+  S3_EXECUTE:
+    status: completed
+    completed_at: '2026-11-28T14:15:00Z'
+    reviewers:
+      - 'Author (Claude Code): self-review against AC1-AC5'
+    evidence:
+      - 'Code: hooks/hooks.json PermissionRequest (matcher *, timeout 5); scripts/claude_speak.py PERMISSION_CUE, permission_text(), PermissionRequest branch in cmd_hook, main() sends a hook error to stderr'
+      - 'Tests: PermissionPromptTest, 9 tests; full suite 171 tests OK (python3 -m unittest discover tests, exit 0)'
+      - 'Mutation check: each of 7 reverts fails the tests (error to stdout, AskUserQuestion skip removed, full-stop trim removed, force_full off, print in the branch, cue empty, real-process print)'
+      - 'Live run (Claude Code 2.1.332, tmux, working copy via --plugin-dir, logging player via --settings env, installed plugin disabled): hook at -0.05 s; server up: device woken at +0.12/+0.18 s, speech clip at +1.13/+1.36 s with 992/823 ms lead-in left, so first word about +2.1 s; server not running (model on disk): clip at +6.7 s; player got mood fear, gesture handup, text as AC1'
+      - 'R3 resolved: --permission-mode auto approved the command with no dialog and no PermissionRequest event; only the Stop reply was spoken'
+      - 'AC self-review: AC1 met for playback start (clip about 1.1-1.4 s, device wake 0.15 s; first word after the lead-in, as decided at S2); AC2 headless and auto-speak off tested; AC3 empty stdout and exit 0 tested in-process and in a separate interpreter, error path included; AC4 AskUserQuestion skipped, tested; AC5 cue in body and no summary, tested'
+      - 'Deviation from plan: main() error output moved to stderr for the hook command (found by the real-process test: an exception printed claude-speak: <error> to stdout); server.py docstring left unchanged to keep server.py out of the diff'
+      - 'Found, not changed (out of scope): with --plugin-dir, Claude Code sets CLAUDE_PLUGIN_DATA (claude-speak-inline), which wins over CLAUDE_SPEAK_DATA, so the CLAUDE.md dev-run advice does not apply to --plugin-dir; the first dev run downloaded the model (336 MB) into claude-speak-inline'
+      - 'Fast tier: no npm/ci:local in this repo; the unittest suite is the gate (as in earlier stories)'
+    commit: '0beb31f'
+  S4_CODE_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T14:45:00Z'
+    reviewed_commit: '955e16033b979ce0822a712f2f93b8c4e36b6454'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/quality-review.md, fresh-context-review.md, story, CLAUDE.md, git diff main...955e160; ran the test suite; Verdict dictated: no'
+      - 'Author pass after the fresh report'
+    evidence:
+      - 'Delegated to /cu:quality-review (fresh reviewer): **Overall Status**: PASS'
+      - 'Findings: 0 critical, 0 high, 1 medium, 4 low, 5 info (7 fresh, 3 author; finding 2 both)'
+      - 'User disposition: review, assess and mitigate all issues, findings and risks, with precision and care'
+      - 'F1 (medium, fresh; reproduced) fixed: MCP tool names spoken as server: tool (speakable stripped __ as bold); test_mcp_tool_names_are_spoken_as_words; mutation fails it'
+      - 'F2 (low, fresh + author) fixed: Bash description folded to one line, cut at a word at PERMISSION_DESCRIPTION_CHARS (80); README says it is Claude own account, a hint; test_long_description_is_cut_at_a_word; mutations (no cap, no fold) fail it'
+      - 'F3 (low, fresh) fixed: bin/claude-speak no-runtime message to stderr; test_wrapper_without_python_keeps_stdout_empty runs the wrapper with only bash and dirname on PATH; mutation fails it'
+      - 'F4 (low, author) fixed: PermissionRequest timeout 5 -> 2 s; test_hook_cannot_hold_the_dialog_long; mutation of that entry fails it'
+      - 'F5 (low, fresh; unverified, not reachable) mitigated: comment in main() that exit 2 from argparse denies the tool'
+      - 'F6 (info, author) fixed: server.py docstring names permission prompts in the urgent lane (comment only)'
+      - 'F7 (info, author; pre-existing) fixed: CLAUDE.md dev-run notes: --plugin-dir sets CLAUDE_PLUGIN_DATA (claude-speak-inline), which wins over CLAUDE_SPEAK_DATA; how to disable the installed plugin and override the player (verified in the S3 live run)'
+      - 'F8-F10 (info): tests and docs accurate; AC1 rests on the S3 live run; no change'
+      - 'Not covered by the review: live Claude Code handling of plain stdout or stderr from a PermissionRequest hook; a full security audit'
+      - 'Tests after fixes: 175 OK (python3 -m unittest discover tests, exit 0); fixes in 544171b, reviewed at S5'
+      - 'Ponytail review on main...5e8373d (Lucas asked): Ship; 3 nice-to-have findings, all fixed at Lucas request (review, assess, mitigate all): hard cut for a description with no space (test with a 200-character word; mutation fails it), MCP branch as three plain ifs (empty-server mutation fails the test), dead underscore swap removed; fixes in bc4d4bc'
+      - 'Ponytail not-checked items measured live (Claude Code 2.1.332, tmux): two parallel Bash calls raise PermissionRequest one at a time, the second after the first dialog is answered, and both lines are spoken (3.8 s on a cold dev server, 1.25 s warm); a hook past its 2 s timeout is killed and its late deny ignored, the dialog stays'
+      - 'Correction found by the same live check: the dialog does not wait for the hook. It shows at once, hooks run alongside it, and a deny printed 1.5 s in (within a 5 s timeout) closed the dialog and the command never ran. F4 above (dialog waits) was wrong in its reason; the 2 s timeout stays because it narrows the window in which a stray decision could count. Story, CLAUDE.md and the test name corrected in bc4d4bc'
+    commit: '544171b'
+  S5_ARCH_SEC_COMP_REVIEW:
+    status: completed
+    completed_at: '2026-11-28T16:50:00Z'
+    reviewed_commit: '33723aae6343af4419373611d71a7bfdeef5d464'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/arch-review.md, fresh-context-review.md, story, CLAUDE.md, docs/avatar-interface.md, trust-boundary list, git diff main...33723aa; ran the test suite and probed exit codes; Verdict dictated: no'
+      - 'Author pass after the fresh report, with a live check of F1'
+    evidence:
+      - 'Delegated to /cu:arch-review (fresh reviewer): **Overall Status**: PASS; risk register R1-R5 present'
+      - 'Findings: 0 critical, 0 high, 1 medium, 3 low, 4 info (6 fresh, 2 author)'
+      - 'trust boundary touched, not security-sensitive: no stdout on any hook path (tests in a separate interpreter), exit 0 forced by bin/claude-speak for hook, live check: exit 2 from a PermissionRequest hook did not deny on Claude Code 2.1.332. Reviewer suggested security-sensitive; Lucas chose the fixes without the full cu:security-audit (option C)'
+      - 'User disposition: review, assess and mitigate all issues, findings and risks, with precision and care'
+      - 'F1 (medium, fresh; exit 2 reproduced, denial not observed live) fixed: bin/claude-speak runs the interpreter without exec for hook and exits 0; test_wrapper_hook_exits_0_when_the_interpreter_fails (missing script: python3 exits 2, hook exits 0, status still 2); restoring the exec wrapper fails it'
+      - 'F2 (low, fresh) fixed: the description is said as Claude claim: "Claude wants to run a command it describes as: ... Approve?"; test_description_is_said_as_claudes_claim plus the wording tests; reverting fails 4 tests'
+      - 'F3 (low, fresh) mitigated by docs: README says the line goes to server.log (first 100 characters) and to the player, like a reply; no redaction (guessing token patterns is not worth the code for a hint capped at 80 characters)'
+      - 'A1 (low, author) fixed: PermissionRequest writes perm-<session> with a sha256 of tool_name and tool_input; PostToolUse for the same call calls hush_session (hush marker plus /stop for the session); a new prompt clears the marker; test_answered_prompt_is_hushed (parallel call does not hush, once only, marker never holds the command), test_new_prompt_clears_the_permission_marker; mutations (no hush, no marker, no unlink, key not compared) each fail'
+      - 'A1 live (2.1.332, tmux, Haiku, --permission-mode default): the call hash matches across PermissionRequest and PostToolUse for Bash and Write; with the working copy as plugin, approval at +1.5 s gave a hush marker 0.1 s later and no perm marker left'
+      - 'F4 (info, fresh) fixed: tool names capped at PERMISSION_TOOL_CHARS (64); test_long_tool_name_is_capped; removing the cap fails it'
+      - 'F5, F6 (info, fresh): one process per prompt as for other hooks; architecture fit good; no change'
+      - 'A2 (info, author; R5 Claude Code semantics change) mitigated: with F1 the hook prints nothing and exits 0 under any semantics, so a change can only make the voice go quiet; CLAUDE.md has a manual recheck after upgrades. A scripted tmux probe was not built (cost against a harmless failure mode)'
+      - 'Comments corrected: main() and the CLAUDE.md invariant no longer state that exit 2 denies; they say it is documented as a denial and not observed on 2.1.332'
+      - 'Tests after fixes: 180 OK (python3 -m unittest discover tests, exit 0); fixes in 6054528'
+      - 'Not covered: a full cu:security-audit (not run, by choice); Claude Code versions other than 2.1.332; an audible check that /stop cuts a line mid-playback (the fake player exits at once; Speaker._cancel_session is the existing, tested path)'
+    commit: '6054528'
+  S6_TEST_QUALITY_VERIFY:
+    status: completed
+    completed_at: '2026-11-28T17:10:00Z'
+    reviewers:
+      - 'Delegated to /cu:qa-gate; gates adapted to this project (stdlib unittest, pinned uvx ruff, no npm or prettier), as in US-005'
+    evidence:
+      - 'Gate 1: python3 -m unittest discover tests: 180 tests OK, exit 0; again with numpy and kokoro_onnx blocked (the bare CI jobs): 180 run, 16 skipped, exit 0'
+      - 'Gate 2: uvx ruff@0.15.4 check --no-cache on scripts/server.py, scripts/claude_speak.py, tests/test_server.py, tests/test_client.py, and --select E4,E7,E9,F,I on scripts/ tests/: first run failed (E731, an assigned lambda in the S5 wrapper test), fixed in f78eb5c, then All checks passed!, exit 0'
+      - 'Gate 2b: python3 -m py_compile on both scripts, hooks/hooks.json parses, bash -n bin/claude-speak: ok; shellcheck not installed (unverified)'
+      - 'Gate 3: not applicable: no markdown/JSON formatter in the project (no package.json or prettier config)'
+      - 'Gate 4: user-story-validator.py docs/roadmap/backlog/: All validations passed, exit 0; pipeline_validator verify S0-S5: all pass'
+      - 'claude plugin validate .: fails on the plugin name ("claude-speak" is now reserved for Anthropic names) in plugin.json and marketplace.json; the same failure on main (git archive main), so pre-existing and outside US-006; reported to Lucas'
+      - 'Integration and functional: live runs on Claude Code 2.1.332 (S3: playback 1.1-1.4 s after the dialog, server up; auto mode raises no PermissionRequest; S4: parallel prompts one at a time; S5: approved prompt hushed 0.1 s after approval, call hash equal across events)'
+    commit: 'f78eb5c'
+  S7_CRITICAL_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T08:40:00Z'
+    reviewed_commit: 'ff2711509c70f29cdd471212cd43c8fecafd2f60'
+    reviewers:
+      - 'Fresh reviewer (DoD): general-purpose subagent; inputs: commands/dod-verify.md, fresh-context-review.md, definition-of-done.md, story file, git diff f4ca175..ff27115 without the pipeline audit trail, pipeline_validator status output, CLAUDE.md; ran the test suite; Verdict dictated: no'
+      - 'Fresh reviewer (S7 code delta): general-purpose subagent on git diff ff27115..0dbd407 (scripts, tests, CLAUDE.md); Verdict dictated: no'
+      - 'Author pass after each fresh report'
+    evidence:
+      - 'Delegated to /cu:dod-verify (fresh reviewer): Overall PASS: 29 PASS / 0 FAIL / 5 SKIP / 4 WARN; every AC clause cited at a path:line'
+      - 'User disposition: review, assess, mitigate, fix all issues and risks'
+      - 'W1 (AC1a latency, fresh + author) fixed at Lucas choice (urgent lines only, via AskUserQuestion): urgent jobs keep their first sentence in a chunk of their own (server Job.first_alone, Job.chunks()); Bash line reworded so its first sentence is short; measured on a warm dev server: first audio +0.57-0.81 s (median about 0.67 s), was +1.00-1.84 s; recorded in the story (AC1 latency section); fixes in 0dbd407'
+      - 'W1 tests: split, lane flag, replay of speech being made, player chunk texts and numbering, _remember wholeness; reverting each of the 7 chunk call sites or the wording fails a test'
+      - 'Fresh review of the W1 delta: FAIL, 1 medium (a stored urgent clip replayed packed: misaligned chunk texts for the player, _remember wrongly whole), 1 low latent (_resumed lost the flag); both fixed in 2a5ff49 (Clip.first_alone, stored replay and _resumed pass it on), 2 tests, each revert fails'
+      - 'W2 (CQ7 principle tags): advisory and not used in this project code; no change'
+      - 'W3 (README review), W4 (pr_readiness), N1 (memory bank stale): S8 and S9 fields, done there'
+      - 'N2 (plugin name reserved, pre-existing): filed as issue #48 at Lucas choice; US-048 story file, ROADMAP Parked line, KANBAN TODO card (66a6715)'
+      - 'Challenge log (2 perspectives x 2): user: 1 is 1.1-1.4 s about 1 s (resolved: tightened to 0.57-0.81 s), 2 can the post-approval hush cut the next parallel prompt (resolved: call-hash match, tested, live-checked); maintainer: 3 upstream friction of the non-exec wrapper and first_alone (resolved: small, behaviour of other speech unchanged, tested), 4 Claude Code semantics change (resolved: hook neutral under any semantics, manual recheck in CLAUDE.md)'
+      - 'Tests after fixes: 187 OK (python3 -m unittest discover tests, exit 0); ruff 0.15.4 clean'
+      - 'Not covered: an audible end-to-end check of the split in a real Claude Code session (measured through the hook path with real Kokoro and a logging player); statistics beyond 3 runs per description'
+    commit: '2a5ff49'
+  S8_CAPTURE:
+    status: completed
+    completed_at: '2026-11-29T09:20:00Z'
+    reviewers:
+      - 'Delegated to /cu:dev-journal, /cu:memory-update, /cu:readme-update'
+    evidence:
+      - 'docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md'
+      - 'Journal sections: why, S1 measurement, S3 build, what each review and live check changed, principle codes, final state, reflection (path alone above: the validator reads the first journal evidence line as the path; its reason parser only accepts a docs-copper/ prefix)'
+      - 'Memory bank: activeContext.md (US-034 block rolled verbatim to archive/activeContext-archive.md first, US-006 session block, next steps incl. the #48 question), progress.md (works, decision log, known issues, history), systemPatterns.md (observe-only hooks, one split per job, fork divergences, two anti-patterns), techContext.md (tmux probe recipe for hook behaviour); projectbrief.md and productContext.md unchanged (scope and product unchanged)'
+      - 'prune-memory-bank.py --dry-run: nothing to roll; check-memory-bank-consistency.py (COPPER_DOCS_ROOT=.): PASS, exit 0; budget table not readable from here (sizes unverified)'
+      - 'README review: README.md priority-lanes bullet names permission prompts and the first-sentence start (the permission-prompt bullet was updated at S3-S7); docs/dev-journal/README.md and docs/roadmap/README.md generic and accurate, unchanged'
+      - 'Found while updating the memory bank: the plugin name was already decided on 2026-11-20 (kept for good, validator failure out of scope); #48 was filed at S7 without that context; US-048 now cites the decision, question to Lucas in activeContext next steps'
+    commit: 'e2b9404'
+  S9_CLOSE:
+    status: completed
+    completed_at: '2026-11-29T09:40:00Z'
+    evidence:
+      - '/cu:story-update: AC1-AC5 ticked as met, each with its evidence (AC1: first audio +0.57-0.81 s, AC1 latency section); S9 progress entry; last_modified 2026-11-29'
+      - 'Story status stays In Progress (Done and card DONE move at the post-merge close, TD-173)'
+      - '/cu:readme-update: ran at S8 (README.md lanes bullet); since then only the story file and this record changed, so no README needed changes'
+      - 'user-story-validator: 26/26 pass, exit 0; python3 -m unittest discover tests: 187 OK'
+      - 'Close docs committed in the S9 commit below; nothing pushed yet (push at S10)'
+    commit: 'f05deb9'
+  S10_MERGE:
+    status: in_progress
+    completed_at: ''
+    pr_url: 'https://github.com/lucaschallamel/claude-speak/pull/49'
+    evidence:
+      - 'User: proceed (push and PR, after the S9 summary); not merge approval'
+      - '/cu:mr-create gates: gh authenticated (github.com, lucaschallamel); tree clean, no secret files; branch lucaschallamel/US-006-speak-permission-prompts-and-alert-the; 21 commits ahead of main; pushed with upstream; no open PR before; secret scan clean (Closes #6 intended, noreply attribution only)'
+      - 'Battery on the pushed commit 7215305: unittest 187 OK exit 0; bare CI form 187 run 17 skipped exit 0; Python 3.10 OK 17 skipped exit 0; ruff 0.15.4 exit 0; story validator and pipeline audit exit 0'
+      - 'PR #49 created (gh pr create --body-file, base main)'
+    commit: ''
+closure_checks:
+  backlog_status: { status: pass, reason: 'Story In Progress, ACs ticked; flips to Done in the post-merge close PR' }
+  board_status: { status: pass, reason: 'Card in DOING; moves to DONE in the post-merge close PR' }
+  dev_journal: { status: pass, reason: 'docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md' }
+  memory_bank: { status: pass, reason: 'activeContext, progress, systemPatterns, techContext updated; consistency check PASS' }
+  readme_review: { status: pass, reason: 'README.md permission-prompt and lanes bullets current; docs READMEs unchanged' }
+  commit_evidence: { status: pass, reason: 'Every completed stage records a commit; conventional commits on the branch' }
+  pr_readiness: { status: pass, reason: 'Branch clean, 187 tests OK, S0-S9 verified; PR at S10' }
+  pr_creation: { status: pass, reason: 'PR #49 https://github.com/lucaschallamel/claude-speak/pull/49' }
+  deliverables_resolved: { status: pass, reason: 'Hook, helper, wrapper, urgent split, tests, README, CLAUDE.md, avatar-interface.md, journal, memory bank; out-of-story items tracked as #47 and #48' }
+  dod_verified: { status: pass, reason: 'S7 fresh DoD verification PASS (29/0/5/4) on ff27115; warnings mitigated in 0dbd407, 2a5ff49' }
+quality_gates:
+  lint:
+    status: pass
+    evidence: 'uvx ruff@0.15.4 check --no-cache (defaults) on the four Python files and --select E4,E7,E9,F,I on scripts/ tests/: All checks passed! (after f78eb5c); py_compile ok; hooks.json parses; bash -n ok; shellcheck not installed'
+  unit_tests:
+    status: pass
+    evidence: 'python3 -m unittest discover tests: 180 tests OK; bare-CI run (numpy, kokoro_onnx blocked): 180 run, 16 skipped, OK'
+  integration_tests:
+    status: pass
+    evidence: 'Real separate-process hook runs in the suite (run_main, wrapper with a missing script and without python3); live Claude Code 2.1.332 tmux runs at S3, S4 and S5 (see stage evidence)'
+  functional_tests:
+    status: pass
+    evidence: 'Live with the working copy as plugin: prompt spoken 1.1-1.4 s after the dialog with the [fear handup] cue on chunk 1; approved prompt hushed; reply spoken after; auto mode silent for self-approved calls'
+  docs_quality:
+    status: not_applicable
+    evidence: 'No markdown/JSON formatter in the project (no package.json or prettier config). README.md, CLAUDE.md, story and avatar-interface.md reviewed at S4 and S5.'
+  validators:
+    status: pass
+    evidence: 'user-story-validator.py docs/roadmap/backlog/: all pass, exit 0; pipeline_validator verify S0-S5: pass. claude plugin validate fails on the reserved plugin name, also on main (pre-existing)'
+verified_claims:
+  - claim: 'Unit test suite passes'
+    command: 'python3 -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (180 tests OK)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Unit test suite passes as the bare CI jobs run it (numpy and kokoro_onnx blocked)'
+    command: 'python3 -c "sys.modules[numpy]=None; sys.modules[kokoro_onnx]=None; unittest discover tests"'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (180 run, 16 skipped)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Python linting passes on the changed files'
+    command: 'uvx ruff@0.15.4 check --no-cache scripts/server.py scripts/claude_speak.py tests/test_server.py tests/test_client.py'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'All backlog stories pass validation'
+    command: 'python3 ~/.claude/plugins/cache/copper/cu/4.2.0/skills/backlog-management/scripts/user-story-validator.py docs/roadmap/backlog/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (all pass)'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+pr_readiness:
+  status: pass
+  branch: 'lucaschallamel/US-006-speak-permission-prompts-and-alert-the'
+  branch_clean: true
+  ready_for_pr: true
+  evidence:
+    - 'git status --porcelain empty after the S9 commit'
+    - 'python3 -m unittest discover tests: 187 OK; ruff 0.15.4 clean (S6, rerun after S7 fixes)'
+bypasses: []
+notes: ''

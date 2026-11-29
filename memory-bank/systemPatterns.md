@@ -1,6 +1,6 @@
 # System patterns
 
-**Last Updated**: 2026-11-28
+**Last Updated**: 2026-11-29
 
 **Purpose**: architecture and the patterns that must hold. The full map is in
 [CLAUDE.md](../CLAUDE.md) (Architecture); this file records only what CLAUDE.md does not.
@@ -27,6 +27,13 @@ chunk through a player command, which agent-avatar replaces.
   Every wait is bounded and nested: the server's `DRAIN_CAP` (100 s) sits under the client's
   `RETIRE_WAIT` (120 s), so the waiting client sees the exit rather than timing out. A refused
   request is retried once through `ensure_server()`.
+- **Observe-only hooks** (US-006): a hook whose stdout or exit code Claude Code reads as a
+  decision (`PermissionRequest`) prints nothing and exits 0 on every path: `cmd_hook` never
+  prints, `main()` sends a hook's error to stderr, `bin/claude-speak` runs the interpreter without
+  `exec` for `hook` and exits 0. Marker files hold a hash of the call, never the command.
+- **One split per job** (US-006): urgent speech keeps its first sentence in its own chunk
+  (`Job.first_alone`); every split goes through `Job.chunks()`, and the flag travels with a resume,
+  a replay and a stored `Clip`, so chunk indexes always line up.
 
 ## Fork divergences from upstream code
 
@@ -61,6 +68,12 @@ when pulling upstream; keep the fork's behaviour and re-apply upstream's change 
   player fields and passes `env=player_env(...)`, counting a run only after `Popen` succeeds;
   `_run`'s clip queue carries `(path, fields)`, and a player that fails to start drops the rest
   of the utterance; `_loop` logs any job error and goes on. Covered by `PlayerContractTest`.
+- `split_chunks`, `Job`, `Clip`, `_resumed`, `replay` and `_remember` in `scripts/server.py`
+  (US-006): `split_chunks(text, first_alone)`; `Job.chunks()` replaces the direct `split_chunks`
+  calls in `_prefetch`, `_audio`, `_run` and `chunk_count`; `Job` and `Clip` carry `first_alone`.
+  Covered by `SplitChunksTest`, `LanesTest` and `PlayerContractTest`.
+- `bin/claude-speak` (US-006): picks the interpreter into an array; `hook` runs it without
+  `exec` and exits 0, other commands still `exec`. Covered by `PermissionPromptTest`.
 - `Server.__init__` in `scripts/server.py` (US-004): binds the socket under umask `0o177`, so only
   the user can connect even when it falls back to a shared `/tmp`.
 
@@ -81,6 +94,11 @@ when pulling upstream; keep the fork's behaviour and re-apply upstream's change 
   strip: JSON can carry a lone surrogate that `Popen` refuses with `UnicodeEncodeError`, and an
   exception in the playback thread silenced the server (US-034 S5). Encode to UTF-8 with
   `replace`, and never let one job's error leave `_loop`.
+- A setting that changes how a job's text is split, computed again from something that can differ
+  between copies of the job (its priority): a replay or resume then re-splits differently and
+  plays a wrong or missing chunk (US-006 S7). Carry the flag on the job and on its stored clip.
+- Writing a platform behaviour down as a reason before measuring it (US-006: "the dialog waits for
+  the hook" was false). Probe Claude Code in tmux first.
 - Trusting latency numbers taken under load: check the load average first and record it with every
   measurement set (US-005: the same code measured 0.7-9.6 s at load 13-18).
 

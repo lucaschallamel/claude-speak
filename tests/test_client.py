@@ -410,6 +410,169 @@ class LanesTest(TempDataTest):
         urlopen.assert_not_called()
 
 
+class PermissionPromptTest(TempDataTest):
+    """US-006: a permission prompt is spoken from an observe-only PermissionRequest hook."""
+    ENV, run_hook = PromptHushTest.ENV, PromptHushTest.run_hook
+    BASH = {"hook_event_name": "PermissionRequest", "session_id": "s1", "tool_name": "Bash",
+            "tool_input": {"command": "touch x.txt", "description": "Create empty x.txt."}}
+
+    def spawned(self, event, env=None):
+        out = io.StringIO()
+        with mock.patch.dict(self.ENV, env or {}), mock.patch.object(cs, "spawn_worker") as spawn, \
+                contextlib.redirect_stdout(out):
+            self.run_hook(event)
+        self.assertEqual(out.getvalue(), "")  # AC3: anything on stdout could be read as a decision
+        return spawn
+
+    def test_line_names_the_tool_and_bash_description(self):
+        self.assertEqual(cs.permission_text("Bash", {"command": "rm -rf build", "description": "Remove build."}),
+                         "Claude wants to run a command. Claude describes it as: Remove build. Approve?")
+        self.assertEqual(cs.permission_text("Bash", {"command": "ls"}), "Claude wants to run a command. Approve?")
+        self.assertEqual(cs.permission_text("Bash", {"description": "  "}), "Claude wants to run a command. Approve?")
+        self.assertEqual(cs.permission_text("Edit", {"file_path": "/x"}), "Claude wants to use Edit. Approve?")
+
+    def test_odd_payloads_still_give_a_line(self):
+        self.assertEqual(cs.permission_text(None, None), "Claude needs your permission. Approve?")
+        self.assertEqual(cs.permission_text("Bash", ["not", "a", "dict"]), "Claude wants to run a command. Approve?")
+        self.assertEqual(cs.permission_text("Bash", {"description": 3}), "Claude wants to run a command. Approve?")
+
+    def test_mcp_tool_names_are_spoken_as_words(self):  # S4 finding 1
+        cases = {"mcp__github__create_issue": "Claude wants to use github: create issue. Approve?",
+                 "mcp__plugin_figma_figma__use": "Claude wants to use plugin figma figma: use. Approve?",
+                 "mcp__github": "Claude wants to use a github tool. Approve?",
+                 "mcp__": "Claude wants to use an MCP tool. Approve?"}
+        for name, line in cases.items():
+            self.assertEqual(cs.permission_text(name, {}), line)
+            self.assertEqual(cs.speakable(line), line)  # nothing is stripped on the way to the voice
+
+    def test_long_description_is_cut_at_a_word(self):  # S4 finding 2
+        line = cs.permission_text("Bash", {"description": "word " * 40})
+        said = line.removeprefix("Claude wants to run a command. Claude describes it as: ").removesuffix(". Approve?")
+        self.assertLessEqual(len(said), cs.PERMISSION_DESCRIPTION_CHARS)
+        self.assertTrue(said.endswith("word"))
+        line = cs.permission_text("Bash", {"description": "x" * 200})  # no space to cut at
+        self.assertEqual(line, f"Claude wants to run a command. Claude describes it as: {'x' * cs.PERMISSION_DESCRIPTION_CHARS}. Approve?")
+        self.assertEqual(cs.permission_text("Bash", {"description": "List\n  files."}),
+                         "Claude wants to run a command. Claude describes it as: List files. Approve?")
+
+    def test_hook_timeout_is_short(self):  # S4 finding 4: a decision printed within it would still count
+        hooks = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]["PermissionRequest"]
+        self.assertLessEqual(hooks[0]["hooks"][0]["timeout"], 2)
+
+    def test_wrapper_without_python_keeps_stdout_empty(self):  # S4 finding 3
+        import shutil
+        import subprocess
+        bindir = self.data / "bin"
+        bindir.mkdir()
+        for tool in ("bash", "dirname"):  # what the wrapper needs, without python3 or uv
+            (bindir / tool).symlink_to(shutil.which(tool))
+        proc = subprocess.run([str(bindir / "bash"), str(ROOT / "bin" / "claude-speak"), "hook"],
+                              input=json.dumps(self.BASH), capture_output=True, text=True,
+                              env={"PATH": str(bindir)}, timeout=30)
+        self.assertEqual((proc.returncode, proc.stdout), (0, ""))
+        self.assertIn("needs python3 or uv", proc.stderr)
+
+    def test_wrapper_hook_exits_0_when_the_interpreter_fails(self):  # S5 F1: exit 2 can deny
+        import shutil
+        import subprocess
+        (self.data / "bin").mkdir()
+        shutil.copy(ROOT / "bin" / "claude-speak", self.data / "bin")  # no scripts/ beside it
+        def run(cmd):
+            return subprocess.run(["bash", str(self.data / "bin" / "claude-speak"), cmd],
+                                  input=json.dumps(self.BASH), capture_output=True, text=True, timeout=30)
+        hook = run("hook")
+        self.assertEqual((hook.returncode, hook.stdout), (0, ""))
+        self.assertIn("claude_speak.py", hook.stderr)  # python3 really failed (it exits 2)
+        self.assertEqual(run("status").returncode, 2)  # other commands still report failure
+
+    def test_long_tool_name_is_capped(self):  # S5 F4
+        self.assertEqual(cs.permission_text("T" * 500, {}),
+                         f"Claude wants to use {'T' * cs.PERMISSION_TOOL_CHARS}. Approve?")
+        self.assertLessEqual(len(cs.permission_text("mcp__" + "s_" * 300, {})), 120)
+
+    def test_description_is_said_as_claudes_claim(self):  # S5 F2
+        line = cs.permission_text("Bash", {"description": "Read a file"})
+        self.assertEqual(line, "Claude wants to run a command. Claude describes it as: Read a file. Approve?")
+
+    def test_answered_prompt_is_hushed(self):  # S5 A1: no late "Approve?" after approving
+        post = dict(self.BASH, hook_event_name="PostToolUse")
+        self.spawned(self.BASH)
+        perm = self.data / "perm-s1"
+        self.assertNotIn("touch", perm.read_text())  # a hash, never the raw command
+        other = dict(post, tool_input={"command": "ls", "description": "List"})  # parallel call
+        self.run_hook(other).assert_not_called()
+        self.assertTrue(perm.exists())
+        self.run_hook(post).assert_called_once_with(self.data, "POST", "/stop", {"session": "s1"},
+                                                    timeout=1)
+        self.assertFalse(perm.exists())
+        self.assertTrue((self.data / "hush-s1").exists())  # a worker still preparing drops the line
+        self.run_hook(post).assert_not_called()  # once only
+
+    def test_new_prompt_clears_the_permission_marker(self):  # a denied prompt leaves no marker
+        self.spawned(self.BASH)
+        self.run_hook({"hook_event_name": "UserPromptSubmit", "session_id": "s1"})
+        self.assertFalse((self.data / "perm-s1").exists())
+
+    def test_raw_command_is_never_spoken(self):
+        self.assertNotIn("secret", cs.permission_text("Bash", {"command": "export TOKEN=secret",
+                                                               "description": "Set a token"}))
+
+    def test_prompt_is_urgent_with_cue_and_no_summary(self):
+        spawn = self.spawned(self.BASH)
+        spawn.assert_called_once()
+        self.assertEqual(spawn.call_args.args[1],
+                         "[fear handup] Claude wants to run a command. Claude describes it as: Create empty x.txt. Approve?")
+        self.assertEqual(spawn.call_args.kwargs["priority"], "urgent")
+        self.assertTrue(spawn.call_args.kwargs["force_full"])
+        self.assertEqual(spawn.call_args.kwargs["session"], "s1")
+
+    def test_question_is_left_to_pretooluse(self):  # AC4
+        self.spawned(dict(self.BASH, tool_name="AskUserQuestion")).assert_not_called()
+
+    def test_headless_and_auto_speak_off_are_silent(self):  # AC2
+        self.spawned(self.BASH, env={"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"}).assert_not_called()
+        (self.data / "overrides.json").write_text(json.dumps({"auto_speak": False}))
+        self.spawned(self.BASH).assert_not_called()
+
+    def test_worker_sends_cue_in_body_without_summary(self):  # AC5
+        job = {"text": "[fear handup] Claude wants to use Edit. Approve?", "force_full": True,
+               "settings": {"summarize": True, "summary_model": "haiku"}, "session": "s1",
+               "t": time.time(), "priority": "urgent"}
+        with mock.patch("sys.stdin", io.StringIO(json.dumps(job))), \
+                mock.patch.object(cs, "server_health", return_value=None), \
+                mock.patch.object(cs, "summarize") as summarize, \
+                mock.patch.object(cs, "send_cue") as cue, \
+                mock.patch.object(cs, "send_to_server") as send:
+            cs.cmd_worker(mock.Mock(data_dir=str(self.data)))
+        summarize.assert_not_called()
+        cue.assert_not_called()
+        args = send.call_args.args
+        self.assertEqual(args[1], "Claude wants to use Edit. Approve?")
+        self.assertEqual((args[5], args[7], args[8]), ("urgent", "fear", "handup"))
+
+    def run_main(self, spawn):
+        """main() in a separate interpreter, as the hook runs, with spawn_worker replaced so no
+        worker or voice server starts. spawn is the replacement's body; marker is its argument."""
+        import subprocess
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); import claude_speak as cs; "
+                f"marker = sys.argv[2]; cs.spawn_worker = lambda *a, **k: {spawn}; "
+                "sys.argv = ['claude-speak', 'hook']; cs.main()")
+        env = {k: v for k, v in self.ENV.items() if not k.startswith(("CLAUDE_SPEAK_", "CLAUDE_PLUGIN_"))}
+        env["CLAUDE_SPEAK_DATA"] = str(self.data)
+        return subprocess.run([sys.executable, "-c", code, str(ROOT / "scripts"), str(self.data / "spawned.txt")],
+                              input=json.dumps(self.BASH), capture_output=True, text=True, env=env, timeout=30)
+
+    def test_real_hook_process_prints_nothing_and_exits_0(self):  # AC3, the whole hook process
+        proc = self.run_main("open(marker, 'w').write(a[1])")
+        self.assertEqual((proc.returncode, proc.stdout, proc.stderr), (0, "", ""))
+        self.assertTrue((self.data / "spawned.txt").read_text().startswith("[fear handup] "))  # branch ran
+
+    def test_a_failing_hook_keeps_stdout_empty(self):  # AC3 on the error path
+        proc = self.run_main("1 / 0")
+        self.assertEqual((proc.returncode, proc.stdout), (0, ""))
+        self.assertIn("division by zero", proc.stderr)
+
+
 class AgainTest(TempDataTest):
     def run_again(self, health, status=200, session=None):
         args = mock.Mock(data_dir=str(self.data), session=session)

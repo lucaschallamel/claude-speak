@@ -5,8 +5,6 @@ methodology: continuous-flow
 
 ## TODO
 
-- [ ] [[US-006-speak-permission-prompts-and-alert-the]]
-
 - [ ] [[US-009-verbosity-levels-and-skipping-trivial-replies]]
 
 - [ ] [[US-032-mute-one-session-not-all]]
@@ -27,7 +25,13 @@ methodology: continuous-flow
 
 - [ ] [[US-016-personas]]
 
+- [ ] [[US-047-speak-mcp-elicitation-and-agent-needs-input]]
+
+- [ ] [[US-048-plugin-name-fails-validate-reserved-prefix]]
+
 ## DOING
+
+- [/] [[US-006-speak-permission-prompts-and-alert-the]]
 
 ## DONE
 

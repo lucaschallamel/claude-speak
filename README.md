@@ -198,6 +198,13 @@ The client (`scripts/claude_speak.py`) is stdlib-only Python. The voice server (
 - **Questions are spoken**: when Claude asks you a question with options (`AskUserQuestion`),
   a `PreToolUse` hook reads it out, including the recommended option, since `Stop` doesn't
   fire until you answer.
+- **Permission prompts are spoken**: when Claude waits for your permission, a
+  `PermissionRequest` hook says which tool, and for Bash the command's own description (never
+  the command itself), e.g. "Claude wants to run a command. Claude describes it as: Create the build folder. Approve?".
+  The description is Claude's own account, read as a hint (at most 80 characters): approve
+  what the dialog shows. Like a reply, the line is written to `server.log` (first 100
+  characters) and handed to the player. Once you approve, the rest of the line is cut. The hook only listens: it never approves or denies anything. After a quiet spell the first
+  word follows `CLAUDE_SPEAK_LEAD_IN` of silence (2 s); lower it for wired speakers.
 - **Avatar cues**: the summary starts with a `[mood gesture]` cue that is never spoken. It
   reaches the player with the first clip of the reply, so a
   [TalkingHead](https://github.com/met4citizen/TalkingHead) avatar can act it out as the words
@@ -223,8 +230,9 @@ The client (`scripts/claude_speak.py`) is stdlib-only Python. The voice server (
   utterance in memory only, never on disk, for up to an hour while it is running; it exits
   after `CLAUDE_SPEAK_IDLE_TIMEOUT` idle seconds (30 minutes by default), and with no server
   running there is nothing to replay.
-- **Priority lanes**: with several sessions talking, a question goes ahead of reply summaries,
-  which go ahead of status lines. Speech from another session in a higher lane cuts a status
+- **Priority lanes**: with several sessions talking, a question or permission prompt goes ahead
+  of reply summaries, which go ahead of status lines. Its first sentence is voiced on its own, so
+  it starts sooner. Speech from another session in a higher lane cuts a status
   line at once; a reply finishes the phrase it is on (a few seconds at most), then resumes after
   the question without repeating anything. A status line that hasn't started within 5 seconds is dropped, and a
   session's own status line never interrupts its question or reply. A replay still goes first.

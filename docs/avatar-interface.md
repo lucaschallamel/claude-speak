@@ -24,7 +24,7 @@ avatar renders anything, captions and persona routing on the avatar side.
 
 ## How speech is cut into runs
 
-One reply, question or status line is one **utterance**. The server cuts it into chunks of about
+One reply, question, permission prompt or status line is one **utterance**. The server cuts it into chunks of about
 80 characters (sentences, long ones split at commas and semicolons) and runs the player once per
 chunk. Before speech is ready it may also run the player on a short silence to wake the output
 device: a **warm** run.

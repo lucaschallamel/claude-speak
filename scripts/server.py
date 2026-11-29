@@ -11,8 +11,8 @@ Listens for HTTP on a unix socket in the data dir. Speech from different
 sessions is queued; a new /speak from the same session replaces its older one.
 Exits by itself after a period with nothing to do.
 
-Speech plays in lanes: a replay first, then "urgent" (questions), "normal" (replies),
-"low" (status lines), first come first served within a lane. Speech from another
+Speech plays in lanes: a replay first, then "urgent" (questions, permission prompts),
+"normal" (replies), "low" (status lines), first come first served within a lane. Speech from another
 session in a higher lane cuts a status line at once and a reply at its next chunk;
 the reply resumes afterwards. A status line not started 5 s after "at" is dropped.
 
@@ -195,13 +195,16 @@ def _pack(parts, limit: int) -> list[str]:
     return chunks
 
 
-def split_chunks(text: str) -> list[str]:
+def split_chunks(text: str, first_alone: bool = False) -> list[str]:
     """Chunks of about CHUNK_CHARS: sentences, a long one split at commas and semicolons
     (not colons, so a "project: " label stays with its words), short ones packed together.
     A piece with no such break stays whole; _pack ignores the joining space, so a chunk can
-    be one character over."""
+    be one character over. first_alone keeps the first sentence out of the packing: a short
+    first chunk is synthesised sooner, so urgent speech starts sooner."""
     sentences = re.split(r"(?<=[.!?])\s+|\n+", text.strip())
-    return _pack([c for s in sentences for c in re.split(r"(?<=[,;])\s+", s)], CHUNK_CHARS)
+    groups = [sentences[:1], sentences[1:]] if first_alone else [sentences]
+    return [chunk for group in groups
+            for chunk in _pack([c for s in group for c in re.split(r"(?<=[,;])\s+", s)], CHUNK_CHARS)]
 
 
 def player_env(base, fields: dict) -> dict:
@@ -250,10 +253,14 @@ class Job:
     mood: str = ""     # avatar cue for the player, on chunk 1 only; the server doesn't check it
     gesture: str = ""
     persona: str = ""
+    first_alone: bool = False  # urgent speech: first sentence in a chunk of its own (split_chunks)
+
+    def chunks(self) -> list[str]:
+        return split_chunks(self.text, self.first_alone)
 
     def chunk_count(self) -> int:
         if self.count < 0:
-            self.count = len(split_chunks(self.text))
+            self.count = len(self.chunks())
         return self.count
 
 
@@ -266,6 +273,7 @@ class Clip:
     mood: str = ""
     gesture: str = ""
     persona: str = ""
+    first_alone: bool = False  # how its text was split (Job.first_alone), so a replay lines up
 
 
 def hook_time(at, now: float) -> float:
@@ -436,7 +444,8 @@ class Speaker:
                 text = f"{re.sub(r'[-_.]+', ' ', label)}: {text}"
             self._cancel_session(session)
             job = Job(session, text, voice, speed, priority=lane, at=asked_at,
-                      mood=mood, gesture=gesture, persona=persona)
+                      mood=mood, gesture=gesture, persona=persona,
+                      first_alone=lane == PRIORITIES["urgent"])
             self._enqueue(job)
             self._preempt_for(job)
             self.busy_until = now + 3600
@@ -483,7 +492,7 @@ class Speaker:
         handed over by _preempt_for, until there is none."""
         while job:
             try:
-                chunks = split_chunks(job.text)
+                chunks = job.chunks()
                 if chunks and not job.cancelled:
                     # A question replaced while this waited for the lock is not synthesised.
                     made = self.synth(chunks[0], job.voice, job.speed, unless=lambda: job.cancelled)
@@ -504,7 +513,8 @@ class Speaker:
         """The rest of a preempted job: chunks made but not yet played are reused."""
         rest = Job(job.session, job.text, job.voice, job.speed, priority=job.priority, at=job.at,
                    clip=Clip(list(job.made), job.rate, time.time()), played=job.played,
-                   utterance=job.utterance, mood=job.mood, gesture=job.gesture, persona=job.persona)
+                   utterance=job.utterance, mood=job.mood, gesture=job.gesture, persona=job.persona,
+                   first_alone=job.first_alone)
         rest.made = rest.clip.chunks[:job.played]  # whole once the rest is made, for /replay
         return rest
 
@@ -533,7 +543,8 @@ class Speaker:
                 rate = cur.rate or (cur.clip.rate if cur.clip else 0)
                 job = Job(cur.session, cur.text, cur.voice, cur.speed,
                           clip=Clip(done, rate, now), replay=True, priority=REPLAY_PRIORITY,
-                          mood=cur.mood, gesture=cur.gesture, persona=cur.persona)
+                          mood=cur.mood, gesture=cur.gesture, persona=cur.persona,
+                          first_alone=cur.first_alone)  # the same chunks as those already made
             else:
                 key = session or self.last_clip
                 clip = self.clips.get(key)
@@ -541,7 +552,8 @@ class Speaker:
                     return False
                 # A stored clip is whole, so its text adds no synthesis (_audio); it reaches the player.
                 job = Job(key, clip.text, "", 1.0, clip=clip, replay=True, priority=REPLAY_PRIORITY,
-                          mood=clip.mood, gesture=clip.gesture, persona=clip.persona)
+                          mood=clip.mood, gesture=clip.gesture, persona=clip.persona,
+                          first_alone=clip.first_alone)
             self._cancel_current()
             self.queue.insert(0, job)
             self.busy_until = now + 3600
@@ -561,7 +573,7 @@ class Speaker:
             now = time.time()
             self.clips = {s: c for s, c in self.clips.items() if now - c.stored_at < REPLAY_KEEP}
             self.clips[job.session] = Clip(list(chunks), rate, now, job.text, job.mood,
-                                           job.gesture, job.persona)
+                                           job.gesture, job.persona, job.first_alone)
             self.last_clip = job.session
             while len(self.clips) > REPLAY_SESSIONS:
                 del self.clips[min(self.clips, key=lambda s: self.clips[s].stored_at)]
@@ -574,7 +586,7 @@ class Speaker:
         done = job.clip.chunks if job.clip else []
         for samples in done[job.played:]:
             yield samples, job.clip.rate
-        for chunk in split_chunks(job.text)[max(len(done), job.played):]:
+        for chunk in job.chunks()[max(len(done), job.played):]:
             if job.cancelled or job.preempt:  # preempt: free the synth lock for the speech waiting
                 return
             yield self.synth(chunk, job.voice, job.speed)
@@ -613,7 +625,7 @@ class Speaker:
             log("no audio player found (tried afplay, pw-play, paplay, aplay, ffplay)")
             return
         clips: queue.Queue = queue.Queue(maxsize=2)  # (wav path, player fields), None at the end
-        first, pieces = job.played, split_chunks(job.text)  # first: chunks played before this run
+        first, pieces = job.played, job.chunks()  # first: chunks played before this run
         total = max(len(pieces), len(job.clip.chunks) if job.clip else 0)
 
         def produce():
