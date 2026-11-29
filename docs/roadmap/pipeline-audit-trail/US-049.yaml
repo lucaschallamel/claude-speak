@@ -11,7 +11,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S7_CRITICAL_REVIEW
+current_stage: S8_CAPTURE
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T09:15:43Z'
@@ -120,7 +120,24 @@ stages:
       - 'Gate 4 story validator: all pass, exit 0'
       - 'Pipeline audit 7/7; claude plugin validate exit 1 pre-existing (reserved name, same on main), not counted as a gate of this story'
     commit: '97740a5'
-  S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S7_CRITICAL_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T12:30:00Z'
+    reviewed_commit: '22b83e87b4078027a260aee51d132aef046bb34d'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/dod-verify.md, definition-of-done.md, fresh-context-review.md, story file, git diff main...22b83e8, pipeline_validator status output, CLAUDE.md and source files; no ADRs named; Verdict dictated: no'
+      - 'Author pass after the fresh report'
+    evidence:
+      - 'Delegated to /cu:dod-verify (fresh-context): PASS'
+      - 'AC1 PASS scripts/claude_speak.py:635; AC2 PASS tests/test_client.py:119-126 (in-memory revert makes it fail); AC3 PASS scripts/server.py:159 untouched; AC4 PASS .claude-plugin/plugin.json:3; AC5 PASS README.md:212-214, docs/avatar-interface.md:23-25'
+      - 'DoD: 21 PASS, 2 WARN (DS3 readme_review and VC3 ready_for_pr, closure fields due at S8/S9), 5 SKIP (CQ7 advisory, DS5 no CHANGELOG, CR3 not security-sensitive, VC4 rollback, story Done/card DONE post-merge)'
+      - 'Fresh reviewer re-ran: 188 tests OK; ruff@0.15.4 clean; git status clean'
+      - 'Findings: 1 low (closure fields pending, set at S8/S9), 2 info'
+      - 'User standing disposition (Lucas): mitigate all issues, findings and risks'
+      - 'Info 3 fixed: story overview now lists every story in 0.5.0 (US-030, US-031, US-034, US-006, US-049); git log 85694da..main shows only doc commits for US-005 and US-009'
+      - 'Info 2: remote avatar behind a proxy out of scope since S1, documented'
+      - 'Challenge log (lightweight, 2 perspectives): [User] Will cues reach the avatar right after updating? Only once the 0.4.0 server is gone: the 0.5.0 update block keeps the pkill line, checked against the live server at S5. resolved. [Maintainer] Does the early 0.5.0 leave the roadmap wrong? Yes until S8: ROADMAP and memory bank get 0.5.0 now, rest of milestone 3 as 0.6.0 (Lucas S1). resolved at S8'
+    commit: ''
   S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }

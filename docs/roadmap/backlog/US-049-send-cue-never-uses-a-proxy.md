@@ -25,7 +25,7 @@ last_modified: '2026-11-29'
 
 `send_cue` posts `{"mood", "gesture"}` to `CLAUDE_SPEAK_AVATAR_URL/cue` through urllib's default opener, which honours `http_proxy`/`HTTP_PROXY`. The avatar runs on the same machine (`http://127.0.0.1:8765`). With a proxy set and no matching `no_proxy`, the cue goes to the proxy and is lost silently: the call is best effort with a 1 s timeout.
 
-The same PR bumps the plugin to 0.5.0, so one release carries US-034, US-006 and this fix. Lucas updates the installed plugin only after agent-avatar US-003 is merged and deployed (agent-avatar decision, 2026-11-29).
+The same PR bumps the plugin to 0.5.0, so one release carries everything merged since 0.4.0: US-030, US-031, US-034, US-006 and this fix. Lucas updates the installed plugin only after agent-avatar US-003 is merged and deployed (agent-avatar decision, 2026-11-29).
 
 ## User Story
 
