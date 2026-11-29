@@ -11,7 +11,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S2_PLAN
+current_stage: S4_CODE_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T09:15:43Z'
@@ -38,9 +38,35 @@ stages:
       - 'Lucas 2026-11-29 (AskUserQuestion): 0.5.0 ships now with US-030, US-031, US-034, US-006, US-049; rest of milestone 3 ships as 0.6.0 (ROADMAP and memory bank at S8)'
       - 'Lucas 2026-11-29 (AskUserQuestion): not security-sensitive; S5 records trust boundary touched, not security-sensitive'
       - 'Story file updated: S1 progress entry, AC1 and AC2 refined, AC5 added (docs say /cue ignores proxies), decisions in Notes'
+    commit: '2991b30'
+  S2_PLAN:
+    status: completed
+    completed_at: '2026-11-29T10:20:00Z'
+    reviewers:
+      - 'Author inline (S2 is not delegated)'
+    evidence:
+      - 'Plan artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-049-s2-plan.md'
+      - 'Chosen: per-call build_opener(ProxyHandler({})) in send_cue; 3 alternatives rejected (module-level opener, http.client, no_proxy env mutation)'
+      - 'What could go wrong: 6 risks with mitigations; red check before the fix proves the new test catches the bug'
+      - 'Deviation rule: S3 touches only claude_speak.py, test_client.py, README.md, avatar-interface.md, plugin.json'
+    commit: 'committed with S3'
+  S3_EXECUTE:
+    status: completed
+    completed_at: '2026-11-29T10:45:00Z'
+    reviewers:
+      - 'Author self-review against AC1-AC5'
+    evidence:
+      - 'Red check: CueTest.test_cue_bypasses_a_proxy run before the fix: FAILED (cue lost to dead proxy http://127.0.0.1:1)'
+      - 'AC1: scripts/claude_speak.py send_cue opens through build_opener(ProxyHandler({})), built per call'
+      - 'AC2: new real-server test passes after the fix; 3 cue patches moved from urlopen to build_opener (CueTest x2, LanesTest.cued); no urlopen patch left'
+      - 'AC3: git diff main -- scripts/server.py empty'
+      - 'AC4: .claude-plugin/plugin.json 0.4.0 -> 0.5.0'
+      - 'AC5: one sentence each in README.md (Avatar cues) and docs/avatar-interface.md (/cue item)'
+      - 'python3 -m unittest discover tests: Ran 188 tests, OK (exit 0)'
+      - 'uvx ruff@0.15.4 check scripts tests: All checks passed'
+      - 'claude plugin validate .: fails on the reserved plugin name claude-speak, pre-existing (same error on main ed8d65b), not caused by this story'
+      - 'Deviation log: none; only the 5 planned files changed'
     commit: ''
-  S2_PLAN: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
-  S3_EXECUTE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }

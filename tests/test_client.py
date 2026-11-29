@@ -5,12 +5,14 @@ Run: python3 -m unittest discover tests
 
 import argparse
 import contextlib
+import http.server
 import io
 import json
 import os
 import re
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -82,16 +84,39 @@ class CueTest(unittest.TestCase):
 
     def test_unknown_cue_values_are_not_sent(self):
         with mock.patch.dict(os.environ, {"CLAUDE_SPEAK_AVATAR_URL": "http://127.0.0.1:9"}), \
-                mock.patch.object(cs.urllib.request, "urlopen") as urlopen:
+                mock.patch.object(cs.urllib.request, "build_opener") as opener:
             cs.send_cue("ecstatic", "backflip")
-        urlopen.assert_not_called()
+        opener.assert_not_called()
 
     def test_no_avatar_url_sends_nothing(self):
         env = {k: v for k, v in os.environ.items() if k != "CLAUDE_SPEAK_AVATAR_URL"}
         with mock.patch.dict(os.environ, env, clear=True), \
-                mock.patch.object(cs.urllib.request, "urlopen") as urlopen:
+                mock.patch.object(cs.urllib.request, "build_opener") as opener:
             cs.send_cue("happy", "thumbup")
-        urlopen.assert_not_called()
+        opener.assert_not_called()
+
+    def test_cue_bypasses_a_proxy(self):
+        got = []
+
+        class Avatar(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                got.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                self.send_response(204)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Avatar)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        env = {k: v for k, v in os.environ.items() if k.lower() != "no_proxy"}
+        env.update({"CLAUDE_SPEAK_AVATAR_URL": f"http://127.0.0.1:{server.server_port}",
+                    "http_proxy": "http://127.0.0.1:1", "HTTP_PROXY": "http://127.0.0.1:1"})
+        with mock.patch.dict(os.environ, env, clear=True):
+            cs.send_cue("happy", "thumbup")
+        self.assertEqual(got, [("/cue", {"mood": "happy", "gesture": "thumbup"})])
 
 
 class OwnReplyTest(unittest.TestCase):
@@ -382,32 +407,32 @@ class LanesTest(TempDataTest):
             "priority": "urgent", "at": 7.0, "mood": "", "gesture": ""})
 
     def cued(self, summary):
-        """Run the worker on a reply whose summary is summary; return (send_to_server, urlopen)."""
+        """Run the worker on a reply whose summary is summary; return (send_to_server, opener)."""
         job = {"text": "reply", "settings": {}, "session": "s1", "t": time.time()}
         with mock.patch.dict(os.environ, {"CLAUDE_SPEAK_AVATAR_URL": "http://127.0.0.1:9"}), \
                 mock.patch("sys.stdin", io.StringIO(json.dumps(job))), \
                 mock.patch.object(cs, "server_health", return_value=None), \
                 mock.patch.object(cs, "prepare", return_value=summary), \
-                mock.patch.object(cs.urllib.request, "urlopen") as urlopen, \
+                mock.patch.object(cs.urllib.request, "build_opener") as opener, \
                 mock.patch.object(cs, "send_to_server") as send:
             cs.cmd_worker(mock.Mock(data_dir=str(self.data)))
-        return send, urlopen
+        return send, opener
 
     def test_a_spoken_cue_travels_with_the_speech_not_to_cue(self):
-        send, urlopen = self.cued("[happy thumbup] Fixed it.")
+        send, opener = self.cued("[happy thumbup] Fixed it.")
         self.assertEqual(send.call_args.args[1], "Fixed it.")
         self.assertEqual(send.call_args.args[-2:], ("happy", "thumbup"))
-        urlopen.assert_not_called()
+        opener.assert_not_called()
 
     def test_a_cue_with_nothing_to_say_still_goes_to_cue(self):
-        send, urlopen = self.cued("[sad shrug]")
+        send, opener = self.cued("[sad shrug]")
         send.assert_not_called()
-        self.assertTrue(urlopen.call_args.args[0].full_url.endswith("/cue"))
+        self.assertTrue(opener.return_value.open.call_args.args[0].full_url.endswith("/cue"))
 
     def test_an_unknown_spoken_cue_is_dropped_and_the_text_still_spoken(self):
-        send, urlopen = self.cued("[ecstatic backflip] Fixed it.")
+        send, opener = self.cued("[ecstatic backflip] Fixed it.")
         self.assertEqual(send.call_args.args[1:2] + send.call_args.args[-2:], ("Fixed it.", "", ""))
-        urlopen.assert_not_called()
+        opener.assert_not_called()
 
 
 class PermissionPromptTest(TempDataTest):

@@ -631,7 +631,8 @@ def send_cue(mood: str, gesture: str) -> None:
     req = urllib.request.Request(url.rstrip("/") + "/cue", data=body,
                                  headers={"Content-Type": "application/json"})
     try:
-        urllib.request.urlopen(req, timeout=1).close()
+        # Never through a proxy: the avatar is local, and a proxy would swallow the cue silently.
+        urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=1).close()
     except OSError:
         pass
 

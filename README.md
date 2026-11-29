@@ -209,7 +209,8 @@ The client (`scripts/claude_speak.py`) is stdlib-only Python. The voice server (
   reaches the player with the first clip of the reply, so a
   [TalkingHead](https://github.com/met4citizen/TalkingHead) avatar can act it out as the words
   start. A cue with nothing to say is posted to `<url>/cue` when `CLAUDE_SPEAK_AVATAR_URL` is
-  set (e.g. `http://127.0.0.1:8765`).
+  set (e.g. `http://127.0.0.1:8765`). That post goes straight to the URL and ignores
+  `http_proxy` and the other proxy variables, so the avatar must be reachable without a proxy.
 - **Avatar interface**: each player run is told what it plays (utterance id, chunk number,
   session, cue, persona, the words and the lead-in) in `CLAUDE_SPEAK_*` environment variables.
   The contract is in [docs/avatar-interface.md](docs/avatar-interface.md). The player no longer

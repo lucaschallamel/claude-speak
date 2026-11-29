@@ -15,6 +15,7 @@ last_modified: '2026-11-29'
 > [!note]- Progress updates
 >
 > - **2026-11-29**: [S0_SELECT] Orca worktree and branch `lucaschallamel/US-049-send-cue-no-proxy` from main ed8d65b; pipeline initiated (lightweight); status In Progress.
+> - **2026-11-29**: [S3_EXECUTE] `send_cue` uses a no-proxy opener; cue tests patch `build_opener`; new real-server test failed before the fix and passes after; docs and 0.5.0 bump. 188 tests OK.
 > - **2026-11-29**: [S1_KICKOFF] Scope and ACs reviewed (lightweight, 5 challenge entries, none open). Lucas: 0.5.0 ships now, rest of milestone 3 as 0.6.0; not security-sensitive. AC2 and AC5 refined.
 > - **2026-11-29**: Card created, Ready (decided with Lucas in the agent-avatar session). Local card only: GitHub #52 was opened by mistake and closed with a pointer here.
 
@@ -32,11 +33,11 @@ The same PR bumps the plugin to 0.5.0, so one release carries US-034, US-006 and
 
 ## Acceptance Criteria
 
-- [ ] **AC1**: `send_cue` never uses a proxy (`urllib.request.build_opener(urllib.request.ProxyHandler({}))`, as agent-avatar's `avatar-play` does). The opener is built when `send_cue` runs, not at import, so hooks still start fast.
-- [ ] **AC2**: A test with `http_proxy` and `HTTP_PROXY` set to a dead address and `no_proxy` cleared shows the cue still reaches a real local test server on `127.0.0.1`, with nothing mocked. The existing cue tests patch what `send_cue` now calls, so their "nothing sent" checks stay meaningful.
-- [ ] **AC3**: The model download keeps its proxy support (unchanged code path; existing tests stay green).
-- [ ] **AC4**: `.claude-plugin/plugin.json` goes from 0.4.0 to 0.5.0.
-- [ ] **AC5**: README and `docs/avatar-interface.md` say that the `/cue` post ignores proxy settings.
+- [x] **AC1**: `send_cue` never uses a proxy (`urllib.request.build_opener(urllib.request.ProxyHandler({}))`, as agent-avatar's `avatar-play` does). The opener is built when `send_cue` runs, not at import, so hooks still start fast.
+- [x] **AC2**: A test with `http_proxy` and `HTTP_PROXY` set to a dead address and `no_proxy` cleared shows the cue still reaches a real local test server on `127.0.0.1`, with nothing mocked. The existing cue tests patch what `send_cue` now calls, so their "nothing sent" checks stay meaningful.
+- [x] **AC3**: The model download keeps its proxy support (unchanged code path; existing tests stay green).
+- [x] **AC4**: `.claude-plugin/plugin.json` goes from 0.4.0 to 0.5.0.
+- [x] **AC5**: README and `docs/avatar-interface.md` say that the `/cue` post ignores proxy settings.
 
 Out of scope: proxy handling anywhere else.
 
