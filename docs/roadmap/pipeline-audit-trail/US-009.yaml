@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S2_PLAN
+current_stage: S4_CODE_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T08:39:43Z'
@@ -43,18 +43,35 @@ stages:
       - 'Story points re-estimated: stay at 1'
       - 'Decisions posted on issue #9'
       - 'Security: proposed not security-sensitive; trust boundary touched (scripts/claude_speak.py); reads a file the hook already reads, prints nothing; stated at S5'
-    commit: ''
+    commit: '16a8b44'
   S2_PLAN:
-    status: pending
-    completed_at: ''
-    reviewers: []
-    evidence: []
-    commit: ''
+    status: completed
+    completed_at: '2026-11-29T09:20:00Z'
+    reviewers:
+      - 'Author (Claude Code)'
+    evidence:
+      - 'Plan artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-009-s2-plan.md'
+      - 'Approach: TRIVIAL_REPLIES + is_trivial (pure) + turn_used_tool (tail walk to the last real prompt) + shared _tail_lines; one gate before spawn_worker in the Stop path'
+      - 'Alternatives: 8 considered (skip in worker, length rule, model call, event payload, whole transcript, second tail reader, off setting, speakable trim); all rejected with reasons'
+      - 'What could go wrong: 7 risks with guards (real answer skipped, missed tool, current_status change, hook exception, latency, Stop re-entry, upstream friction)'
+      - 'Found at S2: current_status always drops the first tail line, also when the file is shorter than the tail; the shared _tail_lines drops it only after a mid-file seek'
+      - 'Deviation from S1: none'
+    commit: 'committed with S3'
   S3_EXECUTE:
-    status: pending
-    completed_at: ''
-    reviewers: []
-    evidence: []
+    status: completed
+    completed_at: '2026-11-29T09:55:00Z'
+    reviewers:
+      - 'Author (Claude Code): self-review against AC1-AC5'
+    evidence:
+      - 'Code (scripts/claude_speak.py): TRIVIAL_REPLIES, is_trivial(), _tail_lines() (shared with current_status; drops line 1 only after a mid-file seek), turn_used_tool(), gate before spawn_worker in the Stop path of cmd_hook'
+      - 'Tests (tests/test_client.py): TrivialReplyTest 2, TurnToolTest 7, TrivialReplyHookTest 7; full suite 203 tests OK (python3 -m unittest discover tests, exit 0); was 187'
+      - 'Mutation check: each of 7 mutations fails the suite (gate removed; no prompt in tail -> False; OSError -> False; trailing punctuation only; always drop line 1; tool_use check off; sidechain tool counted)'
+      - 'Real transcripts (163 on this machine): this session (2.3 MB) turn_used_tool True in 1.6 ms; trivial assistant texts found: "Okay." in a no-tool turn (skipped) and "OK" after a tool (spoken); tool_use block shape as in the fixtures'
+      - 'Live hook (bin/claude-speak hook, private CLAUDE_SPEAK_DATA, CLAUDE_PLUGIN_DATA unset): Stop "Done." over meta_entry.jsonl: rc 0, empty stdout, no worker, no log entry; 100-128 ms against 119-177 ms for an early-return SessionStart (interpreter start dominates); the tool path was not run live to avoid starting a server and downloading the model in the private data dir (covered by TrivialReplyHookTest)'
+      - 'Docs: README fork additions bullet; CLAUDE.md Stop hook-flow note'
+      - 'AC self-review: AC1 met (is_trivial + turn_used_tool, no worker; hook test); AC2 met (turn.jsonl spoken); AC3 met (yes/no, longer replies, joined turn text spoken); AC4 met (PreToolUse, PermissionRequest, interjection tests); AC5 met (text, tool, no-prompt tail, unreadable transcript tests with fixtures)'
+      - 'Deviation from plan: one hook test changed: a Stop with no last_assistant_message over meta_entry.jsonl reads the joined turn "Working. Done.", which is not trivial and is spoken (correct); the skip-from-transcript case uses a one-reply temp transcript'
+      - 'Fast tier: no npm/ci:local in this repo; the unittest suite is the gate (as in earlier stories)'
     commit: ''
   S4_CODE_REVIEW:
     status: pending

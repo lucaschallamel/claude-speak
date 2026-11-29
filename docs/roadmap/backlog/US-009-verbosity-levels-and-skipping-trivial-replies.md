@@ -15,6 +15,7 @@ github_issue: 9
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: [S3_EXECUTE] Gate, text check and tool check in scripts/claude_speak.py; 16 tests (203 total, green); 7 mutations each fail the suite; README and CLAUDE.md updated.
 > - **2026-11-29**: [S1_KICKOFF] Scope reviewed, 6 challenges (all resolved or deferred); AC1 trims every non-letter at both ends; no user prompt in the tail means speak; profile standard, 1 point kept.
 > - **2026-11-29**: [S0_SELECT] Story selected, branch lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies (Orca worktree), pipeline initiated; status In Progress, card DOING.
 > - **2026-11-29**: Groomed: scope narrowed to skipping acknowledgements when no tool ran; renamed "Skip trivial replies"; 2 points to 1; status Ready. The file name keeps the old slug so links stay valid.

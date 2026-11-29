@@ -46,7 +46,7 @@ Two processes:
 Hook flow (`hooks/hooks.json`, all routed to `claude-speak hook`, dispatched on `hook_event_name` in `cmd_hook`):
 
 - `SessionStart` only records the session's transcript path, so skills can find it later.
-- `Stop` takes the reply from `last_assistant_message`, or from the transcript tail. It hands the text to `spawn_worker()`, a detached `_worker` process, so the hook returns in about 50 ms.
+- `Stop` takes the reply from `last_assistant_message`, or from the transcript tail. It hands the text to `spawn_worker()`, a detached `_worker` process, so the hook returns in about 50 ms. A bare acknowledgement (`is_trivial`, words in `TRIVIAL_REPLIES`) is dropped before that when the turn called no tool (`turn_used_tool`, the transcript tail back to the last real prompt; no prompt in the tail or an unreadable transcript counts as a tool turn).
 - `PreToolUse` (`AskUserQuestion`) speaks the question, because `Stop` does not fire until the user answers.
 - `PermissionRequest` (`*`) speaks a permission prompt (`permission_text`: the tool, and Bash's `description`, never the command) with the `[fear handup]` cue, urgent and with no summary call. It fires about 10 ms before the dialog; `Notification` (`permission_prompt`) comes 6 s later with no tool name, so it is not used. `AskUserQuestion` also raises `PermissionRequest` and is skipped there. It leaves a `perm-<session>` marker holding a hash of the call; when `PostToolUse` arrives for that same call (the prompt was approved), the hook hushes the session (`hush_session`), so a late "...Approve?" is not heard. A new prompt clears the marker too.
 - `PostToolUse` (`*`) calls `maybe_interject`: it speaks the latest mid-turn status line, at most every `INTERJECT_GAP` seconds.

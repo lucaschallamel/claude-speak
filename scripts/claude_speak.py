@@ -120,6 +120,18 @@ def is_own_reply(text: str) -> bool:
     return text.lstrip().startswith((SPEAK_MARKER, "claude-speak:", "No change."))
 
 
+# Whole replies not worth speaking after a turn with no tool call. Not "yes" or "no":
+# after a quick question they are the answer.
+TRIVIAL_REPLIES = frozenset({"done", "ok", "okay", "got it", "noted", "sure", "will do",
+                             "understood", "thanks"})
+
+
+def is_trivial(text: str) -> bool:
+    """A bare acknowledgement such as "Done." or "**OK** 👍": markdown, emoji and punctuation
+    around the words are ignored, words after them are not."""
+    return re.sub(r"^[^a-z]+|[^a-z]+$", "", text.lower()) in TRIVIAL_REPLIES
+
+
 DEFAULTS = {
     "auto_speak": True,
     "summarize": True,
@@ -317,12 +329,19 @@ def _assistant_text(entry: dict) -> str:
                      if isinstance(b, dict) and b.get("type") == "text")
 
 
-def current_status(transcript: Path) -> tuple[str, str]:
-    """(uuid, text) of the latest assistant text in the current turn, from the tail
-    of the transcript so it stays cheap on long sessions."""
+def _tail_lines(transcript: Path) -> list[str]:
+    """The last TRANSCRIPT_TAIL bytes as lines, so long sessions stay cheap. A read that
+    starts mid-file drops its first, partial line."""
     with transcript.open("rb") as fh:
-        fh.seek(max(0, transcript.stat().st_size - TRANSCRIPT_TAIL))
-        lines = fh.read().decode("utf-8", "replace").splitlines()[1:]
+        start = max(0, transcript.stat().st_size - TRANSCRIPT_TAIL)
+        fh.seek(start)
+        lines = fh.read().decode("utf-8", "replace").splitlines()
+    return lines[1:] if start else lines
+
+
+def current_status(transcript: Path) -> tuple[str, str]:
+    """(uuid, text) of the latest assistant text in the current turn."""
+    lines = _tail_lines(transcript)
     for line in reversed(lines):
         try:
             entry = json.loads(line)
@@ -335,6 +354,32 @@ def current_status(transcript: Path) -> tuple[str, str]:
         if entry.get("type") == "assistant" and (text := _assistant_text(entry).strip()):
             return entry.get("uuid", ""), text
     return "", ""
+
+
+def turn_used_tool(transcript: Path) -> bool:
+    """Whether the current turn (since the last real user prompt) called a tool. A tail
+    with no prompt in it is a long turn, which only tool output makes; an unreadable
+    transcript counts as a tool turn too, so in doubt the reply is spoken."""
+    try:
+        lines = _tail_lines(transcript)
+    except OSError:
+        return True
+    for line in reversed(lines):
+        try:
+            entry = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(entry, dict) or entry.get("isSidechain"):
+            continue
+        if _is_user_prompt(entry):
+            return False
+        if entry.get("type") != "assistant":
+            continue
+        content = (entry.get("message") or {}).get("content")
+        if isinstance(content, list) and any(
+                isinstance(b, dict) and b.get("type") == "tool_use" for b in content):
+            return True
+    return True
 
 
 def maybe_interject(data: Path, session_id: str, transcript: Path, settings: dict, label: str) -> None:
@@ -795,6 +840,8 @@ def cmd_hook(args) -> None:
     if not isinstance(text, str) or not text.strip():
         text = last_response(Path(transcript))
     if text and not is_own_reply(text):
+        if is_trivial(text) and not turn_used_tool(Path(transcript)):
+            return  # a bare "Done." after a chat-only turn is noise
         spawn_worker(data, text, settings, session=session_id, label=label)
 
 
