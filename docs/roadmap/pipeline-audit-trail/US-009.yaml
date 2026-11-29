@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S7_CRITICAL_REVIEW
+current_stage: S8_CAPTURE
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T08:39:43Z'
@@ -123,11 +123,26 @@ stages:
       - 'verified_claims: 6 recorded with commands and exit codes'
     commit: 'committed in 184b38d (YAML repaired in the next commit)'
   S7_CRITICAL_REVIEW:
-    status: pending
-    completed_at: ''
-    reviewers: []
-    evidence: []
-    commit: ''
+    status: completed
+    completed_at: '2026-11-29T13:00:00Z'
+    reviewed_commit: '391c05ff2f36c972398d754d8044413d778d349e'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/dod-verify.md, fresh-context-review.md, definition-of-done.md, story file, git diff ed8d65b...391c05ff2f36c972398d754d8044413d778d349e, pipeline_validator.py status output, CLAUDE.md; no ADR; YAML and stage artefacts not read; Verdict dictated: no'
+      - 'Same reviewer re-verified AC2 and AC5b on c13ae4ecba02e9e8fe3938ec0ebdcd3c565dd838; Verdict dictated: no'
+      - 'Author pass after the fresh reports (Claude Code)'
+    evidence:
+      - 'Delegated to /cu:dod-verify (fresh reviewer) on 391c05f: FAIL, 15 PASS / 1 FAIL / 6 SKIP / 3 WARN; FAIL AC2: a mid-turn prompt logged after a queue-operation or attachment entry hid the tool step (29 of 72 real mid-turn prompts)'
+      - 'Fix commit c13ae4e: look past entries that are neither user nor assistant before a prompt; a prompt at the top of a cut tail counts as a tool turn (author re-scan found one tool step behind a 1.4 MB attachment); 3 tests; each reverted change fails its test'
+      - 'Re-verification on c13ae4e: AC2 PASS, AC5b PASS; 3,476 end-of-turn points in 150 transcripts: 0 tool turns taken for chat-only, 24 of 562 chat-only turns spoken (20 no-prompt-in-tail, 4 cut-tail); low finding accepted (in doubt, speak), noted in the story in c9f616c'
+      - 'Challenge log, perspective user-facing behaviour: (1) reply dropped after a tool run: fixed in c13ae4e; (2) real answer skipped: yes/no always spoken, matches AC: accepted'
+      - 'Challenge log, perspective robustness: (1) new unguarded error path: none, malformed entries speak; (2) tests pin each branch: added the AC2 regressions; > against >= at the exact tail size not pinned, no effect'
+      - 'User disposition: Lucas: "review, assess, mitigate all issues, findings and risks, if any, with precision and care"'
+      - 'Reviewer gap, chains of mid-turn prompts: 82 chains in 400 transcripts, 28 with no tool after; 26 are an interrupted tool then a new prompt (a new turn, skip is correct), 2 a local /ide command; pinned the interrupt case with a test in 77414c0'
+      - 'WARN QG-lint closed: uvx ruff@0.15.4 clean (defaults and E4,E7,E9,F,I) on 77414c0; WARN T-unit: no coverage tool in the project, every branch has a named test and mutation checks'
+      - 'Live hook on 77414c0: Stop with "Okay." over a chat-only transcript, private CLAUDE_SPEAK_DATA: rc 0, empty stdout, no worker, no log, 142-173 ms'
+      - 'After fixes: 209 tests OK on 77414c0 (the interrupt check sits in an existing test); bare-CI 209 OK with 17 skipped on c13ae4e'
+      - 'Files changed after the reviewed commit: scripts/claude_speak.py, tests/test_client.py, CLAUDE.md, story file'
+    commit: '77414c0'
   S8_CAPTURE:
     status: pending
     completed_at: ''
@@ -173,8 +188,8 @@ closure_checks:
     status: pending
     reason: ''
   dod_verified:
-    status: pending
-    reason: ''
+    status: pass
+    reason: 'S7 fresh /cu:dod-verify: AC2 FAIL fixed in c13ae4e, re-verified PASS; 0 open FAIL'
 quality_gates:
   lint:
     status: pass
