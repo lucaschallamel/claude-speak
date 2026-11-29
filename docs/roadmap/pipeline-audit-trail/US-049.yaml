@@ -119,7 +119,7 @@ stages:
       - 'Gate 3 formatting: not applicable (no formatter configured in the project)'
       - 'Gate 4 story validator: all pass, exit 0'
       - 'Pipeline audit 7/7; claude plugin validate exit 1 pre-existing (reserved name, same on main), not counted as a gate of this story'
-    commit: ''
+    commit: '97740a5'
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
