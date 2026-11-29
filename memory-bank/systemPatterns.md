@@ -37,6 +37,12 @@ chunk through a player command, which agent-avatar replaces.
   (`Job.first_alone`); every split goes through `Job.chunks()`, and the flag travels with a resume,
   a replay and a stored `Clip`, so chunk indexes always line up.
 
+- **Turn from the transcript** (US-009): the current turn runs back from the tail to the last real
+  prompt (`_is_user_prompt`), skipping sidechain and meta entries. A prompt whose previous user or
+  assistant entry is a tool step was typed mid-turn and does not start it. Anything unknown (no
+  prompt in the tail, a prompt at the top of a cut tail, an unreadable or malformed transcript)
+  counts as a tool turn, so the reply is spoken. The tail read is shared (`_tail_lines`).
+
 ## Fork divergences from upstream code
 
 Places where the fork rewrote upstream code instead of adding to it. Expect merge conflicts here
@@ -101,6 +107,8 @@ when pulling upstream; keep the fork's behaviour and re-apply upstream's change 
   plays a wrong or missing chunk (US-006 S7). Carry the flag on the job and on its stored clip.
 - Writing a platform behaviour down as a reason before measuring it (US-006: "the dialog waits for
   the hook" was false). Probe Claude Code in tmux first.
+- Writing transcript logic from fixtures alone (US-009 S4 and S7: two fixes missed real entry
+  orders). Replay the change over the local transcripts in `~/.claude/projects/` first.
 - Trusting latency numbers taken under load: check the load average first and record it with every
   measurement set (US-005: the same code measured 0.7-9.6 s at load 13-18).
 

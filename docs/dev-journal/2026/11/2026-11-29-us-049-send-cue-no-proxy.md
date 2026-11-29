@@ -11,8 +11,8 @@ maintained_by: 'Lucas Challamel'
 ---
 
 **Session summary**: US-049 sends the client's `/cue` post straight to the avatar, never through a
-proxy, and bumps the plugin to 0.5.0, so the release carries US-030, US-031, US-034, US-006 and
-this fix.
+proxy, and bumps the plugin to 0.5.0, so the release carries US-030, US-031, US-034, US-006,
+US-009 and this fix.
 
 ## Why (High-Level Context)
 
@@ -73,13 +73,14 @@ the new.
 
 ## Final State & Next Steps
 
-- **Tests**: 188 pass; ruff 0.15.4 clean.
+- **Tests**: 188 pass on the branch, 210 after merging main (US-009, PR #53, merged first); ruff
+  0.15.4 clean.
 - **Diff**: one line plus a comment in `claude_speak.py`, one new test and an `avatar()` helper in
   `tests/test_client.py`, one sentence each in README and `docs/avatar-interface.md`, version 0.5.0.
 - **Accepted gaps**: a remote avatar behind a proxy loses cues (documented); `claude plugin
   validate .` still fails on the reserved name (#48, same on `main`).
-- **Next**: S9 close docs, S10 PR, then the close PR. Tell the US-009 session that the bump has
-  landed. Lucas updates the installed plugin only after agent-avatar US-003 is deployed, and runs
+- **Next**: S10 PR, then the close PR. US-009 merged first, so the planned message to its session
+  is moot. Lucas updates the installed plugin only after agent-avatar US-003 is deployed, and runs
   the `pkill` line once.
 
 ## Reflection

@@ -27,7 +27,7 @@ last_modified: '2026-11-29'
 
 `send_cue` posts `{"mood", "gesture"}` to `CLAUDE_SPEAK_AVATAR_URL/cue` through urllib's default opener, which honours `http_proxy`/`HTTP_PROXY`. The avatar runs on the same machine (`http://127.0.0.1:8765`). With a proxy set and no matching `no_proxy`, the cue goes to the proxy and is lost silently: the call is best effort with a 1 s timeout.
 
-The same PR bumps the plugin to 0.5.0, so one release carries everything merged since 0.4.0: US-030, US-031, US-034, US-006 and this fix. Lucas updates the installed plugin only after agent-avatar US-003 is merged and deployed (agent-avatar decision, 2026-11-29).
+The same PR bumps the plugin to 0.5.0, so one release carries everything merged since 0.4.0: US-030, US-031, US-034, US-006, US-009 and this fix. Lucas updates the installed plugin only after agent-avatar US-003 is merged and deployed (agent-avatar decision, 2026-11-29).
 
 ## User Story
 
@@ -35,8 +35,8 @@ The same PR bumps the plugin to 0.5.0, so one release carries everything merged 
 
 ## Acceptance Criteria
 
-- [x] **AC1**: `send_cue` never uses a proxy (`urllib.request.build_opener(urllib.request.ProxyHandler({}))`, as agent-avatar's `avatar-play` does). The opener is built when `send_cue` runs, not at import, so hooks still start fast. *Met*: `scripts/claude_speak.py:635` (commit 257ccf4).
-- [x] **AC2**: A test with `http_proxy` and `HTTP_PROXY` set to a dead address and `no_proxy` cleared shows the cue still reaches a real local test server on `127.0.0.1`, with nothing mocked. The existing cue tests patch what `send_cue` now calls, so their "nothing sent" checks stay meaningful. *Met*: `CueTest.test_cue_bypasses_a_proxy` (`tests/test_client.py:119`) fails on the old code and on a simulated revert; the mocked tests patch `OpenerDirector.open` (`:89`, `:96`, `:423`), which every opener goes through.
+- [x] **AC1**: `send_cue` never uses a proxy (`urllib.request.build_opener(urllib.request.ProxyHandler({}))`, as agent-avatar's `avatar-play` does). The opener is built when `send_cue` runs, not at import, so hooks still start fast. *Met*: `scripts/claude_speak.py:696` after merging main (`:635` at commit 257ccf4).
+- [x] **AC2**: A test with `http_proxy` and `HTTP_PROXY` set to a dead address and `no_proxy` cleared shows the cue still reaches a real local test server on `127.0.0.1`, with nothing mocked. The existing cue tests patch what `send_cue` now calls, so their "nothing sent" checks stay meaningful. *Met*: `CueTest.test_cue_bypasses_a_proxy` (`tests/test_client.py:119`) fails on the old code and on a simulated revert; the mocked tests patch `OpenerDirector.open` (`:89`, `:96`, `:550`), which every opener goes through.
 - [x] **AC3**: The model download keeps its proxy support (unchanged code path; existing tests stay green). *Met*: `scripts/server.py:159` untouched (`git diff main -- scripts/server.py` empty); 188 tests OK.
 - [x] **AC4**: `.claude-plugin/plugin.json` goes from 0.4.0 to 0.5.0. *Met*: `.claude-plugin/plugin.json:3`.
 - [x] **AC5**: README and `docs/avatar-interface.md` say that the `/cue` post ignores proxy settings. *Met*: `README.md:212-214`, `docs/avatar-interface.md:23-25`.
@@ -45,7 +45,7 @@ Out of scope: proxy handling anywhere else.
 
 ## Notes
 
-- **Release numbering (Lucas, 2026-11-29, S1)**: 0.5.0 ships now with US-030, US-031, US-034, US-006 and US-049. The rest of milestone 3 (Smarter speech) ships as 0.6.0; ROADMAP and the memory bank are updated at S8.
+- **Release numbering (Lucas, 2026-11-29, S1)**: 0.5.0 ships now with US-030, US-031, US-034, US-006 and US-049. The rest of milestone 3 (Smarter speech) ships as 0.6.0; ROADMAP and the memory bank are updated at S8. US-009 merged to main before this story (PR #53), so it ships in 0.5.0 too; main was merged into the branch at S9.
 - **Security (Lucas, 2026-11-29, S1)**: not security-sensitive. S5 records "trust boundary touched, not security-sensitive".
 - A remote avatar reachable only through a proxy is out of scope: the avatar is local by design.
 

@@ -318,6 +318,133 @@ class QuestionTextTest(unittest.TestCase):
         self.assertEqual(cs.question_text({}), "")
 
 
+class TrivialReplyTest(unittest.TestCase):
+    """US-009: the text check, pure and with no IO."""
+
+    def test_each_listed_word_in_any_dress(self):
+        for word in cs.TRIVIAL_REPLIES:
+            for text in (word, word.upper() + ".", f"  {word.title()}!\n", f"**{word}.**",
+                         f"`{word}`", f"{word} ✅", f"👍 {word}..."):
+                self.assertTrue(cs.is_trivial(text), text)
+
+    def test_long_text_is_not_trivial_and_stays_fast(self):
+        start = time.monotonic()
+        self.assertFalse(cs.is_trivial("done" + "1, " * 5000 + "done"))  # 15k chars
+        self.assertFalse(cs.is_trivial("✅" * 39 + " ok"))  # over the cap with its dressing
+        self.assertLess(time.monotonic() - start, 0.5)
+
+    def test_answers_and_longer_replies_are_not(self):
+        for text in ("Yes.", "No.", "Done, the tests pass.", "OK. I also fixed the import.",
+                     "Got it, thanks for the log.", "Not done.", "Port 8080.", "", "✅"):
+            self.assertFalse(cs.is_trivial(text), text)
+
+
+class TurnToolTest(unittest.TestCase):
+    """US-009: whether the current turn called a tool, from the transcript tail."""
+
+    def write(self, tmp, rows):
+        path = Path(tmp) / "t.jsonl"
+        path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return path
+
+    PROMPT = {"type": "user", "message": {"content": "next"}}
+    TOOL = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "t1",
+                                                          "name": "Bash", "input": {}}]}}
+    RESULT = {"type": "user", "message": {"content": [{"type": "tool_result",
+                                                       "tool_use_id": "t1", "content": "ok"}]}}
+    OK = {"type": "assistant", "message": {"content": [{"type": "text", "text": "OK."}]}}
+
+    def test_tool_in_the_turn(self):
+        self.assertTrue(cs.turn_used_tool(FIXTURES / "turn.jsonl"))
+
+    def test_no_tool_in_the_turn(self):
+        self.assertFalse(cs.turn_used_tool(FIXTURES / "meta_entry.jsonl"))
+
+    def test_tool_only_before_the_last_prompt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL, self.RESULT,
+                                    self.OK, self.PROMPT, self.OK])
+            self.assertFalse(cs.turn_used_tool(path))
+
+    def test_prompt_on_the_first_line_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(cs.turn_used_tool(self.write(tmp, [self.PROMPT, self.OK])))
+
+    def test_sidechain_tools_alone_do_not_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT,
+                                    dict(self.TOOL, isSidechain=True), self.OK])
+            self.assertFalse(cs.turn_used_tool(path))
+
+    def test_no_prompt_in_the_tail_counts_as_a_tool_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.write(tmp, [self.PROMPT, self.TOOL,
+                                    dict(self.RESULT, pad="x" * 2000), self.OK])
+            with mock.patch.object(cs, "TRANSCRIPT_TAIL", 1000):
+                self.assertTrue(cs.turn_used_tool(path))
+
+    def test_prompt_at_the_top_of_a_cut_tail_counts_as_a_tool_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # a large attachment pushes the tool step before the prompt out of the tail
+            path = self.write(tmp, [self.PROMPT, self.TOOL, self.RESULT,
+                                    {"type": "attachment", "pad": "x" * 2000}, self.PROMPT,
+                                    self.OK])
+            with mock.patch.object(cs, "TRANSCRIPT_TAIL", 1000):
+                self.assertTrue(cs.turn_used_tool(path))
+
+    def test_prompt_typed_while_claude_worked_does_not_start_the_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # typed while the tool ran: logged after the tool result, then "OK."
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL, self.RESULT,
+                                    self.PROMPT, self.OK])
+            self.assertTrue(cs.turn_used_tool(path))
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL,
+                                    self.PROMPT, self.OK])
+            self.assertTrue(cs.turn_used_tool(path))
+            # other entry types can be logged between the tool step and that prompt
+            for kind in ("queue-operation", "attachment"):
+                path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL,
+                                        self.RESULT, {"type": kind}, self.PROMPT, self.OK])
+                self.assertTrue(cs.turn_used_tool(path), kind)
+            # an interrupted tool ends that turn; the next prompt starts a new one
+            interrupt = {"type": "user", "message": {"content": [
+                {"type": "text", "text": "[Request interrupted by user for tool use]"}]}}
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL, self.RESULT,
+                                    interrupt, self.PROMPT, self.OK])
+            self.assertFalse(cs.turn_used_tool(path))
+            # but they do not turn a plain prompt into a mid-turn one
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.OK,
+                                    {"type": "attachment"}, self.PROMPT, self.OK])
+            self.assertFalse(cs.turn_used_tool(path))
+
+    def test_meta_entry_before_the_prompt_is_looked_past(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = {"type": "user", "isMeta": True, "message": {"content": "<reminder>"}}
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL, self.RESULT,
+                                    meta, self.PROMPT, self.OK])
+            self.assertTrue(cs.turn_used_tool(path))
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.OK, meta,
+                                    self.PROMPT, self.OK])
+            self.assertFalse(cs.turn_used_tool(path))
+
+    def test_server_tool_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            search = {"type": "assistant", "message": {"content": [
+                {"type": "server_tool_use", "id": "s1", "name": "web_search", "input": {}}]}}
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, search, self.OK])
+            self.assertTrue(cs.turn_used_tool(path))
+
+    def test_malformed_entry_counts_as_a_tool_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for bad in ({"type": "user", "message": "a string"},
+                        {"type": "user", "message": {"content": 5}}):
+                path = self.write(tmp, [{"type": "summary"}, self.PROMPT, bad, self.OK])
+                self.assertTrue(cs.turn_used_tool(path), bad)
+
+    def test_unreadable_transcript_counts_as_a_tool_turn(self):
+        self.assertTrue(cs.turn_used_tool(Path("/nonexistent/t.jsonl")))
+
+
 class PromptHushTest(TempDataTest):
     # cmd_hook skips nested and headless runs; tests may run under either.
     ENV = {k: v for k, v in CLEAN_ENV.items()
@@ -440,6 +567,59 @@ class LanesTest(TempDataTest):
         send, opener = self.cued("[ecstatic backflip] Fixed it.")
         self.assertEqual(send.call_args.args[1:2] + send.call_args.args[-2:], ("Fixed it.", "", ""))
         opener.assert_not_called()
+
+
+class TrivialReplyHookTest(TempDataTest):
+    """US-009: the Stop hook skips a bare acknowledgement when no tool ran, and only then."""
+    ENV, run_hook = PromptHushTest.ENV, PromptHushTest.run_hook
+
+    def spawned(self, event):
+        with mock.patch.object(cs, "spawn_worker") as spawn:
+            self.run_hook(event)
+        return spawn.called
+
+    def stop(self, fixture, text):
+        return {"hook_event_name": "Stop", "session_id": "s1",
+                "transcript_path": str(FIXTURES / fixture), "last_assistant_message": text}
+
+    def test_ack_without_a_tool_is_skipped(self):
+        self.assertFalse(self.spawned(self.stop("meta_entry.jsonl", "Done.")))
+
+    def test_ack_after_a_tool_is_spoken(self):
+        self.assertTrue(self.spawned(self.stop("turn.jsonl", "Done.")))
+
+    def test_other_replies_are_spoken(self):
+        for text in ("Yes.", "Done, the tests pass."):
+            self.assertTrue(self.spawned(self.stop("meta_entry.jsonl", text)), text)
+
+    def test_ack_from_the_transcript_is_skipped_too(self):
+        path = self.data / "t.jsonl"
+        path.write_text("".join(json.dumps(r) + "\n" for r in (
+            {"type": "summary"}, TurnToolTest.PROMPT, TurnToolTest.OK)))
+        event = dict(self.stop("meta_entry.jsonl", ""), transcript_path=str(path))
+        self.assertFalse(self.spawned(event))  # no last_assistant_message: the tail says "OK."
+
+    def test_a_turn_with_more_than_the_ack_is_spoken(self):
+        # meta_entry's turn reads "Working.\n\nDone." when taken from the transcript
+        self.assertTrue(self.spawned(self.stop("meta_entry.jsonl", "")))
+
+    def test_urgent_paths_are_never_skipped(self):
+        question = {"hook_event_name": "PreToolUse", "session_id": "s1",
+                    "transcript_path": str(FIXTURES / "meta_entry.jsonl"),
+                    "tool_name": "AskUserQuestion",
+                    "tool_input": {"questions": [{"question": "OK?"}]}}
+        permission = {"hook_event_name": "PermissionRequest", "session_id": "s1",
+                      "transcript_path": str(FIXTURES / "meta_entry.jsonl"),
+                      "tool_name": "Bash", "tool_input": {"description": "OK"}}
+        for event in (question, permission):
+            self.assertTrue(self.spawned(event), event["hook_event_name"])
+
+    def test_interjection_is_never_skipped(self):
+        with mock.patch.object(cs, "current_status", return_value=("u1", "OK.")), \
+                mock.patch.object(cs, "server_health", return_value={"busy": False}), \
+                mock.patch.object(cs, "spawn_worker") as spawn:
+            cs.maybe_interject(self.data, "s1", FIXTURES / "meta_entry.jsonl", {}, "proj")
+        spawn.assert_called_once()
 
 
 class PermissionPromptTest(TempDataTest):

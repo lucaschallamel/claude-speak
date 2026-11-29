@@ -1,0 +1,293 @@
+schema_version: 2
+story_id: US-009
+story_path: docs/roadmap/backlog/US-009-verbosity-levels-and-skipping-trivial-replies.md
+github_issue: 'lucaschallamel/claude-speak#9'
+feature_branch: lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies
+worktree: ~/orca/workspaces/claude-speak/US-009-verbosity-levels-and-skipping-trivial-replies
+review_profile: standard
+change_surface:
+  code: true
+  docs: true
+  tests: true
+  architecture: false
+  security_sensitive: false
+  compliance_sensitive: false
+current_stage: S10_MERGE
+status: completed
+status_reason: ''
+initiated_at: '2026-11-29T08:39:43Z'
+completed_at: '2026-11-29T15:20:54Z'
+stages:
+  S0_SELECT:
+    status: completed
+    completed_at: '2026-11-29T08:39:43Z'
+    evidence:
+      - 'Orca worktree US-009-verbosity-levels-and-skipping-trivial-replies on branch lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies, cut from main ed8d65b (Orca branch name kept; it carries the story ID)'
+      - 'Story status Ready -> In Progress; progress entry added; Kanban card TODO -> DOING'
+      - 'Label in progress added to issue #9 (standing decision of 2026-11-20)'
+      - 'pipeline_validator audit at init: passed (US-004, US-005, US-006, US-030, US-031, US-034), exit 0'
+      - 'Review profile standard (1 point, runtime code in the Stop hook path); security_sensitive false pending S1 (diff will touch scripts/claude_speak.py, on the trust-boundary list)'
+    commit: 'S0 changes committed with S1'
+  S1_KICKOFF:
+    status: completed
+    completed_at: '2026-11-29T09:00:00Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:story-kickoff'
+      - 'Lucas: two decisions via AskUserQuestion (speak when the tail holds no user prompt; trim every non-letter at both ends), both the recommended options'
+    evidence:
+      - 'Issue #9 re-read 2026-11-29: two comments (2026-11-16 backlog review, 2026-11-29 grooming), both already in the story file'
+      - 'Code read: cmd_hook Stop path, is_own_reply, _is_user_prompt, current_status, TRANSCRIPT_TAIL, speakable, spawn_worker (scripts/claude_speak.py)'
+      - 'Kickoff artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-009-s1-kickoff.md'
+      - 'Challenge log: 6 entries (standard minimum 3); 5 resolved, 1 deferred (French acknowledgements, to US-010), 0 open'
+      - 'Story file updated: AC1 trimming widened (non-letters at both ends), AC5 gains markdown/emoji, no-prompt-tail and unreadable-transcript cases, Technical Requirements reworded (no prompt in the tail means speak), S1 decisions section added'
+      - 'Story points re-estimated: stay at 1'
+      - 'Decisions posted on issue #9'
+      - 'Security: proposed not security-sensitive; trust boundary touched (scripts/claude_speak.py); reads a file the hook already reads, prints nothing; stated at S5'
+    commit: '16a8b44'
+  S2_PLAN:
+    status: completed
+    completed_at: '2026-11-29T09:20:00Z'
+    reviewers:
+      - 'Author (Claude Code)'
+    evidence:
+      - 'Plan artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-009-s2-plan.md'
+      - 'Approach: TRIVIAL_REPLIES + is_trivial (pure) + turn_used_tool (tail walk to the last real prompt) + shared _tail_lines; one gate before spawn_worker in the Stop path'
+      - 'Alternatives: 8 considered (skip in worker, length rule, model call, event payload, whole transcript, second tail reader, off setting, speakable trim); all rejected with reasons'
+      - 'What could go wrong: 7 risks with guards (real answer skipped, missed tool, current_status change, hook exception, latency, Stop re-entry, upstream friction)'
+      - 'Found at S2: current_status always drops the first tail line, also when the file is shorter than the tail; the shared _tail_lines drops it only after a mid-file seek'
+      - 'Deviation from S1: none'
+    commit: 'committed with S3'
+  S3_EXECUTE:
+    status: completed
+    completed_at: '2026-11-29T09:55:00Z'
+    reviewers:
+      - 'Author (Claude Code): self-review against AC1-AC5'
+    evidence:
+      - 'Code (scripts/claude_speak.py): TRIVIAL_REPLIES, is_trivial(), _tail_lines() (shared with current_status; drops line 1 only after a mid-file seek), turn_used_tool(), gate before spawn_worker in the Stop path of cmd_hook'
+      - 'Tests (tests/test_client.py): TrivialReplyTest 2, TurnToolTest 7, TrivialReplyHookTest 7; full suite 203 tests OK (python3 -m unittest discover tests, exit 0); was 187'
+      - 'Mutation check: each of 7 mutations fails the suite (gate removed; no prompt in tail -> False; OSError -> False; trailing punctuation only; always drop line 1; tool_use check off; sidechain tool counted)'
+      - 'Real transcripts (163 on this machine): this session (2.3 MB) turn_used_tool True in 1.6 ms; trivial assistant texts found: "Okay." in a no-tool turn (skipped) and "OK" after a tool (spoken); tool_use block shape as in the fixtures'
+      - 'Live hook (bin/claude-speak hook, private CLAUDE_SPEAK_DATA, CLAUDE_PLUGIN_DATA unset): Stop "Done." over meta_entry.jsonl: rc 0, empty stdout, no worker, no log entry; 100-128 ms against 119-177 ms for an early-return SessionStart (interpreter start dominates); the tool path was not run live to avoid starting a server and downloading the model in the private data dir (covered by TrivialReplyHookTest)'
+      - 'Docs: README fork additions bullet; CLAUDE.md Stop hook-flow note'
+      - 'AC self-review: AC1 met (is_trivial + turn_used_tool, no worker; hook test); AC2 met (turn.jsonl spoken); AC3 met (yes/no, longer replies, joined turn text spoken); AC4 met (PreToolUse, PermissionRequest, interjection tests); AC5 met (text, tool, no-prompt tail, unreadable transcript tests with fixtures)'
+      - 'Deviation from plan: one hook test changed: a Stop with no last_assistant_message over meta_entry.jsonl reads the joined turn "Working. Done.", which is not trivial and is spoken (correct); the skip-from-transcript case uses a one-reply temp transcript'
+      - 'Fast tier: no npm/ci:local in this repo; the unittest suite is the gate (as in earlier stories)'
+    commit: '5b4f691'
+  S4_CODE_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T10:30:00Z'
+    reviewed_commit: '5b4f69148510413db16ce65c40f9a05619bd802b'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/quality-review.md, fresh-context-review.md, story file, git diff main...5b4f69148510413db16ce65c40f9a05619bd802b; no ADR; Verdict dictated: no'
+      - 'Author pass after the fresh report (Claude Code)'
+    evidence:
+      - 'Delegated to /cu:quality-review (fresh reviewer): PASS, 0 critical, 0 high, 2 low, 3 info; ran the suite (203 OK)'
+      - 'Author pass: finding 1 widened to medium: a prompt typed while Claude works is logged right after a tool step (72 such entries in the last 150 local transcripts; task notifications 0 of 343), so the turn check stopped there and skipped a Done after a tool run (AC2)'
+      - 'Findings: 0 critical, 0 high, 1 medium, 1 low, 4 info (F1 medium fresh + author; F2 low fresh; F3-F5 info fresh; F6 info author)'
+      - 'User disposition: Lucas: "review, assess, mitigate all issues, findings and risks, if any, with precision and care" (option C, fix then advance)'
+      - 'F1 fixed: a prompt directly after a tool step (isMeta entries looked past) means the turn used a tool; _is_tool_step() shared; 2 tests'
+      - 'F2 fixed: block types ending in tool_use count (server_tool_use); 1 test'
+      - 'F3 noted: _tail_lines change to current_status recorded in the story S3-S4 notes; goes in the PR body'
+      - 'F4, F5, F6: no change (pre-existing and harmless; regression guards kept; real-transcript scan at S3)'
+      - 'After fixes: 206 tests OK (exit 0); 10 mutations each fail the suite (7 from S3 plus mid-turn prompt, server tool, meta look-past); real transcripts unchanged (Okay. skipped, OK after tool spoken); largest local transcript 85 MB checked in 0.6 ms'
+      - 'Fix commit 21fc34fdaa38a93889d2f100fd61cbd77118ff3f changed scripts/claude_speak.py, tests/test_client.py, CLAUDE.md, story file after the reviewed commit; the S5 fresh review reads the new head'
+    commit: '21fc34f'
+  S5_ARCH_SEC_COMP_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T11:10:00Z'
+    reviewed_commit: '21fc34fdaa38a93889d2f100fd61cbd77118ff3f'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/arch-review.md, fresh-context-review.md, story file, git diff main...21fc34fdaa38a93889d2f100fd61cbd77118ff3f, trust-boundary-paths.json from main, CLAUDE.md; no ADR; Verdict dictated: no'
+      - 'Author pass after the fresh report (Claude Code)'
+    evidence:
+      - 'Delegated to /cu:arch-review (fresh reviewer): PASS, 0 critical, 0 high, 1 medium, 1 low, 3 info; risk register R1-R4; ran the suite (206 OK) and timing and malformed-input probes'
+      - 'Author check of F1: is_trivial regex quadratic on a long non-letter run: 5k 0.09 s, 10k 0.34 s here (reviewer: 10k 1.2 s, 100k 46.8 s); 100k letters 2 ms; ran on every Stop reply'
+      - 'User disposition: Lucas: "review, assess, mitigate all issues, findings and risks, if any, with precision and care" (option C, fix then advance)'
+      - 'F1 fixed: TRIVIAL_MAX_CHARS = 40 checked before the regex; test with a 15k-char digit run under 0.5 s and a dressed word over the cap'
+      - 'F2 fixed: turn_used_tool catches OSError, AttributeError, TypeError and returns True (speak); test with message as a string and user content as an int'
+      - 'Ponytail review nice-to-have folded in: any tool step (call or result) before the prompt marks a tool turn, one condition fewer'
+      - 'F3-F5: no change (documented fix; errs toward speaking; invariants hold)'
+      - 'After fixes: 208 tests OK (exit 0); mutations: cap removed fails TrivialReplyTest in 1 s; malformed not caught fails; tool check off fails'
+      - 'trust boundary touched, not security-sensitive: the diff changes scripts/claude_speak.py (on the list) only to read the transcript the hook already reads and to return early before spawn_worker; no new input source, no stdout, exit 0 on every path, the gate can only suppress speech; fresh reviewer agrees in substance, no full audit'
+      - 'Fix commit 1bf74a537145ee4cbb3b7d0ad705ad4298046232 changed scripts/claude_speak.py, tests/test_client.py, CLAUDE.md, story file after the reviewed commit'
+    commit: '1bf74a5'
+  S6_TEST_QUALITY_VERIFY:
+    status: completed
+    completed_at: '2026-11-29T11:30:00Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:qa-gate, adapted to the project (unittest, uvx ruff, story and pipeline validators; no npm or prettier)'
+    evidence:
+      - 'Delegated to /cu:qa-gate: PASS, all gates exit 0 on 1bf74a5 plus the S5 YAML (unit tests 208 OK, bare-CI 208 run 17 skipped, ruff clean twice, py_compile ok, story validator pass, pipeline audit and verify S0-S5 pass)'
+      - 'docs_quality not_applicable: no formatter configured in the project'
+      - 'claude plugin validate: exit 1, pre-existing reserved name (#48) and root CLAUDE.md note; .claude-plugin/ unchanged by this branch; not a regression'
+      - 'verified_claims: 6 recorded with commands and exit codes'
+    commit: 'committed in 184b38d (YAML repaired in the next commit)'
+  S7_CRITICAL_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T13:00:00Z'
+    reviewed_commit: '391c05ff2f36c972398d754d8044413d778d349e'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/dod-verify.md, fresh-context-review.md, definition-of-done.md, story file, git diff ed8d65b...391c05ff2f36c972398d754d8044413d778d349e, pipeline_validator.py status output, CLAUDE.md; no ADR; YAML and stage artefacts not read; Verdict dictated: no'
+      - 'Same reviewer re-verified AC2 and AC5b on c13ae4ecba02e9e8fe3938ec0ebdcd3c565dd838; Verdict dictated: no'
+      - 'Author pass after the fresh reports (Claude Code)'
+    evidence:
+      - 'Delegated to /cu:dod-verify (fresh reviewer) on 391c05f: FAIL, 15 PASS / 1 FAIL / 6 SKIP / 3 WARN; FAIL AC2: a mid-turn prompt logged after a queue-operation or attachment entry hid the tool step (29 of 72 real mid-turn prompts)'
+      - 'Fix commit c13ae4e: look past entries that are neither user nor assistant before a prompt; a prompt at the top of a cut tail counts as a tool turn (author re-scan found one tool step behind a 1.4 MB attachment); 3 tests; each reverted change fails its test'
+      - 'Re-verification on c13ae4e: AC2 PASS, AC5b PASS; 3,476 end-of-turn points in 150 transcripts: 0 tool turns taken for chat-only, 24 of 562 chat-only turns spoken (20 no-prompt-in-tail, 4 cut-tail); low finding accepted (in doubt, speak), noted in the story in c9f616c'
+      - 'Challenge log, perspective user-facing behaviour: (1) reply dropped after a tool run: fixed in c13ae4e; (2) real answer skipped: yes/no always spoken, matches AC: accepted'
+      - 'Challenge log, perspective robustness: (1) new unguarded error path: none, malformed entries speak; (2) tests pin each branch: added the AC2 regressions; > against >= at the exact tail size not pinned, no effect'
+      - 'User disposition: Lucas: "review, assess, mitigate all issues, findings and risks, if any, with precision and care"'
+      - 'Reviewer gap, chains of mid-turn prompts: 82 chains in 400 transcripts, 28 with no tool after; 26 are an interrupted tool then a new prompt (a new turn, skip is correct), 2 a local /ide command; pinned the interrupt case with a test in 77414c0'
+      - 'WARN QG-lint closed: uvx ruff@0.15.4 clean (defaults and E4,E7,E9,F,I) on 77414c0; WARN T-unit: no coverage tool in the project, every branch has a named test and mutation checks'
+      - 'Live hook on 77414c0: Stop with "Okay." over a chat-only transcript, private CLAUDE_SPEAK_DATA: rc 0, empty stdout, no worker, no log, 142-173 ms'
+      - 'After fixes: 209 tests OK on 77414c0 (the interrupt check sits in an existing test); bare-CI 209 OK with 17 skipped on c13ae4e'
+      - 'Files changed after the reviewed commit: scripts/claude_speak.py, tests/test_client.py, CLAUDE.md, story file'
+    commit: '77414c0'
+  S8_CAPTURE:
+    status: completed
+    completed_at: '2026-11-29T13:40:00Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:dev-journal, /cu:memory-update, /cu:readme-update'
+    evidence:
+      - 'docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md'
+      - 'Delegated to /cu:dev-journal: the entry above (why, the S1 decisions, what each fresh review found, dead end, my YAML slip, final state, reflection)'
+      - 'Delegated to /cu:memory-update: activeContext.md (current work, US-009 session block, next steps), progress.md (branch state, 209 tests), systemPatterns.md (turn-from-transcript pattern, anti-pattern on fixture-only transcript logic), techContext.md (real-transcript replay method); prune-memory-bank.py rolled the US-006 session block to archive/activeContext-archive.md; check-memory-bank-consistency.py PASS with COPPER_DOCS_ROOT=. (no Framework counts line in this bank); projectbrief.md and productContext.md unchanged (no scope change)'
+      - 'Delegated to /cu:readme-update: 3 READMEs (root, docs/dev-journal, docs/roadmap) reviewed, no change; the root README fork-additions bullet (added at S3) still matches the code after the S7 fix'
+    commit: '557403e'
+  S9_CLOSE:
+    status: completed
+    completed_at: '2026-11-29T14:00:00Z'
+    evidence:
+      - 'Delegated to /cu:story-update: AC1-AC5 ticked (verified by the S7 fresh review; AC2 and AC5b re-verified on c13ae4e); S9 progress entry; status stays In Progress until the merge (TD-173)'
+      - 'Delegated to /cu:readme-update: no README change since the S8 review; the root README fork-additions bullet (S3) is the README change of this story'
+      - 'Closure checklist items 3-8: journal on disk, memory bank changed in 557403e, README changed on the branch (5b4f691), close docs committed in this commit, DoD verified at S7, verified_claims recorded (6)'
+      - 'Fast tier: 209 tests OK, ruff 0.15.4 clean on the S9 tree'
+      - 'Board: card stays in DOING as - [/] until the post-merge close'
+    commit: 'the commit "docs(US-009): S9 close documentation" (last on the branch at S9)'
+  S10_MERGE:
+    status: completed
+    completed_at: '2026-11-29T15:20:54Z'
+    pr_head: 'c4912fd94c3de8c54ba18ae56cc4d32eea275e22'
+    pr_url: 'https://github.com/lucaschallamel/claude-speak/pull/53'
+    merge_approval:
+      quote: 'Approved, merge the PR, go back to main, close cleanly this story, and advise about the best candidate to pick up next'
+      at: '2026-11-29T15:20:00Z'
+      head: 'c4912fd94c3de8c54ba18ae56cc4d32eea275e22'
+    evidence:
+      - 'User: "continue to s10" (battery, push and PR); not merge approval'
+      - 'Battery on c4912fd before the push: unittest 209 OK exit 0; bare CI form (numpy, kokoro_onnx blocked) 209 run 17 skipped exit 0; uvx ruff@0.15.4 on scripts tests, defaults and --select E4,E7,E9,F,I, exit 0; py_compile ok; story validator and pipeline audit exit 0; tree clean'
+      - 'Whole-repo ruff exit 1 on a pre-existing unused import in assets/video/make_video.py (not touched by this branch, not runtime, CI does not run ruff); disclosed in the PR'
+      - '/cu:mr-create gates: gh authenticated; tree clean, no secret files; 13 commits ahead of main; pushed with upstream; no open PR before; secret scan clean (Closes #9 intended)'
+      - 'PR #53 created (gh pr create --body-file, base main)'
+      - 'CI on PR #53 at c4912fd: unittest ubuntu/macos x 3.10/3.13, 4/4 pass; MERGEABLE CLEAN'
+      - 'Merge approval: quote and head above, given after the CI result was reported'
+      - 'Merged on the platform: gh pr merge 53 --squash --match-head-commit c4912fd (repository convention, subject US-009: Skip trivial replies (#53)) -> 69153d5a3a515c2768981d887b0d19a5bddf1bae at 2026-11-29T15:20:54Z; issue #9 closed by the merge'
+      - 'commit_count: 13'
+      - 'Since the S7 DoD review at 391c05f, see the next line'
+      - 'Changed after review: CLAUDE.md, docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md, docs/roadmap/backlog/US-009-verbosity-levels-and-skipping-trivial-replies.md, docs/roadmap/pipeline-audit-trail/US-009.yaml, memory-bank/activeContext.md, memory-bank/archive/activeContext-archive.md, memory-bank/progress.md, memory-bank/systemPatterns.md, memory-bank/techContext.md, scripts/claude_speak.py, tests/test_client.py'
+      - 'Runtime code after S7: the AC2 fix c13ae4e was re-verified by the S7 fresh reviewer (PASS); 77414c0 adds one test case only; the rest is docs and pipeline record'
+      - 'Ancestry check unverified: the squash merge leaves the reviewed commits and pr_head off main, so pipeline_validator verify S10_MERGE (merge_approval ancestry) is expected to fail, as for US-034 and US-006; recorded here, pr_head not changed (Rule 07 Control 1)'
+      - 'Post-merge close: chore/US-009-close from main 69153d5: story Done, card DONE, ROADMAP ticked, memory-bank status lines, pipeline completed; merged on the feature approval (decision of 2026-11-20: a close PR that only flips status, with CI green); the in progress label on #9 is removed when it merges'
+    commit: '69153d5'
+closure_checks:
+  backlog_status:
+    status: pass
+    reason: 'story status Done after the merge (close PR)'
+  board_status:
+    status: pass
+    reason: 'card in DONE (close PR)'
+  dev_journal:
+    status: pass
+    reason: 'docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md'
+  memory_bank:
+    status: pass
+    reason: 'activeContext, progress, systemPatterns, techContext updated; US-006 block archived; consistency check PASS'
+  readme_review:
+    status: pass
+    reason: '3 READMEs reviewed; root README fork-additions bullet added at S3 and still accurate; others unchanged'
+  commit_evidence:
+    status: pass
+    reason: 'Every completed stage S0-S9 has a commit on the branch; conventional commit messages'
+  pr_readiness:
+    status: pass
+    reason: 'Branch clean after the S9 commit; full battery re-run on HEAD at S10 before the push'
+  pr_creation:
+    status: pass
+    reason: 'PR #53 https://github.com/lucaschallamel/claude-speak/pull/53, created at S10 after the close docs were pushed'
+  deliverables_resolved:
+    status: pass
+    reason: 'AC1-AC5 met and ticked; code, tests, README and CLAUDE.md delivered; no open finding'
+  dod_verified:
+    status: pass
+    reason: 'S7 fresh /cu:dod-verify: AC2 FAIL fixed in c13ae4e, re-verified PASS; 0 open FAIL'
+quality_gates:
+  lint:
+    status: pass
+    evidence: 'uvx ruff@0.15.4 check --no-cache (defaults) on scripts/claude_speak.py and tests/test_client.py, and --select E4,E7,E9,F,I on scripts/ tests/: All checks passed!; py_compile ok'
+  unit_tests:
+    status: pass
+    evidence: 'python3 -m unittest discover tests: 208 tests OK; bare-CI run (numpy, kokoro_onnx blocked): 208 run, 17 skipped, OK'
+  integration_tests:
+    status: pass
+    evidence: 'Hook-level tests through cmd_hook (TrivialReplyHookTest); real bin/claude-speak hook run at S3 (rc 0, empty stdout, no worker on the skip path)'
+  functional_tests:
+    status: pass
+    evidence: 'S3: 163 real local transcripts scanned (Okay. in a no-tool turn skipped, OK after a tool spoken); S4/S5: re-checked after fixes; largest transcript 85 MB checked in 0.6 ms. Tool path not run live (would start a server and download the model); covered by hook tests'
+  docs_quality:
+    status: not_applicable
+    evidence: 'No markdown/JSON formatter in the project (no package.json or prettier config). README.md, CLAUDE.md and the story reviewed at S4 and S5.'
+  validators:
+    status: pass
+    evidence: 'user-story-validator.py docs/roadmap/backlog/: all pass, exit 0; pipeline_validator audit exit 0 and verify S0-S5 exit 0. claude plugin validate exits 1 on the reserved plugin name (#48, CARPARK) and the root CLAUDE.md note, both pre-existing; this branch does not touch .claude-plugin/'
+verified_claims:
+  - claim: 'Unit test suite passes'
+    command: 'python3 -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (208 tests OK)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Unit test suite passes as the bare CI jobs run it (numpy and kokoro_onnx blocked)'
+    command: 'python3 -c "sys.modules[numpy]=None; sys.modules[kokoro_onnx]=None; unittest discover tests"'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (208 run, 17 skipped)'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Python linting passes on the changed files'
+    command: 'uvx ruff@0.15.4 check --no-cache scripts/claude_speak.py tests/test_client.py'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'Python linting passes with the selected rules on scripts and tests'
+    command: 'uvx ruff@0.15.4 check --no-cache --select E4,E7,E9,F,I scripts/ tests/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (All checks passed!)'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'All backlog stories pass validation'
+    command: 'python3 ~/.claude/plugins/cache/copper/cu/4.2.0/skills/backlog-management/scripts/user-story-validator.py docs/roadmap/backlog/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0 (all pass)'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+  - claim: 'Pipeline records pass the audit'
+    command: 'python3 ~/.claude/plugins/cache/copper/cu/4.2.0/tools/pipeline_validator.py audit --root .'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+pr_readiness:
+  status: pass
+  branch: lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies
+  branch_clean: true
+  ready_for_pr: true
+  evidence:
+    - 'S9: close docs committed, git status clean, nothing pushed yet'
+bypasses: []
+notes: ''

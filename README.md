@@ -217,6 +217,10 @@ The client (`scripts/claude_speak.py`) is stdlib-only Python. The voice server (
   The contract is in [docs/avatar-interface.md](docs/avatar-interface.md). The player no longer
   inherits the voice server's own `CLAUDE_SPEAK_*` settings: a custom player that read one (such
   as `CLAUDE_SPEAK_AVATAR_URL`) must read it under another name.
+- **Bare acknowledgements are skipped**: a reply that is only "Done.", "OK.", "Got it."
+  or a similar acknowledgement is not spoken when Claude used no tool in that turn. After a
+  tool run it is still spoken, as the sign that the turn finished. "Yes." and "No." are always
+  spoken. `/speak` reads any reply on demand.
 - **Interjections**: after each tool call, a `PostToolUse` hook speaks Claude's latest
   mid-turn status line, at most every 15 seconds and only while nothing else is playing.
   Set `CLAUDE_SPEAK_INTERJECT=0` to turn this off.

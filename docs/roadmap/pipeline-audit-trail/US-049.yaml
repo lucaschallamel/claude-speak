@@ -159,6 +159,8 @@ stages:
       - '/cu:readme-update: nothing changed since the S8 review (README.md, docs/dev-journal/README.md, docs/roadmap/README.md); no further edit'
       - 'Closure checklist items 3-8: journal on disk, memory bank changed in dbf3b9b, README change in dbf3b9b, close docs committed here, DoD verified at S7, 6 verified_claims recorded'
       - 'Tests 188 OK; pipeline audit 7/7; user-story-validator exit 0'
+      - 'origin/main moved: US-009 merged (PR #53, close PR #54). Merged origin/main into the branch (merge commit, no rewrite). Conflicts in ROADMAP.md, activeContext.md, progress.md resolved keeping both stories; the US-006 block both branches archived kept once; US-009 added to every current 0.5.0 list (ROADMAP, memory bank, story, journal); story AC evidence line numbers updated'
+      - 'After the merge: python3 -m unittest discover tests: Ran 210 tests, OK; uvx ruff@0.15.4 check --no-cache scripts tests: All checks passed!; plugin.json and hooks.json parse'
     commit: '9df4103'
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
@@ -178,7 +180,7 @@ closure_checks:
     reason: 'Every completed stage records a commit; conventional commits on the branch (2991b30 .. S9)'
   pr_readiness:
     status: pass
-    reason: 'Branch clean after the S9 commit, 188 tests OK, S0-S9 verified; PR at S10'
+    reason: 'Branch clean, up to date with origin/main, 210 tests OK, S0-S9 verified; PR at S10'
   pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
   deliverables_resolved:
     status: pass
@@ -255,7 +257,7 @@ pr_readiness:
   ready_for_pr: true
   evidence:
     - 'All work committed at S9; only the S9 commit hash line follows, committed at S10'
-    - 'python3 -m unittest discover tests: 188 OK; uvx ruff@0.15.4 check: clean (S6)'
+    - 'python3 -m unittest discover tests: 210 OK after merging origin/main; uvx ruff@0.15.4 check: clean'
     - 'Not pushed yet: push, PR and merge need Lucas at S10'
 bypasses: []
 notes: ''

@@ -7,26 +7,26 @@
 
 ## Currently working on
 
-US-049 (`send_cue` never uses a proxy; release 0.5.0), at S8 in the Orca worktree
-`US-049-send-cue-no-proxy`. US-009 runs in parallel; whichever merges second rebases.
+US-049 (`send_cue` never uses a proxy; release 0.5.0): S0-S9 done in the Orca worktree
+`US-049-send-cue-no-proxy`, main (with US-009) merged in; S10 (push, PR, merge) next.
 
 ## Current phase
 
 Milestone 2 Quiet shipped as v0.4.0 (2026-11-15). Release 0.5.0 ships early with US-049: it
-carries US-030, US-031, US-006 (milestone 3), US-034 (milestone 4) and US-049 (decision of
-2026-11-29). The rest of milestone 3 Smarter speech ships as 0.6.0; order in `docs/ROADMAP.md`.
+carries US-030, US-031, US-006, US-009 (milestone 3), US-034 (milestone 4) and US-049 (decision
+of 2026-11-29). The rest of milestone 3 Smarter speech ships as 0.6.0; order in `docs/ROADMAP.md`.
 
 ## Session 2026-11-29: US-049 , send_cue never uses a proxy; release 0.5.0
 
-- **Focus**: seventh story through `/cu:pipe` (lightweight profile), S0-S8 in the Orca worktree
+- **Focus**: eighth story through `/cu:pipe` (lightweight profile), S0-S8 in the Orca worktree
   `US-049-send-cue-no-proxy`; local card only, no GitHub issue. Fresh reviews at S4, S5, S7 and
   one ponytail review; every finding mitigated at Lucas's request.
 - **Delivered**: `send_cue` posts through `build_opener(ProxyHandler({}))`, so `http_proxy`, the
   other proxy variables and macOS system proxy settings no longer swallow a cue; README and
   `docs/avatar-interface.md` say so. `plugin.json` is 0.5.0. A real-socket test with a dead proxy
   fails on the old code; the mocked tests patch `OpenerDirector.open` so a revert to `urlopen` is
-  caught. 188 tests.
-- **Key decisions**: 0.5.0 ships now with US-030, US-031, US-034, US-006 and US-049; the rest of
+  caught. 210 tests after merging main (US-009).
+- **Key decisions**: 0.5.0 ships now with US-030, US-031, US-034, US-006 and US-049 (US-009 merged first, so it ships too); the rest of
   milestone 3 ships as 0.6.0 (Lucas, S1). Not security-sensitive (Lucas, S1). A remote avatar
   behind a proxy is out of scope. Opener built per call, not at import (hooks start fast).
 - **Learnings**: `urlopen` and a custom opener share only `OpenerDirector`; mock there when a test
@@ -34,19 +34,38 @@ carries US-030, US-031, US-006 (milestone 3), US-034 (milestone 4) and US-049 (d
   checked against the live installed server before the bump.
 - **Journal**: [2026-11-29-us-049-send-cue-no-proxy](../docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md)
 
+## Session 2026-11-29: US-009 , skip trivial replies
+
+- **Focus**: seventh story through `/cu:pipe` (standard profile), S0-S8 in the Orca worktree
+  `US-009-verbosity-levels-and-skipping-trivial-replies`. Fresh reviews at S4, S5 and S7 (S7
+  re-verified after its fix) and one ponytail review; every finding mitigated at Lucas's request.
+- **Delivered**: the `Stop` hook drops a bare acknowledgement (`is_trivial`: at most 40
+  characters, one of nine words after trimming non-letters at both ends) when the turn called no
+  tool (`turn_used_tool`). "Yes" and "No", tool turns, questions, permission prompts,
+  interjections and `/speak` are always spoken. No setting. 209 tests. Not pushed yet.
+- **Key decisions**: S1, Lucas: no prompt in the tail or an unreadable transcript speaks; trim every
+  non-letter. S4: a prompt typed mid-turn does not start the turn. S5: 40-character cap before the
+  quadratic trim regex; malformed entries speak. S7: look past non-conversation entries before a
+  prompt; a prompt at the top of a cut tail speaks.
+- **Learnings**: transcript entry order differs from the fixtures: prompts typed mid-turn,
+  `queue-operation` and `attachment` entries between a tool step and a prompt, attachments over
+  1 MB. Scan local transcripts (`~/.claude/projects/*/*.jsonl`) before trusting turn logic. Cost of
+  "in doubt, speak": 24 of 562 chat-only turns speak a bare acknowledgement.
+- **Journal**: [2026-11-29-us-009-skip-trivial-replies](../docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md)
+
 ## Next steps
 
-- [/] 0.5.0 release (US-049): `plugin.json` bumped on the branch; after the merge, tell the US-009
-      session the bump landed. Lucas updates the installed plugin only after agent-avatar US-003
+- [/] 0.5.0 release (US-049): `plugin.json` bumped on the branch. After the merge, Lucas updates the installed plugin only after agent-avatar US-003
       is deployed, runs the `pkill` line once, then `claude-speak status` across a real 0.5.0 to
       0.5.x update.
-- [ ] 0.6.0: the rest of milestone 3 (#9, #32, #7, #33, then #35, #37, #12).
+- [ ] 0.6.0: the rest of milestone 3 (#32, #7, #33, then #35, #37, #12).
 - [x] US-034: merged as PR #45 (d26b54a), CI 4/4 green; closed. The 0.5.0 release notes repeat
       the custom-player change (no `CLAUDE_SPEAK_*` in the player env).
 - [ ] agent-avatar #16: avatar-play forwards mood and gesture from the player env; until then
       spoken replies show no mood on the avatar.
 - [x] US-006: merged as PR #49 (0d9ea2d), CI 4/4 green; closed. The 0.5.0 bump retires a
       running 0.4.0 server, which until then packs urgent speech as before.
+- [x] US-009: merged as PR #53 (69153d5), CI 4/4 green; closed.
 - [-] #48 (reserved plugin name): closed as not planned (Lucas, 2026-11-29); the name stays.
 - [ ] US-047 (#47): other notification types (MCP elicitation, agent needs input).
 - [ ] Laptops: Lucas runs the 0.4.0 update block on each when he is on it.
