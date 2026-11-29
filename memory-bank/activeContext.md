@@ -7,14 +7,15 @@
 
 ## Currently working on
 
-US-049 (`send_cue` never uses a proxy; release 0.5.0): S0-S9 done in the Orca worktree
-`US-049-send-cue-no-proxy`, main (with US-009) merged in; S10 (push, PR, merge) next.
+Nothing in flight. US-049 merged as PR #55 (ed0529d) on 2026-11-29 and closed; release 0.5.0 is
+on main. Next story per `docs/ROADMAP.md` (0.6.0, rest of milestone 3).
 
 ## Current phase
 
-Milestone 2 Quiet shipped as v0.4.0 (2026-11-15). Release 0.5.0 ships early with US-049: it
-carries US-030, US-031, US-006, US-009 (milestone 3), US-034 (milestone 4) and US-049 (decision
-of 2026-11-29). The rest of milestone 3 Smarter speech ships as 0.6.0; order in `docs/ROADMAP.md`.
+Milestone 2 Quiet shipped as v0.4.0 (2026-11-15). Release 0.5.0 shipped early with US-049 (PR #55,
+2026-11-29): it carries US-030, US-031, US-006, US-009 (milestone 3), US-034 (milestone 4) and
+US-049 (decision of 2026-11-29). The rest of milestone 3 Smarter speech ships as 0.6.0; order in
+`docs/ROADMAP.md`.
 
 ## Session 2026-11-29: US-049 , send_cue never uses a proxy; release 0.5.0
 
@@ -26,9 +27,10 @@ of 2026-11-29). The rest of milestone 3 Smarter speech ships as 0.6.0; order in 
   `docs/avatar-interface.md` say so. `plugin.json` is 0.5.0. A real-socket test with a dead proxy
   fails on the old code; the mocked tests patch `OpenerDirector.open` so a revert to `urlopen` is
   caught. 210 tests after merging main (US-009).
-- **Key decisions**: 0.5.0 ships now with US-030, US-031, US-034, US-006 and US-049 (US-009 merged first, so it ships too); the rest of
-  milestone 3 ships as 0.6.0 (Lucas, S1). Not security-sensitive (Lucas, S1). A remote avatar
-  behind a proxy is out of scope. Opener built per call, not at import (hooks start fast).
+- **Key decisions**: 0.5.0 ships now with US-030, US-031, US-034, US-006 and US-049 (US-009 merged
+  first, so it ships too); the rest of milestone 3 ships as 0.6.0 (Lucas, S1). Not
+  security-sensitive (Lucas, S1). A remote avatar behind a proxy is out of scope. Opener built per
+  call, not at import (hooks start fast).
 - **Learnings**: `urlopen` and a custom opener share only `OpenerDirector`; mock there when a test
   must notice which opener runs. A 0.4.0 server cannot `/quit`: the README `pkill` pattern was
   checked against the live installed server before the bump.
@@ -55,8 +57,9 @@ of 2026-11-29). The rest of milestone 3 Smarter speech ships as 0.6.0; order in 
 
 ## Next steps
 
-- [/] 0.5.0 release (US-049): `plugin.json` bumped on the branch. After the merge, Lucas updates the installed plugin only after agent-avatar US-003
-      is deployed, runs the `pkill` line once, then `claude-speak status` across a real 0.5.0 to
+- [x] US-049: merged as PR #55 (ed0529d), CI 4/4 green; closed. Release 0.5.0 is on main.
+- [ ] 0.5.0 install: Lucas updates the installed plugin only after agent-avatar US-003 is
+      deployed, runs the `pkill` line once, then `claude-speak status` across a real 0.5.0 to
       0.5.x update.
 - [ ] 0.6.0: the rest of milestone 3 (#32, #7, #33, then #35, #37, #12).
 - [x] US-034: merged as PR #45 (d26b54a), CI 4/4 green; closed. The 0.5.0 release notes repeat
