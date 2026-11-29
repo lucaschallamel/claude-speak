@@ -149,10 +149,11 @@ stages:
     reviewers:
       - 'Author (Claude Code) via /cu:dev-journal, /cu:memory-update, /cu:readme-update'
     evidence:
-      - 'Delegated to /cu:dev-journal: docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md (why, the S1 decisions, what each fresh review found, dead end, my YAML slip, final state, reflection)'
+      - 'docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md'
+      - 'Delegated to /cu:dev-journal: the entry above (why, the S1 decisions, what each fresh review found, dead end, my YAML slip, final state, reflection)'
       - 'Delegated to /cu:memory-update: activeContext.md (current work, US-009 session block, next steps), progress.md (branch state, 209 tests), systemPatterns.md (turn-from-transcript pattern, anti-pattern on fixture-only transcript logic), techContext.md (real-transcript replay method); prune-memory-bank.py rolled the US-006 session block to archive/activeContext-archive.md; check-memory-bank-consistency.py PASS with COPPER_DOCS_ROOT=. (no Framework counts line in this bank); projectbrief.md and productContext.md unchanged (no scope change)'
       - 'Delegated to /cu:readme-update: 3 READMEs (root, docs/dev-journal, docs/roadmap) reviewed, no change; the root README fork-additions bullet (added at S3) still matches the code after the S7 fix'
-    commit: 'this commit'
+    commit: '557403e'
   S9_CLOSE:
     status: pending
     completed_at: ''
