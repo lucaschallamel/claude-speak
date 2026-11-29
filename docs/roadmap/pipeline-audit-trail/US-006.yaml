@@ -169,7 +169,7 @@ stages:
       - 'prune-memory-bank.py --dry-run: nothing to roll; check-memory-bank-consistency.py (COPPER_DOCS_ROOT=.): PASS, exit 0; budget table not readable from here (sizes unverified)'
       - 'README review: README.md priority-lanes bullet names permission prompts and the first-sentence start (the permission-prompt bullet was updated at S3-S7); docs/dev-journal/README.md and docs/roadmap/README.md generic and accurate, unchanged'
       - 'Found while updating the memory bank: the plugin name was already decided on 2026-11-20 (kept for good, validator failure out of scope); #48 was filed at S7 without that context; US-048 now cites the decision, question to Lucas in activeContext next steps'
-    commit: ''
+    commit: 'e2b9404'
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
