@@ -13,10 +13,10 @@ change_surface:
   security_sensitive: false
   compliance_sensitive: false
 current_stage: S10_MERGE
-status: active
+status: completed
 status_reason: ''
 initiated_at: '2026-11-29T08:39:43Z'
-completed_at: ''
+completed_at: '2026-11-29T15:20:54Z'
 stages:
   S0_SELECT:
     status: completed
@@ -165,17 +165,37 @@ stages:
       - 'Board: card stays in DOING as - [/] until the post-merge close'
     commit: 'the commit "docs(US-009): S9 close documentation" (last on the branch at S9)'
   S10_MERGE:
-    status: pending
-    completed_at: ''
-    evidence: []
-    commit: ''
+    status: completed
+    completed_at: '2026-11-29T15:20:54Z'
+    pr_head: 'c4912fd94c3de8c54ba18ae56cc4d32eea275e22'
+    pr_url: 'https://github.com/lucaschallamel/claude-speak/pull/53'
+    merge_approval:
+      quote: 'Approved, merge the PR, go back to main, close cleanly this story, and advise about the best candidate to pick up next'
+      at: '2026-11-29T15:20:00Z'
+      head: 'c4912fd94c3de8c54ba18ae56cc4d32eea275e22'
+    evidence:
+      - 'User: "continue to s10" (battery, push and PR); not merge approval'
+      - 'Battery on c4912fd before the push: unittest 209 OK exit 0; bare CI form (numpy, kokoro_onnx blocked) 209 run 17 skipped exit 0; uvx ruff@0.15.4 on scripts tests, defaults and --select E4,E7,E9,F,I, exit 0; py_compile ok; story validator and pipeline audit exit 0; tree clean'
+      - 'Whole-repo ruff exit 1 on a pre-existing unused import in assets/video/make_video.py (not touched by this branch, not runtime, CI does not run ruff); disclosed in the PR'
+      - '/cu:mr-create gates: gh authenticated; tree clean, no secret files; 13 commits ahead of main; pushed with upstream; no open PR before; secret scan clean (Closes #9 intended)'
+      - 'PR #53 created (gh pr create --body-file, base main)'
+      - 'CI on PR #53 at c4912fd: unittest ubuntu/macos x 3.10/3.13, 4/4 pass; MERGEABLE CLEAN'
+      - 'Merge approval: quote and head above, given after the CI result was reported'
+      - 'Merged on the platform: gh pr merge 53 --squash --match-head-commit c4912fd (repository convention, subject US-009: Skip trivial replies (#53)) -> 69153d5a3a515c2768981d887b0d19a5bddf1bae at 2026-11-29T15:20:54Z; issue #9 closed by the merge'
+      - 'commit_count: 13'
+      - 'Since the S7 DoD review at 391c05f, see the next line'
+      - 'Changed after review: CLAUDE.md, docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md, docs/roadmap/backlog/US-009-verbosity-levels-and-skipping-trivial-replies.md, docs/roadmap/pipeline-audit-trail/US-009.yaml, memory-bank/activeContext.md, memory-bank/archive/activeContext-archive.md, memory-bank/progress.md, memory-bank/systemPatterns.md, memory-bank/techContext.md, scripts/claude_speak.py, tests/test_client.py'
+      - 'Runtime code after S7: the AC2 fix c13ae4e was re-verified by the S7 fresh reviewer (PASS); 77414c0 adds one test case only; the rest is docs and pipeline record'
+      - 'Ancestry check unverified: the squash merge leaves the reviewed commits and pr_head off main, so pipeline_validator verify S10_MERGE (merge_approval ancestry) is expected to fail, as for US-034 and US-006; recorded here, pr_head not changed (Rule 07 Control 1)'
+      - 'Post-merge close: chore/US-009-close from main 69153d5: story Done, card DONE, ROADMAP ticked, memory-bank status lines, pipeline completed; merged on the feature approval (decision of 2026-11-20: a close PR that only flips status, with CI green); the in progress label on #9 is removed when it merges'
+    commit: '69153d5'
 closure_checks:
   backlog_status:
-    status: pending
-    reason: 'Story stays In Progress; set to Done in the post-merge close (TD-173)'
+    status: pass
+    reason: 'story status Done after the merge (close PR)'
   board_status:
-    status: pending
-    reason: 'Card stays in DOING; moved to DONE in the post-merge close (TD-173)'
+    status: pass
+    reason: 'card in DONE (close PR)'
   dev_journal:
     status: pass
     reason: 'docs/dev-journal/2026/11/2026-11-29-us-009-skip-trivial-replies.md'
@@ -192,8 +212,8 @@ closure_checks:
     status: pass
     reason: 'Branch clean after the S9 commit; full battery re-run on HEAD at S10 before the push'
   pr_creation:
-    status: pending
-    reason: 'Created at S10 after all close docs committed and pushed'
+    status: pass
+    reason: 'PR #53 https://github.com/lucaschallamel/claude-speak/pull/53, created at S10 after the close docs were pushed'
   deliverables_resolved:
     status: pass
     reason: 'AC1-AC5 met and ticked; code, tests, README and CLAUDE.md delivered; no open finding'

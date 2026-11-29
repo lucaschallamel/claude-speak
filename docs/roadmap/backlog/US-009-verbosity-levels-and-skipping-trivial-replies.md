@@ -5,7 +5,7 @@ title: 'Skip trivial replies'
 epic: '3 Smarter speech'
 priority: 'High'
 story_points: 1
-status: 'In Progress'
+status: 'Done'
 assignee: ''
 author: 'Claude Code'
 created: '2026-11-07'
@@ -15,6 +15,7 @@ github_issue: 9
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: [S10_MERGE] Merged as PR #53 (69153d5), CI 4/4 green; issue #9 closed; story Done, card DONE.
 > - **2026-11-29**: [S9_CLOSE] AC1-AC5 ticked (verified by the S7 fresh review, AC2 and AC5b re-verified on c13ae4e); close docs committed; status stays In Progress until the merge.
 > - **2026-11-29**: [S8_CAPTURE] Dev journal written, memory bank updated (US-006 block archived), READMEs reviewed (no change needed).
 > - **2026-11-29**: [S7_CRITICAL_REVIEW] Fresh DoD review FAIL on AC2 (a mid-turn prompt logged after a queue-operation or attachment entry hid the tool step); fixed with a second gap found in the re-scan (prompt at the top of a cut tail); 72 of 72 real mid-turn prompts caught; 209 tests.

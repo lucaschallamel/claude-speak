@@ -27,9 +27,9 @@ methodology: continuous-flow
 
 ## DOING
 
-- [/] [[US-009-verbosity-levels-and-skipping-trivial-replies]]
-
 ## DONE
+
+- [x] [[US-009-verbosity-levels-and-skipping-trivial-replies]]
 
 - [x] [[US-006-speak-permission-prompts-and-alert-the]]
 
