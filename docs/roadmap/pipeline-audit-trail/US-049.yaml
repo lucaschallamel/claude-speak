@@ -11,7 +11,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S4_CODE_REVIEW
+current_stage: S5_ARCH_SEC_COMP_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T09:15:43Z'
@@ -67,7 +67,28 @@ stages:
       - 'claude plugin validate .: fails on the reserved plugin name claude-speak, pre-existing (same error on main ed8d65b), not caused by this story'
       - 'Deviation log: none; only the 5 planned files changed'
     commit: '257ccf4'
-  S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S4_CODE_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T11:15:00Z'
+    reviewed_commit: '257ccf40aed9f0ca5ae9a2109a67e03634a1b280'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/quality-review.md, fresh-context-review.md, story file, git diff main...257ccf4, CLAUDE.md and source files; no ADRs named; Verdict dictated: no'
+      - 'Author pass after the fresh report: no further findings'
+    evidence:
+      - 'Delegated to /cu:quality-review (fresh-context): PASS'
+      - 'Findings: 0 critical, 0 high, 0 medium, 2 low, 4 info (all fresh)'
+      - 'Fresh reviewer simulated a revert in memory: test_cue_bypasses_a_proxy FAILED, so the test catches the bug'
+      - 'User disposition (Lucas): "review, assess, mitigate all issues, findings and risks, if any, with precision and care"'
+      - 'Low 1 fixed: nothing-sent cue tests patch OpenerDirector.open, so a revert to urlopen is caught too'
+      - 'Low 2 fixed: test_cue_bypasses_a_system_proxy sends past a dead proxy from getproxies() (the macOS system-settings path); simulated revert fails both real-server tests (failures=2)'
+      - 'Info 3 fixed: README and avatar-interface name macOS system proxy settings'
+      - 'Info 4: ROADMAP 0.5.0/0.6.0 wording deferred to S8 as planned'
+      - 'Info 5: remote avatar behind a proxy out of scope (S1), documented'
+      - 'Info 6: uncommitted YAML hash line committed with the fixes'
+      - 'Ponytail review (Lucas asked, after S4): test_cue_bypasses_a_system_proxy is redundant: ProxyHandler({}) never calls getproxies(), so the env test already covers every proxy source. Lucas: mitigate all; the test was deleted (-9 lines). Low 2 now rests on urllib by construction plus the docs sentence'
+      - 'After ponytail fix: python3 -m unittest discover tests: Ran 188 tests, OK; ruff@0.15.4: All checks passed'
+      - 'After fixes: python3 -m unittest discover tests: Ran 189 tests, OK; ruff@0.15.4: All checks passed'
+    commit: '1e03d254913ae09ad3afb5ad6ee935fc002cde67'
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }

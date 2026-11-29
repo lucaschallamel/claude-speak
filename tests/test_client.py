@@ -125,16 +125,6 @@ class CueTest(unittest.TestCase):
             cs.send_cue("happy", "thumbup")
         self.assertEqual(got, [("/cue", {"mood": "happy", "gesture": "thumbup"})])
 
-    def test_cue_bypasses_a_system_proxy(self):
-        # urllib's default opener takes proxies from getproxies(), which on macOS also reads the
-        # system settings; a dead one there must not swallow the cue either.
-        url, got = self.avatar()
-        with mock.patch.dict(os.environ, {"CLAUDE_SPEAK_AVATAR_URL": url}), \
-                mock.patch.object(cs.urllib.request, "getproxies", return_value={"http": DEAD_PROXY}), \
-                mock.patch.object(cs.urllib.request, "proxy_bypass", return_value=False):
-            cs.send_cue("sad", "shrug")
-        self.assertEqual(got, [("/cue", {"mood": "sad", "gesture": "shrug"})])
-
 
 class OwnReplyTest(unittest.TestCase):
     def test_status_lines_are_own_replies(self):
