@@ -72,7 +72,7 @@ stages:
       - 'AC self-review: AC1 met (is_trivial + turn_used_tool, no worker; hook test); AC2 met (turn.jsonl spoken); AC3 met (yes/no, longer replies, joined turn text spoken); AC4 met (PreToolUse, PermissionRequest, interjection tests); AC5 met (text, tool, no-prompt tail, unreadable transcript tests with fixtures)'
       - 'Deviation from plan: one hook test changed: a Stop with no last_assistant_message over meta_entry.jsonl reads the joined turn "Working. Done.", which is not trivial and is spoken (correct); the skip-from-transcript case uses a one-reply temp transcript'
       - 'Fast tier: no npm/ci:local in this repo; the unittest suite is the gate (as in earlier stories)'
-    commit: ''
+    commit: '5b4f691'
   S4_CODE_REVIEW:
     status: pending
     completed_at: ''

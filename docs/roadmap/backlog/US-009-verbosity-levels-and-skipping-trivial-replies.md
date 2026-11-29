@@ -15,6 +15,7 @@ github_issue: 9
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: [S4_CODE_REVIEW] Fresh review PASS (2 low, 3 info) plus an author medium; all mitigated: a prompt typed while Claude worked no longer starts the turn, server tools count; 206 tests, 10 mutations caught.
 > - **2026-11-29**: [S3_EXECUTE] Gate, text check and tool check in scripts/claude_speak.py; 16 tests (203 total, green); 7 mutations each fail the suite; README and CLAUDE.md updated.
 > - **2026-11-29**: [S1_KICKOFF] Scope reviewed, 6 challenges (all resolved or deferred); AC1 trims every non-letter at both ends; no user prompt in the tail means speak; profile standard, 1 point kept.
 > - **2026-11-29**: [S0_SELECT] Story selected, branch lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies (Orca worktree), pipeline initiated; status In Progress, card DOING.
@@ -61,6 +62,11 @@ Kickoff: [US-009-s1-kickoff.md](../pipeline-audit-trail/artifacts/US-009-s1-kick
 - Trimming: every non-letter at both ends goes, so "**Done.**", "Done ✅" and "OK 👍" are skipped; inner text is kept, so "Done, the tests pass." is spoken (Lucas).
 - No user prompt in the 256 KB tail means a long, tool-made turn: speak. The groomed rule ("the whole tail counts as the turn") could skip "Done." after one large tool result (Lucas).
 - French acknowledgements are not added: multilingual replies are US-010 (parked).
+
+## S3-S4 notes (2026-11-29)
+
+- The turn starts at the last real user prompt, unless that prompt directly follows a tool step: a message typed while Claude works is logged mid-turn (72 such entries in 150 local transcripts), and the turn has then already used a tool. Server tools (`server_tool_use`) count as tools (S4).
+- The transcript tail read is shared with `current_status` (`_tail_lines`). It now keeps the first line of a transcript shorter than the tail; before, that whole entry was dropped. Interjections are unaffected in practice (Claude Code writes a non-prompt first line).
 
 ## Grooming decisions (2026-11-29)
 

@@ -345,6 +345,33 @@ class TurnToolTest(unittest.TestCase):
             with mock.patch.object(cs, "TRANSCRIPT_TAIL", 1000):
                 self.assertTrue(cs.turn_used_tool(path))
 
+    def test_prompt_typed_while_claude_worked_does_not_start_the_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # typed while the tool ran: logged after the tool result, then "OK."
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL, self.RESULT,
+                                    self.PROMPT, self.OK])
+            self.assertTrue(cs.turn_used_tool(path))
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL,
+                                    self.PROMPT, self.OK])
+            self.assertTrue(cs.turn_used_tool(path))
+
+    def test_meta_entry_before_the_prompt_is_looked_past(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = {"type": "user", "isMeta": True, "message": {"content": "<reminder>"}}
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.TOOL, self.RESULT,
+                                    meta, self.PROMPT, self.OK])
+            self.assertTrue(cs.turn_used_tool(path))
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, self.OK, meta,
+                                    self.PROMPT, self.OK])
+            self.assertFalse(cs.turn_used_tool(path))
+
+    def test_server_tool_counts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            search = {"type": "assistant", "message": {"content": [
+                {"type": "server_tool_use", "id": "s1", "name": "web_search", "input": {}}]}}
+            path = self.write(tmp, [{"type": "summary"}, self.PROMPT, search, self.OK])
+            self.assertTrue(cs.turn_used_tool(path))
+
     def test_unreadable_transcript_counts_as_a_tool_turn(self):
         self.assertTrue(cs.turn_used_tool(Path("/nonexistent/t.jsonl")))
 

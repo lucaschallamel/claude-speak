@@ -356,30 +356,39 @@ def current_status(transcript: Path) -> tuple[str, str]:
     return "", ""
 
 
+def _is_tool_step(entry: dict) -> bool:
+    """A tool call (tool_use, server_tool_use) or a tool result."""
+    content = (entry.get("message") or {}).get("content")
+    kind = {"assistant": "tool_use", "user": "tool_result"}.get(entry.get("type"))
+    return bool(kind) and isinstance(content, list) and any(
+        isinstance(b, dict) and str(b.get("type", "")).endswith(kind) for b in content)
+
+
 def turn_used_tool(transcript: Path) -> bool:
-    """Whether the current turn (since the last real user prompt) called a tool. A tail
-    with no prompt in it is a long turn, which only tool output makes; an unreadable
-    transcript counts as a tool turn too, so in doubt the reply is spoken."""
+    """Whether the current turn called a tool. The turn starts at the last real user
+    prompt, unless that prompt directly follows a tool step: then it was typed while
+    Claude worked and the turn already used a tool. A tail with no prompt in it is a
+    long turn, which only tool output makes; an unreadable transcript counts as a tool
+    turn too, so in doubt the reply is spoken."""
     try:
         lines = _tail_lines(transcript)
     except OSError:
         return True
+    prompt = False
     for line in reversed(lines):
         try:
             entry = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if not isinstance(entry, dict) or entry.get("isSidechain"):
+        if not isinstance(entry, dict) or entry.get("isSidechain") or entry.get("isMeta"):
             continue
+        if prompt:  # the entry just before the prompt
+            return _is_tool_step(entry)
         if _is_user_prompt(entry):
-            return False
-        if entry.get("type") != "assistant":
-            continue
-        content = (entry.get("message") or {}).get("content")
-        if isinstance(content, list) and any(
-                isinstance(b, dict) and b.get("type") == "tool_use" for b in content):
+            prompt = True
+        elif entry.get("type") == "assistant" and _is_tool_step(entry):
             return True
-    return True
+    return not prompt
 
 
 def maybe_interject(data: Path, session_id: str, transcript: Path, settings: dict, label: str) -> None:
