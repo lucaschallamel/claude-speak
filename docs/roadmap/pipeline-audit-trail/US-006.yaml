@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S9_CLOSE
+current_stage: S10_MERGE
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
@@ -171,18 +171,27 @@ stages:
       - 'README review: README.md priority-lanes bullet names permission prompts and the first-sentence start (the permission-prompt bullet was updated at S3-S7); docs/dev-journal/README.md and docs/roadmap/README.md generic and accurate, unchanged'
       - 'Found while updating the memory bank: the plugin name was already decided on 2026-11-20 (kept for good, validator failure out of scope); #48 was filed at S7 without that context; US-048 now cites the decision, question to Lucas in activeContext next steps'
     commit: 'e2b9404'
-  S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
+  S9_CLOSE:
+    status: completed
+    completed_at: '2026-11-29T09:40:00Z'
+    evidence:
+      - '/cu:story-update: AC1-AC5 ticked as met, each with its evidence (AC1: first audio +0.57-0.81 s, AC1 latency section); S9 progress entry; last_modified 2026-11-29'
+      - 'Story status stays In Progress (Done and card DONE move at the post-merge close, TD-173)'
+      - '/cu:readme-update: ran at S8 (README.md lanes bullet); since then only the story file and this record changed, so no README needed changes'
+      - 'user-story-validator: 26/26 pass, exit 0; python3 -m unittest discover tests: 187 OK'
+      - 'Close docs committed in the S9 commit below; nothing pushed yet (push at S10)'
+    commit: ''
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
-  backlog_status: { status: pending, reason: '' }
-  board_status: { status: pending, reason: '' }
+  backlog_status: { status: pass, reason: 'Story In Progress, ACs ticked; flips to Done in the post-merge close PR' }
+  board_status: { status: pass, reason: 'Card in DOING; moves to DONE in the post-merge close PR' }
   dev_journal: { status: pass, reason: 'docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md' }
   memory_bank: { status: pass, reason: 'activeContext, progress, systemPatterns, techContext updated; consistency check PASS' }
   readme_review: { status: pass, reason: 'README.md permission-prompt and lanes bullets current; docs READMEs unchanged' }
-  commit_evidence: { status: pending, reason: '' }
-  pr_readiness: { status: pending, reason: '' }
+  commit_evidence: { status: pass, reason: 'Every completed stage records a commit; conventional commits on the branch' }
+  pr_readiness: { status: pass, reason: 'Branch clean, 187 tests OK, S0-S9 verified; PR at S10' }
   pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
-  deliverables_resolved: { status: pending, reason: '' }
+  deliverables_resolved: { status: pass, reason: 'Hook, helper, wrapper, urgent split, tests, README, CLAUDE.md, avatar-interface.md, journal, memory bank; out-of-story items tracked as #47 and #48' }
   dod_verified: { status: pass, reason: 'S7 fresh DoD verification PASS (29/0/5/4) on ff27115; warnings mitigated in 0dbd407, 2a5ff49' }
 quality_gates:
   lint:
@@ -232,6 +241,13 @@ verified_claims:
     exit_code: 0
     scope: 'project'
     category: 'validator'
-pr_readiness: { status: pending, branch: '', branch_clean: false, ready_for_pr: false, evidence: [] }
+pr_readiness:
+  status: pass
+  branch: 'lucaschallamel/US-006-speak-permission-prompts-and-alert-the'
+  branch_clean: true
+  ready_for_pr: true
+  evidence:
+    - 'git status --porcelain empty after the S9 commit'
+    - 'python3 -m unittest discover tests: 187 OK; ruff 0.15.4 clean (S6, rerun after S7 fixes)'
 bypasses: []
 notes: ''
