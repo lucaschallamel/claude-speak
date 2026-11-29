@@ -180,7 +180,7 @@ stages:
       - '/cu:readme-update: ran at S8 (README.md lanes bullet); since then only the story file and this record changed, so no README needed changes'
       - 'user-story-validator: 26/26 pass, exit 0; python3 -m unittest discover tests: 187 OK'
       - 'Close docs committed in the S9 commit below; nothing pushed yet (push at S10)'
-    commit: ''
+    commit: 'f05deb9'
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
   backlog_status: { status: pass, reason: 'Story In Progress, ACs ticked; flips to Done in the post-merge close PR' }
