@@ -1,6 +1,6 @@
 # Progress
 
-**Last Updated**: 2026-11-28
+**Last Updated**: 2026-11-29
 
 **Purpose**: what works, what is left, and the history. Details per story are in
 [docs/roadmap/backlog/](../docs/roadmap/backlog/).
@@ -20,7 +20,10 @@
 - Merged to main (US-034, PR #45, 2026-11-28): each player run is told what it plays through
   `CLAUDE_SPEAK_*` environment variables (contract in `docs/avatar-interface.md`); spoken replies
   carry their cue in the `/speak` body; no request field or player failure stops playback.
-- 162 unit tests (15 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
+- On branch (US-006, not merged yet): permission prompts are spoken from an observe-only
+  `PermissionRequest` hook; an approved prompt is hushed; urgent speech starts with its first
+  sentence alone (first audio about 0.6-0.8 s after the dialog).
+- 187 unit tests on the US-006 branch, 162 on main (15 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
   Linux and macOS.
 
 ## Milestones
@@ -38,11 +41,19 @@
   decision: `/cue` no longer sent for replies). A running 0.4.0 server ignores the new `/speak`
   fields until the 0.5.0 bump retires it.
 - `claude plugin validate .` fails on the reserved name `claude-speak` (predates the fork; name
-  kept by decision).
+  kept by decision of 2026-11-20). Tracked again as #48 (US-048, Parked) at US-006 S7.
 - Lanes under heavy CPU load: with several busy sessions the question's worst-case wait over a
   status line can pass 2.5 s (Kokoro synthesis slows); met on a quiet machine (US-005 decision 23).
 
 ## Decision log
+
+- 2026-11-28/29 (US-006): speak permission prompts from an observe-only `PermissionRequest`
+  hook, not `Notification` (6 s late, no tool name); other notification types to US-047 (#47);
+  wording names the tool and Bash's `description`, said as Claude's claim, never the command;
+  lead-in kept, AC1 measures playback start; avatar attention clear deferred to the avatar's
+  sticky-outline story; not security-sensitive, no full audit (S5); urgent speech keeps its first
+  sentence in its own chunk, replies and status lines unchanged (S7). Every S4, S5, S7 and
+  ponytail finding mitigated (Lucas).
 
 - 2026-11-28 (US-034): spoken replies send their cue in the `/speak` body, not to `/cue`; the
   player gets the cue on chunk 1 only; persona reserved and passed through, empty until US-016; a
@@ -93,3 +104,5 @@
 - 2026-11-14/15: US-005 priority lanes through S0-S8 on its branch.
 - 2026-11-19/20: US-030 stale-server restart delivered through the full pipeline (PR #40, 5eaabfa).
 - 2026-11-20: US-031 settings drift test delivered through the full pipeline (PR #43, de4a0ee).
+- 2026-11-28: US-034 avatar integration contract delivered through the full pipeline (PR #45, d26b54a).
+- 2026-11-28/29: US-006 spoken permission prompts through S0-S8 on its branch.

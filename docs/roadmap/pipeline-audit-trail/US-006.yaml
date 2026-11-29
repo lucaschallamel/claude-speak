@@ -12,7 +12,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S8_CAPTURE
+current_stage: S9_CLOSE
 status: active
 status_reason: ''
 initiated_at: '2026-11-28T13:45:50Z'
@@ -158,15 +158,26 @@ stages:
       - 'Tests after fixes: 187 OK (python3 -m unittest discover tests, exit 0); ruff 0.15.4 clean'
       - 'Not covered: an audible end-to-end check of the split in a real Claude Code session (measured through the hook path with real Kokoro and a logging player); statistics beyond 3 runs per description'
     commit: '2a5ff49'
-  S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S8_CAPTURE:
+    status: completed
+    completed_at: '2026-11-29T09:20:00Z'
+    reviewers:
+      - 'Delegated to /cu:dev-journal, /cu:memory-update, /cu:readme-update'
+    evidence:
+      - 'Dev journal: docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md (why, S1 measurement, S3 build, what each review and live check changed, principle codes, final state, reflection)'
+      - 'Memory bank: activeContext.md (US-034 block rolled verbatim to archive/activeContext-archive.md first, US-006 session block, next steps incl. the #48 question), progress.md (works, decision log, known issues, history), systemPatterns.md (observe-only hooks, one split per job, fork divergences, two anti-patterns), techContext.md (tmux probe recipe for hook behaviour); projectbrief.md and productContext.md unchanged (scope and product unchanged)'
+      - 'prune-memory-bank.py --dry-run: nothing to roll; check-memory-bank-consistency.py (COPPER_DOCS_ROOT=.): PASS, exit 0; budget table not readable from here (sizes unverified)'
+      - 'README review: README.md priority-lanes bullet names permission prompts and the first-sentence start (the permission-prompt bullet was updated at S3-S7); docs/dev-journal/README.md and docs/roadmap/README.md generic and accurate, unchanged'
+      - 'Found while updating the memory bank: the plugin name was already decided on 2026-11-20 (kept for good, validator failure out of scope); #48 was filed at S7 without that context; US-048 now cites the decision, question to Lucas in activeContext next steps'
+    commit: ''
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
   backlog_status: { status: pending, reason: '' }
   board_status: { status: pending, reason: '' }
-  dev_journal: { status: pending, reason: '' }
-  memory_bank: { status: pending, reason: '' }
-  readme_review: { status: pending, reason: '' }
+  dev_journal: { status: pass, reason: 'docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md' }
+  memory_bank: { status: pass, reason: 'activeContext, progress, systemPatterns, techContext updated; consistency check PASS' }
+  readme_review: { status: pass, reason: 'README.md permission-prompt and lanes bullets current; docs READMEs unchanged' }
   commit_evidence: { status: pending, reason: '' }
   pr_readiness: { status: pending, reason: '' }
   pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }

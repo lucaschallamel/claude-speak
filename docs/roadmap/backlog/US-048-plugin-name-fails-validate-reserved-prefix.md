@@ -27,6 +27,8 @@ github_issue: 48
 
 The name comes from upstream (kyleoliveiro/claude-speak), so a rename touches upstream too.
 
+Prior decision: on 2026-11-20 (grilling after US-030) the name `claude-speak` was kept for good, and the validator failure stays out of scope (`memory-bank/progress.md`, decision log; `memory-bank/techContext.md`, known constraints). This story only exists if that decision is reopened; otherwise close #48 with a pointer to it.
+
 ## Acceptance Criteria
 
 - [ ] **AC1**: A decision is recorded: rename in the fork, raise it upstream, or leave it until the plugin is submitted anywhere.

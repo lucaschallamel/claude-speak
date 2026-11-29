@@ -1,6 +1,6 @@
 # Tech context
 
-**Last Updated**: 2026-11-28
+**Last Updated**: 2026-11-29
 
 **Purpose**: stack, setup and tools. Commands are in [CLAUDE.md](../CLAUDE.md) (Commands).
 
@@ -33,6 +33,13 @@
   `--data-dir`. The copies then share one socket. Lower a constant such as `DRAIN_CAP` in a copy
   to test a bound quickly. Never use the README `pkill` line in tests: it matches the installed
   data dir. Kill by the scratch data-dir path instead.
+- Probing Claude Code hook behaviour (US-006): run `claude --model haiku --permission-mode
+  default --settings <file>` in tmux. The settings file holds the logging hooks (a small Python
+  script appending each event as JSON), `"enabledPlugins": {"claude-speak@claude-speak": false}`
+  and an `env` with a logging `CLAUDE_SPEAK_PLAYER`. Pass `--permission-mode default` because the
+  user default auto-approves some calls, which then raise no dialog. A poller reading
+  `tmux capture-pane` every 50 ms timestamps the dialog. Add `--plugin-dir .` to test the working
+  copy end to end (data dir `claude-speak-inline`).
 - Ruff: pin `uvx ruff@0.15.4` (what CI and the gates use). Unpinned latest adds newer rules and
   reported 29 findings on `main` in 2026-11.
 - Orca worktree sessions: the isolation guard refuses commands whose text looks like a complex
