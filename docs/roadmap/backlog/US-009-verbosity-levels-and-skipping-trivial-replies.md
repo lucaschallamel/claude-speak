@@ -5,7 +5,7 @@ title: 'Skip trivial replies'
 epic: '3 Smarter speech'
 priority: 'High'
 story_points: 1
-status: 'Ready'
+status: 'In Progress'
 assignee: ''
 author: 'Claude Code'
 created: '2026-11-07'
@@ -15,6 +15,8 @@ github_issue: 9
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: [S1_KICKOFF] Scope reviewed, 6 challenges (all resolved or deferred); AC1 trims every non-letter at both ends; no user prompt in the tail means speak; profile standard, 1 point kept.
+> - **2026-11-29**: [S0_SELECT] Story selected, branch lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies (Orca worktree), pipeline initiated; status In Progress, card DOING.
 > - **2026-11-29**: Groomed: scope narrowed to skipping acknowledgements when no tool ran; renamed "Skip trivial replies"; 2 points to 1; status Ready. The file name keeps the old slug so links stay valid.
 > - **2026-11-16**: Backlog review: Narrowed to skipping trivial replies. Priority High.
 > - **2026-11-14**: Story file created from GitHub issue #9 (filed 2026-11-07); status Draft.
@@ -31,16 +33,16 @@ When a tool did run, the acknowledgement is still spoken: after a long tool run,
 
 ## Acceptance Criteria
 
-- [ ] **AC1**: A Stop reply whose whole text, after trimming whitespace, case and trailing punctuation, is one of `done`, `ok`, `okay`, `got it`, `noted`, `sure`, `will do`, `understood`, `thanks` is not spoken when no assistant `tool_use` appears in the turn. No worker is spawned.
+- [ ] **AC1**: A Stop reply whose whole text, lowercased and with every leading and trailing character that is not a letter removed (whitespace, punctuation, markdown, emoji), is one of `done`, `ok`, `okay`, `got it`, `noted`, `sure`, `will do`, `understood`, `thanks` is not spoken when no assistant `tool_use` appears in the turn. No worker is spawned.
 - [ ] **AC2**: The same reply is spoken when the turn used a tool.
 - [ ] **AC3**: Anything else is spoken as today, including bare "Yes." and "No.", replies with extra words ("Done, the tests pass."), and acknowledgements in a longer reply.
 - [ ] **AC4**: Questions (`PreToolUse` AskUserQuestion), permission prompts (`PermissionRequest`), interjections and `/speak` are never skipped.
-- [ ] **AC5**: Unit tests cover the text check (each listed word, punctuation and case variants, yes/no, longer replies) and the tool check (tool in the turn, tool only before the last user prompt, no tool), using a fixture transcript.
+- [ ] **AC5**: Unit tests cover the text check (each listed word, punctuation, case, markdown and emoji variants, yes/no, longer replies) and the tool check (tool in the turn, tool only before the last user prompt, no tool, no user prompt in the tail, unreadable transcript), using fixture transcripts.
 
 ## Technical Requirements
 
 - Gate in the Stop path of `cmd_hook`, just before `spawn_worker`. The urgent paths return earlier, so they can't reach it.
-- Cheap first: a pure text check (`is_trivial(text)`) with no IO. Only when it is true, read the transcript tail (`TRANSCRIPT_TAIL`, as `current_status` does) and look for an assistant `tool_use` block after the last real user prompt (`_is_user_prompt`). If the tail holds no user prompt, the whole tail counts as the turn.
+- Cheap first: a pure text check (`is_trivial(text)`) with no IO. Only when it is true, read the transcript tail (`TRANSCRIPT_TAIL`, as `current_status` does) and look for an assistant `tool_use` block after the last real user prompt (`_is_user_prompt`). If the tail holds no user prompt, the turn is longer than the tail, which only tool output makes, so it counts as a tool turn and the reply is spoken. An unreadable transcript is spoken too.
 - The word list is a named constant (`TRIVIAL_REPLIES`). No new setting: `/speak` still reads any reply on demand.
 - Hook latency stays around 50 ms. Long replies cost nothing extra.
 
@@ -50,6 +52,14 @@ When a tool did run, the acknowledgement is still spoken: after a long tool run,
 - A setting to turn the skip off.
 
 Effort: XS. Could go upstream: yes. Profile: standard (runtime code).
+
+## S1 decisions (2026-11-29)
+
+Kickoff: [US-009-s1-kickoff.md](../pipeline-audit-trail/artifacts/US-009-s1-kickoff.md).
+
+- Trimming: every non-letter at both ends goes, so "**Done.**", "Done ✅" and "OK 👍" are skipped; inner text is kept, so "Done, the tests pass." is spoken (Lucas).
+- No user prompt in the 256 KB tail means a long, tool-made turn: speak. The groomed rule ("the whole tail counts as the turn") could skip "Done." after one large tool result (Lucas).
+- French acknowledgements are not added: multilingual replies are US-010 (parked).
 
 ## Grooming decisions (2026-11-29)
 

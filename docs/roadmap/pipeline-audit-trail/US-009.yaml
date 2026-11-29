@@ -1,0 +1,157 @@
+schema_version: 2
+story_id: US-009
+story_path: docs/roadmap/backlog/US-009-verbosity-levels-and-skipping-trivial-replies.md
+github_issue: 'lucaschallamel/claude-speak#9'
+feature_branch: lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies
+worktree: ~/orca/workspaces/claude-speak/US-009-verbosity-levels-and-skipping-trivial-replies
+review_profile: standard
+change_surface:
+  code: true
+  docs: true
+  tests: true
+  architecture: false
+  security_sensitive: false
+  compliance_sensitive: false
+current_stage: S2_PLAN
+status: active
+status_reason: ''
+initiated_at: '2026-11-29T08:39:43Z'
+completed_at: ''
+stages:
+  S0_SELECT:
+    status: completed
+    completed_at: '2026-11-29T08:39:43Z'
+    evidence:
+      - 'Orca worktree US-009-verbosity-levels-and-skipping-trivial-replies on branch lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies, cut from main ed8d65b (Orca branch name kept; it carries the story ID)'
+      - 'Story status Ready -> In Progress; progress entry added; Kanban card TODO -> DOING'
+      - 'Label in progress added to issue #9 (standing decision of 2026-11-20)'
+      - 'pipeline_validator audit at init: passed (US-004, US-005, US-006, US-030, US-031, US-034), exit 0'
+      - 'Review profile standard (1 point, runtime code in the Stop hook path); security_sensitive false pending S1 (diff will touch scripts/claude_speak.py, on the trust-boundary list)'
+    commit: 'S0 changes committed with S1'
+  S1_KICKOFF:
+    status: completed
+    completed_at: '2026-11-29T09:00:00Z'
+    reviewers:
+      - 'Author (Claude Code) via /cu:story-kickoff'
+      - 'Lucas: two decisions via AskUserQuestion (speak when the tail holds no user prompt; trim every non-letter at both ends), both the recommended options'
+    evidence:
+      - 'Issue #9 re-read 2026-11-29: two comments (2026-11-16 backlog review, 2026-11-29 grooming), both already in the story file'
+      - 'Code read: cmd_hook Stop path, is_own_reply, _is_user_prompt, current_status, TRANSCRIPT_TAIL, speakable, spawn_worker (scripts/claude_speak.py)'
+      - 'Kickoff artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-009-s1-kickoff.md'
+      - 'Challenge log: 6 entries (standard minimum 3); 5 resolved, 1 deferred (French acknowledgements, to US-010), 0 open'
+      - 'Story file updated: AC1 trimming widened (non-letters at both ends), AC5 gains markdown/emoji, no-prompt-tail and unreadable-transcript cases, Technical Requirements reworded (no prompt in the tail means speak), S1 decisions section added'
+      - 'Story points re-estimated: stay at 1'
+      - 'Decisions posted on issue #9'
+      - 'Security: proposed not security-sensitive; trust boundary touched (scripts/claude_speak.py); reads a file the hook already reads, prints nothing; stated at S5'
+    commit: ''
+  S2_PLAN:
+    status: pending
+    completed_at: ''
+    reviewers: []
+    evidence: []
+    commit: ''
+  S3_EXECUTE:
+    status: pending
+    completed_at: ''
+    reviewers: []
+    evidence: []
+    commit: ''
+  S4_CODE_REVIEW:
+    status: pending
+    completed_at: ''
+    reviewers: []
+    evidence: []
+    commit: ''
+  S5_ARCH_SEC_COMP_REVIEW:
+    status: pending
+    completed_at: ''
+    reviewers: []
+    evidence: []
+    commit: ''
+  S6_TEST_QUALITY_VERIFY:
+    status: pending
+    completed_at: ''
+    reviewers: []
+    evidence: []
+    commit: ''
+  S7_CRITICAL_REVIEW:
+    status: pending
+    completed_at: ''
+    reviewers: []
+    evidence: []
+    commit: ''
+  S8_CAPTURE:
+    status: pending
+    completed_at: ''
+    reviewers: []
+    evidence: []
+    commit: ''
+  S9_CLOSE:
+    status: pending
+    completed_at: ''
+    evidence: []
+    commit: ''
+  S10_MERGE:
+    status: pending
+    completed_at: ''
+    evidence: []
+    commit: ''
+closure_checks:
+  backlog_status:
+    status: pending
+    reason: ''
+  board_status:
+    status: pending
+    reason: ''
+  dev_journal:
+    status: pending
+    reason: ''
+  memory_bank:
+    status: pending
+    reason: ''
+  readme_review:
+    status: pending
+    reason: ''
+  commit_evidence:
+    status: pending
+    reason: ''
+  pr_readiness:
+    status: pending
+    reason: ''
+  pr_creation:
+    status: pending
+    reason: 'Created at S10 after all close docs committed and pushed'
+  deliverables_resolved:
+    status: pending
+    reason: ''
+  dod_verified:
+    status: pending
+    reason: ''
+quality_gates:
+  lint:
+    status: pending
+    evidence: ''
+  unit_tests:
+    status: pending
+    evidence: ''
+  integration_tests:
+    status: pending
+    evidence: ''
+  functional_tests:
+    status: pending
+    evidence: ''
+  docs_quality:
+    status: pending
+    evidence: ''
+  validators:
+    status: pending
+    evidence: ''
+verified_claims: []
+pr_readiness:
+  status: pending
+  branch: lucaschallamel/US-009-verbosity-levels-and-skipping-trivial-replies
+  branch_clean: false
+  ready_for_pr: false
+  evidence: []
+bypasses: []
+notes: ''

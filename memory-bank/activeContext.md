@@ -7,7 +7,8 @@
 
 ## Currently working on
 
-Nothing in flight. US-006 merged as PR #49 (0d9ea2d) on 2026-11-29 and closed; next story per
+US-009 Skip trivial replies (#9), `/cu:pipe` S1 kickoff, Orca worktree
+`US-009-verbosity-levels-and-skipping-trivial-replies`. Before it: US-006 merged as PR #49 (0d9ea2d) on 2026-11-29 and closed; next story per
 `docs/ROADMAP.md` (milestone 3).
 
 ## Current phase
