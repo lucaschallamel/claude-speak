@@ -2,7 +2,7 @@
 story_id: 'US-033'
 story_type: 'user_story'
 title: 'Session lifecycle: state registry, SessionEnd cleanup, log rotation'
-epic: '3 Smarter speech'
+epic: '4 Session control'
 priority: 'High'
 story_points: 3
 status: 'Draft'

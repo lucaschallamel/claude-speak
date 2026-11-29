@@ -2,7 +2,7 @@
 story_id: 'US-049'
 story_type: 'user_story'
 title: 'send_cue never uses a proxy; release 0.5.0'
-epic: '4 Characters'
+epic: '3 Smarter speech'
 priority: 'Medium'
 story_points: 1
 status: 'Done'

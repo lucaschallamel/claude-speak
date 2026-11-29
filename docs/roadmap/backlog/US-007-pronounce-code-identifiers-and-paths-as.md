@@ -2,7 +2,7 @@
 story_id: 'US-007'
 story_type: 'user_story'
 title: 'Pronounce code identifiers and paths as words'
-epic: '3 Smarter speech'
+epic: '4 Session control'
 priority: 'High'
 story_points: 2
 status: 'Draft'
