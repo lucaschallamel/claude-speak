@@ -58,6 +58,7 @@ Revisit when the need shows up in daily use.
 - [ ] [US-008](roadmap/backlog/US-008-facts-aware-summaries.md) ([#8](https://github.com/lucaschallamel/claude-speak/issues/8)): Facts-aware summaries: tests, files changed, commits
 - [ ] [US-010](roadmap/backlog/US-010-french-and-multilingual-replies-with-a.md) ([#10](https://github.com/lucaschallamel/claude-speak/issues/10)): French and multilingual replies with a matching voice
 - [ ] [US-014](roadmap/backlog/US-014-voice-blends.md) ([#14](https://github.com/lucaschallamel/claude-speak/issues/14)): Voice blends: custom voices mixed from Kokoro style vectors
+- [ ] [US-048](roadmap/backlog/US-048-plugin-name-fails-validate-reserved-prefix.md) ([#48](https://github.com/lucaschallamel/claude-speak/issues/48)): Plugin name fails `claude plugin validate` (reserved `claude-` prefix); decide rename or upstream (found in US-006)
 
 ## Cut
 

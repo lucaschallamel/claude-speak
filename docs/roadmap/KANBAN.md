@@ -27,6 +27,8 @@ methodology: continuous-flow
 
 - [ ] [[US-047-speak-mcp-elicitation-and-agent-needs-input]]
 
+- [ ] [[US-048-plugin-name-fails-validate-reserved-prefix]]
+
 ## DOING
 
 - [/] [[US-006-speak-permission-prompts-and-alert-the]]
