@@ -164,7 +164,8 @@ stages:
     reviewers:
       - 'Delegated to /cu:dev-journal, /cu:memory-update, /cu:readme-update'
     evidence:
-      - 'Dev journal: docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md (why, S1 measurement, S3 build, what each review and live check changed, principle codes, final state, reflection)'
+      - 'docs/dev-journal/2026/11/2026-11-29-us-006-spoken-permission-prompts.md'
+      - 'Journal sections: why, S1 measurement, S3 build, what each review and live check changed, principle codes, final state, reflection (path alone above: the validator reads the first journal evidence line as the path; its reason parser only accepts a docs-copper/ prefix)'
       - 'Memory bank: activeContext.md (US-034 block rolled verbatim to archive/activeContext-archive.md first, US-006 session block, next steps incl. the #48 question), progress.md (works, decision log, known issues, history), systemPatterns.md (observe-only hooks, one split per job, fork divergences, two anti-patterns), techContext.md (tmux probe recipe for hook behaviour); projectbrief.md and productContext.md unchanged (scope and product unchanged)'
       - 'prune-memory-bank.py --dry-run: nothing to roll; check-memory-bank-consistency.py (COPPER_DOCS_ROOT=.): PASS, exit 0; budget table not readable from here (sizes unverified)'
       - 'README review: README.md priority-lanes bullet names permission prompts and the first-sentence start (the permission-prompt bullet was updated at S3-S7); docs/dev-journal/README.md and docs/roadmap/README.md generic and accurate, unchanged'
