@@ -40,6 +40,10 @@
   user default auto-approves some calls, which then raise no dialog. A poller reading
   `tmux capture-pane` every 50 ms timestamps the dialog. Add `--plugin-dir .` to test the working
   copy end to end (data dir `claude-speak-inline`).
+- Checking transcript logic on real data (US-009): load `scripts/claude_speak.py` as a module and
+  replay its helpers (`_is_user_prompt`, `_is_tool_step`, `turn_used_tool`) over the most recent
+  150-400 files in `~/.claude/projects/*/*.jsonl`, cutting each at an end-of-turn point and writing
+  the slice to the scratchpad. Read-only; the counts go in the story.
 - Ruff: pin `uvx ruff@0.15.4` (what CI and the gates use). Unpinned latest adds newer rules and
   reported 29 findings on `main` in 2026-11.
 - Orca worktree sessions: the isolation guard refuses commands whose text looks like a complex

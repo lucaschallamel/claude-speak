@@ -23,7 +23,9 @@
 - Merged to main (US-006, PR #49, 2026-11-29): permission prompts are spoken from an observe-only
   `PermissionRequest` hook; an approved prompt is hushed; urgent speech starts with its first
   sentence alone (first audio about 0.6-0.8 s after the dialog).
-- 187 unit tests (17 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
+- On branch, not merged (US-009, 2026-11-29): a bare acknowledgement ("Done.", "OK", "Got it.")
+  after a turn with no tool call is not spoken; tool turns, "Yes"/"No" and urgent speech always are.
+- 187 unit tests on main, 209 on the US-009 branch (17 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
   Linux and macOS.
 
 ## Milestones

@@ -5,8 +5,6 @@ methodology: continuous-flow
 
 ## TODO
 
-- [ ] [[US-009-verbosity-levels-and-skipping-trivial-replies]]
-
 - [ ] [[US-032-mute-one-session-not-all]]
 
 - [ ] [[US-007-pronounce-code-identifiers-and-paths-as]]
@@ -28,6 +26,8 @@ methodology: continuous-flow
 - [ ] [[US-047-speak-mcp-elicitation-and-agent-needs-input]]
 
 ## DOING
+
+- [/] [[US-009-verbosity-levels-and-skipping-trivial-replies]]
 
 ## DONE
 
