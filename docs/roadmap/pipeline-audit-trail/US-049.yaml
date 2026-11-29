@@ -11,7 +11,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S5_ARCH_SEC_COMP_REVIEW
+current_stage: S7_CRITICAL_REVIEW
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T09:15:43Z'
@@ -89,8 +89,37 @@ stages:
       - 'After ponytail fix: python3 -m unittest discover tests: Ran 188 tests, OK; ruff@0.15.4: All checks passed'
       - 'After fixes: python3 -m unittest discover tests: Ran 189 tests, OK; ruff@0.15.4: All checks passed'
     commit: '1e03d254913ae09ad3afb5ad6ee935fc002cde67'
-  S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
-  S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
+  S5_ARCH_SEC_COMP_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T11:50:00Z'
+    reviewed_commit: 'f3385483a81ffbe3c06224d1beacabddd596f6f7'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/arch-review.md, fresh-context-review.md, story file, git diff main...f338548, CLAUDE.md, docs/avatar-interface.md, README.md and source files; no ADRs named; Verdict dictated: no'
+      - 'Author pass after the fresh report: no further findings'
+    evidence:
+      - 'Delegated to /cu:arch-review (fresh-context): PASS'
+      - 'Findings: 0 critical, 0 high, 0 medium, 2 low, 3 info (all fresh); risk register R1-R3 (all low impact)'
+      - 'trust boundary touched, not security-sensitive: scripts/claude_speak.py send_cue only stops routing a best-effort POST of two validated enum values (valid_cue) through a proxy; no new input read, no user or model text leaves the machine, TLS verification and redirect handling unchanged, hooks stay observe-only (Lucas, S1; fresh reviewer confirmed)'
+      - 'User disposition (Lucas): "review, assess, mitigate all issues, findings and risks, if any, with precision and care"'
+      - 'Low 1 / R1 (0.4.0 server cannot /quit, drops spoken cues until idle exit): mitigated by README:244-248 pkill line and the 0.5.0 update block keeping it once; pattern checked against the live installed 0.4.0 server: pgrep -fc matched 2 processes (uv wrapper and python), dev data dirs not matched'
+      - 'Low 2 / R3 (non-loopback avatar bypasses a corporate proxy): payload is two enum values; documented in README and docs/avatar-interface.md; loopback-only restriction not built (out of scope)'
+      - 'R2 (remote avatar only reachable through a proxy loses /cue): out of scope since S1, documented'
+      - 'Info 3-5: no action (TLS and redirects as before, stdlib only, hook path untouched, tests prove the bypass)'
+      - 'No code change needed at S5'
+    commit: 'no changes (S5 record committed with S6)'
+  S6_TEST_QUALITY_VERIFY:
+    status: completed
+    completed_at: '2026-11-29T12:05:00Z'
+    reviewers:
+      - 'Delegated to /cu:qa-gate, adapted to this project (no npm, pytest or prettier): unittest, pinned ruff, story validator, pipeline audit'
+    evidence:
+      - 'qa-gate: PASS at f3385483a81ffbe3c06224d1beacabddd596f6f7'
+      - 'Gate 1 unit tests: 188 OK, exit 0'
+      - 'Gate 2 lint: ruff@0.15.4 defaults and E4,E7,E9,F,I: All checks passed, exit 0'
+      - 'Gate 3 formatting: not applicable (no formatter configured in the project)'
+      - 'Gate 4 story validator: all pass, exit 0'
+      - 'Pipeline audit 7/7; claude plugin validate exit 1 pre-existing (reserved name, same on main), not counted as a gate of this story'
+    commit: ''
   S7_CRITICAL_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
@@ -107,13 +136,67 @@ closure_checks:
   deliverables_resolved: { status: pending, reason: '' }
   dod_verified: { status: pending, reason: '' }
 quality_gates:
-  lint: { status: pending, evidence: '' }
-  unit_tests: { status: pending, evidence: '' }
-  integration_tests: { status: pending, evidence: '' }
-  functional_tests: { status: pending, evidence: '' }
-  docs_quality: { status: pending, evidence: '' }
-  validators: { status: pending, evidence: '' }
-verified_claims: []
+  lint:
+    status: pass
+    evidence: 'uvx ruff@0.15.4 check --no-cache scripts tests (defaults) and --select E4,E7,E9,F,I: All checks passed! (at f338548); py_compile ok on claude_speak.py, server.py, test_client.py; plugin.json and hooks.json parse'
+  unit_tests:
+    status: pass
+    evidence: 'python3 -m unittest discover tests: Ran 188 tests, OK, exit 0 (at f338548); local env matches CI (numpy 2.5.4, no kokoro_onnx)'
+  integration_tests:
+    status: pass
+    evidence: 'CueTest.test_cue_bypasses_a_proxy: real HTTP server on 127.0.0.1 with a dead http_proxy/HTTP_PROXY; fails on a simulated revert to the default opener, passes with the fix'
+  functional_tests:
+    status: not_applicable
+    evidence: 'No live avatar run: the avatar side (agent-avatar US-003) is not deployed; the real-server test exercises the same /cue POST end to end'
+  docs_quality:
+    status: not_applicable
+    evidence: 'No markdown/JSON formatter in the project (no package.json or prettier config). README.md and docs/avatar-interface.md sentences reviewed at S4 and S5'
+  validators:
+    status: pass
+    evidence: 'user-story-validator.py docs/roadmap/backlog/: all pass, exit 0; pipeline_validator audit: 7/7 pass; verify S0-S5: pass. claude plugin validate exits 1 on the reserved plugin name claude-speak, same on main ed8d65b (pre-existing, not this story)'
+verified_claims:
+  - claim: 'Unit test suite passes'
+    command: 'python3 -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Python lint passes (pinned ruff)'
+    command: 'uvx ruff@0.15.4 check --no-cache scripts tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'Python lint passes with import and error rules'
+    command: 'uvx ruff@0.15.4 check --no-cache --select E4,E7,E9,F,I scripts tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'All backlog stories pass validation'
+    command: 'python3 user-story-validator.py docs/roadmap/backlog/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+  - claim: 'Pipeline corpus audit passes (7/7)'
+    command: 'python3 pipeline_validator.py audit --root .'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+  - claim: 'New proxy test fails without the fix (red check)'
+    command: 'python3 scratchpad/red.py (build_opener patched to the default proxy opener): failures=1 is the expected result; the script itself exits 0'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
 pr_readiness: { status: pending, branch: '', branch_clean: false, ready_for_pr: false, evidence: [] }
 bypasses: []
 notes: ''
