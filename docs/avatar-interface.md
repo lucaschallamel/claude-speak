@@ -20,8 +20,9 @@ avatar renders anything, captions and persona routing on the avatar side.
    the cue arrives with the audio it belongs to.
 2. **`POST <CLAUDE_SPEAK_AVATAR_URL>/cue`** with `{"mood": "...", "gesture": "..."}`, sent by
    the client for a cue with nothing to say. It is best effort, with a 1 s timeout, and only sent
-   when `CLAUDE_SPEAK_AVATAR_URL` is set. It never goes through a proxy: `http_proxy` and the
-   other proxy variables are ignored, so the avatar must be reachable directly.
+   when `CLAUDE_SPEAK_AVATAR_URL` is set. It never goes through a proxy: `http_proxy`, the
+   other proxy variables and macOS system proxy settings are ignored, so the avatar must be
+   reachable directly.
 
 ## How speech is cut into runs
 

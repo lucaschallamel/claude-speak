@@ -66,7 +66,7 @@ stages:
       - 'uvx ruff@0.15.4 check scripts tests: All checks passed'
       - 'claude plugin validate .: fails on the reserved plugin name claude-speak, pre-existing (same error on main ed8d65b), not caused by this story'
       - 'Deviation log: none; only the 5 planned files changed'
-    commit: ''
+    commit: '257ccf4'
   S4_CODE_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S5_ARCH_SEC_COMP_REVIEW: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S6_TEST_QUALITY_VERIFY: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }

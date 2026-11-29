@@ -26,6 +26,8 @@ import claude_speak as cs  # noqa: E402
 
 # Settings come from the environment too; keep the developer's own out of the tests.
 CLEAN_ENV = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE_PLUGIN_OPTION_")}
+# Nothing listens on port 1, so a request sent through this proxy is refused at once.
+DEAD_PROXY = "http://127.0.0.1:1"
 
 
 class TempDataTest(unittest.TestCase):
@@ -84,18 +86,19 @@ class CueTest(unittest.TestCase):
 
     def test_unknown_cue_values_are_not_sent(self):
         with mock.patch.dict(os.environ, {"CLAUDE_SPEAK_AVATAR_URL": "http://127.0.0.1:9"}), \
-                mock.patch.object(cs.urllib.request, "build_opener") as opener:
+                mock.patch.object(cs.urllib.request.OpenerDirector, "open") as opener:
             cs.send_cue("ecstatic", "backflip")
         opener.assert_not_called()
 
     def test_no_avatar_url_sends_nothing(self):
         env = {k: v for k, v in os.environ.items() if k != "CLAUDE_SPEAK_AVATAR_URL"}
         with mock.patch.dict(os.environ, env, clear=True), \
-                mock.patch.object(cs.urllib.request, "build_opener") as opener:
+                mock.patch.object(cs.urllib.request.OpenerDirector, "open") as opener:
             cs.send_cue("happy", "thumbup")
         opener.assert_not_called()
 
-    def test_cue_bypasses_a_proxy(self):
+    def avatar(self):
+        """A real avatar /cue endpoint on 127.0.0.1; returns (url, posts received)."""
         got = []
 
         class Avatar(http.server.BaseHTTPRequestHandler):
@@ -111,12 +114,26 @@ class CueTest(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
+        return f"http://127.0.0.1:{server.server_port}", got
+
+    def test_cue_bypasses_a_proxy(self):
+        url, got = self.avatar()
         env = {k: v for k, v in os.environ.items() if k.lower() != "no_proxy"}
-        env.update({"CLAUDE_SPEAK_AVATAR_URL": f"http://127.0.0.1:{server.server_port}",
-                    "http_proxy": "http://127.0.0.1:1", "HTTP_PROXY": "http://127.0.0.1:1"})
+        env.update({"CLAUDE_SPEAK_AVATAR_URL": url,
+                    "http_proxy": DEAD_PROXY, "HTTP_PROXY": DEAD_PROXY})
         with mock.patch.dict(os.environ, env, clear=True):
             cs.send_cue("happy", "thumbup")
         self.assertEqual(got, [("/cue", {"mood": "happy", "gesture": "thumbup"})])
+
+    def test_cue_bypasses_a_system_proxy(self):
+        # urllib's default opener takes proxies from getproxies(), which on macOS also reads the
+        # system settings; a dead one there must not swallow the cue either.
+        url, got = self.avatar()
+        with mock.patch.dict(os.environ, {"CLAUDE_SPEAK_AVATAR_URL": url}), \
+                mock.patch.object(cs.urllib.request, "getproxies", return_value={"http": DEAD_PROXY}), \
+                mock.patch.object(cs.urllib.request, "proxy_bypass", return_value=False):
+            cs.send_cue("sad", "shrug")
+        self.assertEqual(got, [("/cue", {"mood": "sad", "gesture": "shrug"})])
 
 
 class OwnReplyTest(unittest.TestCase):
@@ -413,7 +430,7 @@ class LanesTest(TempDataTest):
                 mock.patch("sys.stdin", io.StringIO(json.dumps(job))), \
                 mock.patch.object(cs, "server_health", return_value=None), \
                 mock.patch.object(cs, "prepare", return_value=summary), \
-                mock.patch.object(cs.urllib.request, "build_opener") as opener, \
+                mock.patch.object(cs.urllib.request.OpenerDirector, "open") as opener, \
                 mock.patch.object(cs, "send_to_server") as send:
             cs.cmd_worker(mock.Mock(data_dir=str(self.data)))
         return send, opener
@@ -427,7 +444,7 @@ class LanesTest(TempDataTest):
     def test_a_cue_with_nothing_to_say_still_goes_to_cue(self):
         send, opener = self.cued("[sad shrug]")
         send.assert_not_called()
-        self.assertTrue(opener.return_value.open.call_args.args[0].full_url.endswith("/cue"))
+        self.assertTrue(opener.call_args.args[0].full_url.endswith("/cue"))
 
     def test_an_unknown_spoken_cue_is_dropped_and_the_text_still_spoken(self):
         send, opener = self.cued("[ecstatic backflip] Fixed it.")
