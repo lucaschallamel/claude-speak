@@ -23,9 +23,9 @@
 - Merged to main (US-006, PR #49, 2026-11-29): permission prompts are spoken from an observe-only
   `PermissionRequest` hook; an approved prompt is hushed; urgent speech starts with its first
   sentence alone (first audio about 0.6-0.8 s after the dialog).
-- On branch, not merged (US-009, 2026-11-29): a bare acknowledgement ("Done.", "OK", "Got it.")
+- Merged to main (US-009, PR #53, 2026-11-29): a bare acknowledgement ("Done.", "OK", "Got it.")
   after a turn with no tool call is not spoken; tool turns, "Yes"/"No" and urgent speech always are.
-- 187 unit tests on main, 209 on the US-009 branch (17 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
+- 209 unit tests (17 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
   Linux and macOS.
 
 ## Milestones
@@ -108,3 +108,4 @@
 - 2026-11-20: US-031 settings drift test delivered through the full pipeline (PR #43, de4a0ee).
 - 2026-11-28: US-034 avatar integration contract delivered through the full pipeline (PR #45, d26b54a).
 - 2026-11-29: US-006 spoken permission prompts delivered through the full pipeline (PR #49, 0d9ea2d).
+- 2026-11-29: US-009 skip trivial replies delivered through the full pipeline (PR #53, 69153d5).

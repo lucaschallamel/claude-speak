@@ -7,8 +7,7 @@
 
 ## Currently working on
 
-US-009 Skip trivial replies (#9), `/cu:pipe` S8 capture done (S0-S7 complete), Orca worktree
-`US-009-verbosity-levels-and-skipping-trivial-replies`. Before it: US-006 merged as PR #49 (0d9ea2d) on 2026-11-29 and closed; next story per
+Nothing in flight. US-009 merged as PR #53 (69153d5) on 2026-11-29 and closed; next story per
 `docs/ROADMAP.md` (milestone 3).
 
 ## Current phase
@@ -46,8 +45,7 @@ Characters, was taken next (2026-11-28); order in `docs/ROADMAP.md`.
       spoken replies show no mood on the avatar.
 - [x] US-006: merged as PR #49 (0d9ea2d), CI 4/4 green; closed. The 0.5.0 bump retires a
       running 0.4.0 server, which until then packs urgent speech as before.
-- [/] US-009: S9 close docs, S10 push and PR (merge only on Lucas's approval), then the
-      post-merge close PR.
+- [x] US-009: merged as PR #53 (69153d5), CI 4/4 green; closed.
 - [-] #48 (reserved plugin name): closed as not planned (Lucas, 2026-11-29); the name stays.
 - [ ] US-047 (#47): other notification types (MCP elicitation, agent needs input).
 - [ ] Laptops: Lucas runs the 0.4.0 update block on each when he is on it.
