@@ -273,6 +273,7 @@ class Clip:
     mood: str = ""
     gesture: str = ""
     persona: str = ""
+    first_alone: bool = False  # how its text was split (Job.first_alone), so a replay lines up
 
 
 def hook_time(at, now: float) -> float:
@@ -512,7 +513,8 @@ class Speaker:
         """The rest of a preempted job: chunks made but not yet played are reused."""
         rest = Job(job.session, job.text, job.voice, job.speed, priority=job.priority, at=job.at,
                    clip=Clip(list(job.made), job.rate, time.time()), played=job.played,
-                   utterance=job.utterance, mood=job.mood, gesture=job.gesture, persona=job.persona)
+                   utterance=job.utterance, mood=job.mood, gesture=job.gesture, persona=job.persona,
+                   first_alone=job.first_alone)
         rest.made = rest.clip.chunks[:job.played]  # whole once the rest is made, for /replay
         return rest
 
@@ -550,7 +552,8 @@ class Speaker:
                     return False
                 # A stored clip is whole, so its text adds no synthesis (_audio); it reaches the player.
                 job = Job(key, clip.text, "", 1.0, clip=clip, replay=True, priority=REPLAY_PRIORITY,
-                          mood=clip.mood, gesture=clip.gesture, persona=clip.persona)
+                          mood=clip.mood, gesture=clip.gesture, persona=clip.persona,
+                          first_alone=clip.first_alone)
             self._cancel_current()
             self.queue.insert(0, job)
             self.busy_until = now + 3600
@@ -570,7 +573,7 @@ class Speaker:
             now = time.time()
             self.clips = {s: c for s, c in self.clips.items() if now - c.stored_at < REPLAY_KEEP}
             self.clips[job.session] = Clip(list(chunks), rate, now, job.text, job.mood,
-                                           job.gesture, job.persona)
+                                           job.gesture, job.persona, job.first_alone)
             self.last_clip = job.session
             while len(self.clips) > REPLAY_SESSIONS:
                 del self.clips[min(self.clips, key=lambda s: self.clips[s].stored_at)]

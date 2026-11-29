@@ -15,7 +15,7 @@ github_issue: 6
 
 > [!note]- Progress updates
 >
-> - **2026-11-29**: [S7_CRITICAL_REVIEW] Fresh DoD verification PASS (29 pass, 0 fail, 4 warn). AC1 tightened at Lucas's request: urgent speech keeps its first sentence alone, first audio +0.57-0.81 s (was +1.0-1.8 s); plugin-name issue filed separately; 185 tests.
+> - **2026-11-29**: [S7_CRITICAL_REVIEW] Fresh DoD verification PASS (29 pass, 0 fail, 4 warn). AC1 tightened at Lucas's request: urgent speech keeps its first sentence alone, first audio +0.57-0.81 s (was +1.0-1.8 s); plugin-name issue filed (#48); fresh review of the chunking change found a stored replay misaligned, fixed; 187 tests.
 > - **2026-11-28**: [S5_ARCH_SEC_COMP_REVIEW] Fresh review PASS (1 medium, 3 low, 4 info); all mitigated at Lucas's request: the wrapper exits 0 for `hook` (exit 2 could deny), the description is said as Claude's claim, tool names capped at 64 characters, an approved prompt is hushed on PostToolUse (live: hush 0.1 s after approval), log exposure documented; story kept not security-sensitive; 180 tests.
 > - **2026-11-28**: [S4_CODE_REVIEW] Ponytail review: 3 nice-to-have findings fixed (bc4d4bc); live check: prompts in one turn come one at a time, and the dialog does not wait for the hook (a decision within the timeout still counts), so the docs were corrected; 175 tests.
 > - **2026-11-28**: [S4_CODE_REVIEW] Fresh review PASS (1 medium, 4 low, 5 info); all mitigated at Lucas's request: MCP names spoken as words, description capped at 80 characters, wrapper stderr, hook timeout 2 s; 175 tests.

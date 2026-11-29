@@ -660,6 +660,20 @@ class LanesTest(unittest.TestCase):
         sp._remember(job, ["c1", "c2"], 24000)
         self.assertIn("a", sp.clips)
 
+    def test_a_stored_urgent_clip_replays_with_the_same_chunks(self):  # US-006, S7 fresh review
+        sp = speaker()
+        sp._remember(server.Job("a", "First. Second.", "v", 1.0, first_alone=True), ["c1", "c2"], 24000)
+        self.assertTrue(sp.replay("a"))
+        replay = sp.queue[0]
+        self.assertEqual(replay.chunks(), ["First.", "Second."])  # the player texts line up with c1, c2
+        sp.clips.clear()
+        sp._remember(replay, ["c1"], 24000)
+        self.assertNotIn("a", sp.clips)  # a replay stopped after one of two chunks is not whole
+
+    def test_a_resumed_urgent_job_keeps_its_chunks(self):  # latent today: urgent is never preempted
+        job = server.Job("a", "First. Second.", "v", 1.0, first_alone=True, made=["c1"], rate=24000, played=1)
+        self.assertEqual(server.Speaker._resumed(job).chunks(), ["First.", "Second."])
+
     def test_a_question_still_replaces_its_session_s_status_line(self):
         sp = speaker()
         cur = self.playing(sp, "a", server.LOW)
