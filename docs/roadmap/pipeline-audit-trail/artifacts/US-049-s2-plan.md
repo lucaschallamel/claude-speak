@@ -62,4 +62,25 @@
 If S3 needs anything beyond `scripts/claude_speak.py`, `tests/test_client.py`, `README.md`,
 `docs/avatar-interface.md` and `.claude-plugin/plugin.json`, stop and record the deviation.
 
+## As built (recorded at S7)
+
+The plan above is kept as written. S3 to S5 changed it in three places, all inside the deviation
+rule's file list:
+
+1. **Patch target (step 2).** The mocked tests patch `urllib.request.OpenerDirector.open`, not
+   `build_opener`. The S4 review found that patching `build_opener` misses a revert to `urlopen`
+   in the "nothing sent" tests, because `urlopen` uses a different opener. Patching
+   `OpenerDirector.open` catches every opener (commit 1e03d25).
+2. **Docs wording (step 5).** The README and `docs/avatar-interface.md` say the post ignores
+   `http_proxy`, the other proxy variables and macOS system proxy settings. `ProxyHandler({})`
+   ignores all of them, so the docs name them all, not only `http_proxy`/`HTTPS_PROXY`.
+3. **Gate (step 8).** `claude plugin validate .` exits 1 because the name `claude-speak` is
+   reserved. It fails the same way on `main`, so it is not caused by this story, and renaming the
+   plugin is a separate decision. The gate that ran instead: unit tests, pinned ruff and the
+   manifest JSON check (S6).
+
+A system-proxy test was added at S4 and removed after the ponytail review as redundant: urllib's
+system-proxy lookup goes through the same `ProxyHandler` that `ProxyHandler({})` replaces
+(commit f338548).
+
 **Last updated**: 2026-11-29, Claude Code.

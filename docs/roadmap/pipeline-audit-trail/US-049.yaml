@@ -137,7 +137,7 @@ stages:
       - 'Info 3 fixed: story overview now lists every story in 0.5.0 (US-030, US-031, US-034, US-006, US-049); git log 85694da..main shows only doc commits for US-005 and US-009'
       - 'Info 2: remote avatar behind a proxy out of scope since S1, documented'
       - 'Challenge log (lightweight, 2 perspectives): [User] Will cues reach the avatar right after updating? Only once the 0.4.0 server is gone: the 0.5.0 update block keeps the pkill line, checked against the live server at S5. resolved. [Maintainer] Does the early 0.5.0 leave the roadmap wrong? Yes until S8: ROADMAP and memory bank get 0.5.0 now, rest of milestone 3 as 0.6.0 (Lucas S1). resolved at S8'
-    commit: ''
+    commit: '1183fd3'
   S8_CAPTURE: { status: pending, completed_at: '', reviewers: [], evidence: [], commit: '' }
   S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }

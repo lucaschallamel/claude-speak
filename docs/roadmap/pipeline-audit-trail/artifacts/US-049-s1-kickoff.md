@@ -53,14 +53,14 @@ No entry is open.
 
 ## Implementation outline (refined at S2)
 
-- [ ] `send_cue`: replace `urllib.request.urlopen(req, timeout=1)` with
+- [x] `send_cue`: replace `urllib.request.urlopen(req, timeout=1)` with
       `urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=1)`.
-- [ ] Tests: move the four cue tests from patching `urlopen` to patching the opener; add the
+- [x] Tests: move the four cue tests from patching `urlopen` to patching the opener; add the
       AC2 test (real local server, `http_proxy`/`HTTP_PROXY` set to a dead address, `no_proxy`
       cleared).
-- [ ] Docs: one line each in README and `docs/avatar-interface.md` that `/cue` ignores proxies.
-- [ ] `plugin.json` 0.4.0 to 0.5.0.
-- [ ] Full suite green (`python3 -m unittest discover tests`).
+- [x] Docs: one line each in README and `docs/avatar-interface.md` that `/cue` ignores proxies.
+- [x] `plugin.json` 0.4.0 to 0.5.0.
+- [x] Full suite green (`python3 -m unittest discover tests`).
 
 **Effort**: under an hour; 1 point holds.
 

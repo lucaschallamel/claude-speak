@@ -9,7 +9,7 @@ avatar renders anything, captions and persona routing on the avatar side.
 **Related**: [README](../README.md) (`CLAUDE_SPEAK_PLAYER`, fork additions),
 [US-034](roadmap/backlog/US-034-avatar-integration-contract.md),
 [US-016 Personas](roadmap/backlog/US-016-personas.md).
-**Last updated**: 2026-11-28 (US-034).
+**Last updated**: 2026-11-29 (US-049: `/cue` never goes through a proxy).
 
 ## Two channels
 
