@@ -15,6 +15,7 @@ github_issue: 9
 
 > [!note]- Progress updates
 >
+> - **2026-11-29**: [S9_CLOSE] AC1-AC5 ticked (verified by the S7 fresh review, AC2 and AC5b re-verified on c13ae4e); close docs committed; status stays In Progress until the merge.
 > - **2026-11-29**: [S8_CAPTURE] Dev journal written, memory bank updated (US-006 block archived), READMEs reviewed (no change needed).
 > - **2026-11-29**: [S7_CRITICAL_REVIEW] Fresh DoD review FAIL on AC2 (a mid-turn prompt logged after a queue-operation or attachment entry hid the tool step); fixed with a second gap found in the re-scan (prompt at the top of a cut tail); 72 of 72 real mid-turn prompts caught; 209 tests.
 > - **2026-11-29**: [S5_ARCH_SEC_COMP_REVIEW] Fresh review PASS (1 medium, 1 low, 3 info), all mitigated: 40-character cap before the trim regex (quadratic on long non-letter runs), malformed entries speak; trust boundary touched, not security-sensitive; 208 tests.
@@ -38,11 +39,11 @@ When a tool did run, the acknowledgement is still spoken: after a long tool run,
 
 ## Acceptance Criteria
 
-- [ ] **AC1**: A Stop reply whose whole text, lowercased and with every leading and trailing character that is not a letter removed (whitespace, punctuation, markdown, emoji), is one of `done`, `ok`, `okay`, `got it`, `noted`, `sure`, `will do`, `understood`, `thanks` is not spoken when no assistant `tool_use` appears in the turn. No worker is spawned.
-- [ ] **AC2**: The same reply is spoken when the turn used a tool.
-- [ ] **AC3**: Anything else is spoken as today, including bare "Yes." and "No.", replies with extra words ("Done, the tests pass."), and acknowledgements in a longer reply.
-- [ ] **AC4**: Questions (`PreToolUse` AskUserQuestion), permission prompts (`PermissionRequest`), interjections and `/speak` are never skipped.
-- [ ] **AC5**: Unit tests cover the text check (each listed word, punctuation, case, markdown and emoji variants, yes/no, longer replies) and the tool check (tool in the turn, tool only before the last user prompt, no tool, no user prompt in the tail, unreadable transcript), using fixture transcripts.
+- [x] **AC1**: A Stop reply whose whole text, lowercased and with every leading and trailing character that is not a letter removed (whitespace, punctuation, markdown, emoji), is one of `done`, `ok`, `okay`, `got it`, `noted`, `sure`, `will do`, `understood`, `thanks` is not spoken when no assistant `tool_use` appears in the turn. No worker is spawned.
+- [x] **AC2**: The same reply is spoken when the turn used a tool.
+- [x] **AC3**: Anything else is spoken as today, including bare "Yes." and "No.", replies with extra words ("Done, the tests pass."), and acknowledgements in a longer reply.
+- [x] **AC4**: Questions (`PreToolUse` AskUserQuestion), permission prompts (`PermissionRequest`), interjections and `/speak` are never skipped.
+- [x] **AC5**: Unit tests cover the text check (each listed word, punctuation, case, markdown and emoji variants, yes/no, longer replies) and the tool check (tool in the turn, tool only before the last user prompt, no tool, no user prompt in the tail, unreadable transcript), using fixture transcripts.
 
 ## Technical Requirements
 
