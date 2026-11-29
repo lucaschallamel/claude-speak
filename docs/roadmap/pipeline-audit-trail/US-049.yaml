@@ -11,7 +11,7 @@ change_surface:
   architecture: false
   security_sensitive: false
   compliance_sensitive: false
-current_stage: S9_CLOSE
+current_stage: S10_MERGE
 status: active
 status_reason: ''
 initiated_at: '2026-11-29T09:15:43Z'
@@ -150,8 +150,16 @@ stages:
       - 'ROADMAP.md: milestone 3 heading "release 0.5.0 now, the rest as 0.6.0", release note line, US-049 listed [/]'
       - '/cu:readme-update: README.md current (proxy sentence at 212-214, pkill line at 246-248); docs/dev-journal/README.md current; docs/roadmap/README.md notes local-only stories and that GitHub #49 is a PR, not US-049'
       - 'Story progress entries reordered newest first (matches US-006) and S8 entry added'
+    commit: 'dbf3b9b'
+  S9_CLOSE:
+    status: completed
+    completed_at: '2026-11-29T19:45:00Z'
+    evidence:
+      - '/cu:story-update: AC1-AC5 each carry their evidence (path:line, commit); S9 progress entry added; status stays In Progress (Done, card DONE and the ROADMAP line flip in the post-merge close PR)'
+      - '/cu:readme-update: nothing changed since the S8 review (README.md, docs/dev-journal/README.md, docs/roadmap/README.md); no further edit'
+      - 'Closure checklist items 3-8: journal on disk, memory bank changed in dbf3b9b, README change in dbf3b9b, close docs committed here, DoD verified at S7, 6 verified_claims recorded'
+      - 'Tests 188 OK; pipeline audit 7/7; user-story-validator exit 0'
     commit: ''
-  S9_CLOSE: { status: pending, completed_at: '', evidence: [], commit: '' }
   S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
 closure_checks:
   backlog_status: { status: pending, reason: '' }
@@ -165,11 +173,19 @@ closure_checks:
   readme_review:
     status: pass
     reason: '3 READMEs reviewed; docs/roadmap/README.md updated (local-only stories), README.md and docs/dev-journal/README.md already current'
-  commit_evidence: { status: pending, reason: '' }
-  pr_readiness: { status: pending, reason: '' }
+  commit_evidence:
+    status: pass
+    reason: 'Every completed stage records a commit; conventional commits on the branch (2991b30 .. S9)'
+  pr_readiness:
+    status: pass
+    reason: 'Branch clean after the S9 commit, 188 tests OK, S0-S9 verified; PR at S10'
   pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
-  deliverables_resolved: { status: pending, reason: '' }
-  dod_verified: { status: pending, reason: '' }
+  deliverables_resolved:
+    status: pass
+    reason: 'send_cue fix, real-socket test, mocked tests on OpenerDirector.open, README and avatar-interface.md lines, 0.5.0 bump, ROADMAP and memory bank on 0.5.0 and 0.6.0, journal; remote avatar behind a proxy out of scope and documented'
+  dod_verified:
+    status: pass
+    reason: 'S7 fresh DoD verification PASS (21 pass, 0 fail, 2 warn, 5 skip) on 22b83e8; both warnings (readme_review, ready_for_pr) closed at S8 and S9'
 quality_gates:
   lint:
     status: pass
@@ -232,6 +248,14 @@ verified_claims:
     exit_code: 0
     scope: 'project'
     category: 'test_suite'
-pr_readiness: { status: pending, branch: '', branch_clean: false, ready_for_pr: false, evidence: [] }
+pr_readiness:
+  status: pass
+  branch: 'lucaschallamel/US-049-send-cue-no-proxy'
+  branch_clean: true
+  ready_for_pr: true
+  evidence:
+    - 'All work committed at S9; only the S9 commit hash line follows, committed at S10'
+    - 'python3 -m unittest discover tests: 188 OK; uvx ruff@0.15.4 check: clean (S6)'
+    - 'Not pushed yet: push, PR and merge need Lucas at S10'
 bypasses: []
 notes: ''
