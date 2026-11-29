@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last Updated**: 2026-11-15
+**Last Updated**: 2026-11-29
 
 The plan and the delivery record for claude-speak (fork): story specs, the board and the COPPER
 pipeline trail. **Audience**: Lucas and the agents working on the fork.
@@ -9,8 +9,9 @@ pipeline trail. **Audience**: Lucas and the agents working on the fork.
 
 GitHub issues and milestones are the tracker and the place for discussion. Each issue has a story
 file here with the same number (`US-004` = issue #4, `SP-015` = #15), which holds the spec:
-acceptance criteria, technical requirements and settled decisions. The milestone overview is
-[../ROADMAP.md](../ROADMAP.md).
+acceptance criteria, technical requirements and settled decisions. A story can also live only
+here, with a local card and no issue (US-049 is the first). Its number is one no issue uses:
+#49 on GitHub is a pull request, not this story. The milestone overview is [../ROADMAP.md](../ROADMAP.md).
 
 ## Structure
 

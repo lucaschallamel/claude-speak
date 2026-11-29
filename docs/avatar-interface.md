@@ -9,7 +9,7 @@ avatar renders anything, captions and persona routing on the avatar side.
 **Related**: [README](../README.md) (`CLAUDE_SPEAK_PLAYER`, fork additions),
 [US-034](roadmap/backlog/US-034-avatar-integration-contract.md),
 [US-016 Personas](roadmap/backlog/US-016-personas.md).
-**Last updated**: 2026-11-28 (US-034).
+**Last updated**: 2026-11-29 (US-049: `/cue` never goes through a proxy).
 
 ## Two channels
 
@@ -20,7 +20,9 @@ avatar renders anything, captions and persona routing on the avatar side.
    the cue arrives with the audio it belongs to.
 2. **`POST <CLAUDE_SPEAK_AVATAR_URL>/cue`** with `{"mood": "...", "gesture": "..."}`, sent by
    the client for a cue with nothing to say. It is best effort, with a 1 s timeout, and only sent
-   when `CLAUDE_SPEAK_AVATAR_URL` is set.
+   when `CLAUDE_SPEAK_AVATAR_URL` is set. It never goes through a proxy: `http_proxy`, the
+   other proxy variables and macOS system proxy settings are ignored, so the avatar must be
+   reachable directly.
 
 ## How speech is cut into runs
 

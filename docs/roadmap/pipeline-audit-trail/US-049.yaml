@@ -1,0 +1,263 @@
+schema_version: 2
+story_id: US-049
+story_path: docs/roadmap/backlog/US-049-send-cue-never-uses-a-proxy.md
+feature_branch: lucaschallamel/US-049-send-cue-no-proxy
+worktree: ~/orca/workspaces/claude-speak/US-049-send-cue-no-proxy
+review_profile: lightweight
+change_surface:
+  code: true
+  docs: true
+  tests: true
+  architecture: false
+  security_sensitive: false
+  compliance_sensitive: false
+current_stage: S10_MERGE
+status: active
+status_reason: ''
+initiated_at: '2026-11-29T09:15:43Z'
+completed_at: ''
+stages:
+  S0_SELECT:
+    status: completed
+    completed_at: '2026-11-29T09:15:43Z'
+    evidence:
+      - 'Orca worktree US-049-send-cue-no-proxy on branch lucaschallamel/US-049-send-cue-no-proxy, cut from main ed8d65b (Orca branch name kept; it carries the story ID); driven from the agent-avatar session'
+      - 'Card created Ready (local only; GitHub #52 opened by mistake, closed as not planned with a pointer to US-049; Lucas 2026-11-29: "we only work with local kanbans")'
+      - 'Story status Ready -> In Progress; progress entry added; Kanban card TODO -> DOING'
+      - 'pipeline_validator audit at init: passed (6 of 6: US-004, US-005, US-006, US-030, US-031, US-034), exit 0'
+      - 'Review profile lightweight with fresh reviewers at S4, S5, S7 (Lucas, agent-avatar grilling 2026-11-29); security_sensitive false pending S1 (diff touches scripts/claude_speak.py, on the trust-boundary list)'
+    commit: 'S0 changes committed with S1'
+  S1_KICKOFF:
+    status: completed
+    completed_at: '2026-11-29T10:05:00Z'
+    reviewers:
+      - 'Delegated to /cu:story-kickoff (lightweight), author inline'
+    evidence:
+      - 'Kickoff artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-049-s1-kickoff.md'
+      - 'Challenge log: 5 entries (lightweight minimum 2), none open'
+      - 'Lucas 2026-11-29 (AskUserQuestion): 0.5.0 ships now with US-030, US-031, US-034, US-006, US-049; rest of milestone 3 ships as 0.6.0 (ROADMAP and memory bank at S8)'
+      - 'Lucas 2026-11-29 (AskUserQuestion): not security-sensitive; S5 records trust boundary touched, not security-sensitive'
+      - 'Story file updated: S1 progress entry, AC1 and AC2 refined, AC5 added (docs say /cue ignores proxies), decisions in Notes'
+    commit: '2991b30'
+  S2_PLAN:
+    status: completed
+    completed_at: '2026-11-29T10:20:00Z'
+    reviewers:
+      - 'Author inline (S2 is not delegated)'
+    evidence:
+      - 'Plan artefact: docs/roadmap/pipeline-audit-trail/artifacts/US-049-s2-plan.md'
+      - 'Chosen: per-call build_opener(ProxyHandler({})) in send_cue; 3 alternatives rejected (module-level opener, http.client, no_proxy env mutation)'
+      - 'What could go wrong: 6 risks with mitigations; red check before the fix proves the new test catches the bug'
+      - 'Deviation rule: S3 touches only claude_speak.py, test_client.py, README.md, avatar-interface.md, plugin.json'
+    commit: 'committed with S3'
+  S3_EXECUTE:
+    status: completed
+    completed_at: '2026-11-29T10:45:00Z'
+    reviewers:
+      - 'Author self-review against AC1-AC5'
+    evidence:
+      - 'Red check: CueTest.test_cue_bypasses_a_proxy run before the fix: FAILED (cue lost to dead proxy http://127.0.0.1:1)'
+      - 'AC1: scripts/claude_speak.py send_cue opens through build_opener(ProxyHandler({})), built per call'
+      - 'AC2: new real-server test passes after the fix; 3 cue patches moved from urlopen to build_opener (CueTest x2, LanesTest.cued); no urlopen patch left'
+      - 'AC3: git diff main -- scripts/server.py empty'
+      - 'AC4: .claude-plugin/plugin.json 0.4.0 -> 0.5.0'
+      - 'AC5: one sentence each in README.md (Avatar cues) and docs/avatar-interface.md (/cue item)'
+      - 'python3 -m unittest discover tests: Ran 188 tests, OK (exit 0)'
+      - 'uvx ruff@0.15.4 check scripts tests: All checks passed'
+      - 'claude plugin validate .: fails on the reserved plugin name claude-speak, pre-existing (same error on main ed8d65b), not caused by this story'
+      - 'Deviation log: none; only the 5 planned files changed'
+    commit: '257ccf4'
+  S4_CODE_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T11:15:00Z'
+    reviewed_commit: '257ccf40aed9f0ca5ae9a2109a67e03634a1b280'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/quality-review.md, fresh-context-review.md, story file, git diff main...257ccf4, CLAUDE.md and source files; no ADRs named; Verdict dictated: no'
+      - 'Author pass after the fresh report: no further findings'
+    evidence:
+      - 'Delegated to /cu:quality-review (fresh-context): PASS'
+      - 'Findings: 0 critical, 0 high, 0 medium, 2 low, 4 info (all fresh)'
+      - 'Fresh reviewer simulated a revert in memory: test_cue_bypasses_a_proxy FAILED, so the test catches the bug'
+      - 'User disposition (Lucas): "review, assess, mitigate all issues, findings and risks, if any, with precision and care"'
+      - 'Low 1 fixed: nothing-sent cue tests patch OpenerDirector.open, so a revert to urlopen is caught too'
+      - 'Low 2 fixed: test_cue_bypasses_a_system_proxy sends past a dead proxy from getproxies() (the macOS system-settings path); simulated revert fails both real-server tests (failures=2)'
+      - 'Info 3 fixed: README and avatar-interface name macOS system proxy settings'
+      - 'Info 4: ROADMAP 0.5.0/0.6.0 wording deferred to S8 as planned'
+      - 'Info 5: remote avatar behind a proxy out of scope (S1), documented'
+      - 'Info 6: uncommitted YAML hash line committed with the fixes'
+      - 'Ponytail review (Lucas asked, after S4): test_cue_bypasses_a_system_proxy is redundant: ProxyHandler({}) never calls getproxies(), so the env test already covers every proxy source. Lucas: mitigate all; the test was deleted (-9 lines). Low 2 now rests on urllib by construction plus the docs sentence'
+      - 'After ponytail fix: python3 -m unittest discover tests: Ran 188 tests, OK; ruff@0.15.4: All checks passed'
+      - 'After fixes: python3 -m unittest discover tests: Ran 189 tests, OK; ruff@0.15.4: All checks passed'
+    commit: '1e03d254913ae09ad3afb5ad6ee935fc002cde67'
+  S5_ARCH_SEC_COMP_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T11:50:00Z'
+    reviewed_commit: 'f3385483a81ffbe3c06224d1beacabddd596f6f7'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/arch-review.md, fresh-context-review.md, story file, git diff main...f338548, CLAUDE.md, docs/avatar-interface.md, README.md and source files; no ADRs named; Verdict dictated: no'
+      - 'Author pass after the fresh report: no further findings'
+    evidence:
+      - 'Delegated to /cu:arch-review (fresh-context): PASS'
+      - 'Findings: 0 critical, 0 high, 0 medium, 2 low, 3 info (all fresh); risk register R1-R3 (all low impact)'
+      - 'trust boundary touched, not security-sensitive: scripts/claude_speak.py send_cue only stops routing a best-effort POST of two validated enum values (valid_cue) through a proxy; no new input read, no user or model text leaves the machine, TLS verification and redirect handling unchanged, hooks stay observe-only (Lucas, S1; fresh reviewer confirmed)'
+      - 'User disposition (Lucas): "review, assess, mitigate all issues, findings and risks, if any, with precision and care"'
+      - 'Low 1 / R1 (0.4.0 server cannot /quit, drops spoken cues until idle exit): mitigated by README:244-248 pkill line and the 0.5.0 update block keeping it once; pattern checked against the live installed 0.4.0 server: pgrep -fc matched 2 processes (uv wrapper and python), dev data dirs not matched'
+      - 'Low 2 / R3 (non-loopback avatar bypasses a corporate proxy): payload is two enum values; documented in README and docs/avatar-interface.md; loopback-only restriction not built (out of scope)'
+      - 'R2 (remote avatar only reachable through a proxy loses /cue): out of scope since S1, documented'
+      - 'Info 3-5: no action (TLS and redirects as before, stdlib only, hook path untouched, tests prove the bypass)'
+      - 'No code change needed at S5'
+    commit: 'no changes (S5 record committed with S6)'
+  S6_TEST_QUALITY_VERIFY:
+    status: completed
+    completed_at: '2026-11-29T12:05:00Z'
+    reviewers:
+      - 'Delegated to /cu:qa-gate, adapted to this project (no npm, pytest or prettier): unittest, pinned ruff, story validator, pipeline audit'
+    evidence:
+      - 'qa-gate: PASS at f3385483a81ffbe3c06224d1beacabddd596f6f7'
+      - 'Gate 1 unit tests: 188 OK, exit 0'
+      - 'Gate 2 lint: ruff@0.15.4 defaults and E4,E7,E9,F,I: All checks passed, exit 0'
+      - 'Gate 3 formatting: not applicable (no formatter configured in the project)'
+      - 'Gate 4 story validator: all pass, exit 0'
+      - 'Pipeline audit 7/7; claude plugin validate exit 1 pre-existing (reserved name, same on main), not counted as a gate of this story'
+    commit: '97740a5'
+  S7_CRITICAL_REVIEW:
+    status: completed
+    completed_at: '2026-11-29T12:30:00Z'
+    reviewed_commit: '22b83e87b4078027a260aee51d132aef046bb34d'
+    reviewers:
+      - 'Fresh reviewer: general-purpose subagent; inputs: commands/dod-verify.md, definition-of-done.md, fresh-context-review.md, story file, git diff main...22b83e8, pipeline_validator status output, CLAUDE.md and source files; no ADRs named; Verdict dictated: no'
+      - 'Author pass after the fresh report'
+    evidence:
+      - 'Delegated to /cu:dod-verify (fresh-context): PASS'
+      - 'AC1 PASS scripts/claude_speak.py:635; AC2 PASS tests/test_client.py:119-126 (in-memory revert makes it fail); AC3 PASS scripts/server.py:159 untouched; AC4 PASS .claude-plugin/plugin.json:3; AC5 PASS README.md:212-214, docs/avatar-interface.md:23-25'
+      - 'DoD: 21 PASS, 2 WARN (DS3 readme_review and VC3 ready_for_pr, closure fields due at S8/S9), 5 SKIP (CQ7 advisory, DS5 no CHANGELOG, CR3 not security-sensitive, VC4 rollback, story Done/card DONE post-merge)'
+      - 'Fresh reviewer re-ran: 188 tests OK; ruff@0.15.4 clean; git status clean'
+      - 'Findings: 1 low (closure fields pending, set at S8/S9), 2 info'
+      - 'User standing disposition (Lucas): mitigate all issues, findings and risks'
+      - 'Info 3 fixed: story overview now lists every story in 0.5.0 (US-030, US-031, US-034, US-006, US-049); git log 85694da..main shows only doc commits for US-005 and US-009'
+      - 'Info 2: remote avatar behind a proxy out of scope since S1, documented'
+      - 'Challenge log (lightweight, 2 perspectives): [User] Will cues reach the avatar right after updating? Only once the 0.4.0 server is gone: the 0.5.0 update block keeps the pkill line, checked against the live server at S5. resolved. [Maintainer] Does the early 0.5.0 leave the roadmap wrong? Yes until S8: ROADMAP and memory bank get 0.5.0 now, rest of milestone 3 as 0.6.0 (Lucas S1). resolved at S8'
+    commit: '1183fd3'
+  S8_CAPTURE:
+    status: completed
+    completed_at: '2026-11-29T19:34:00Z'
+    reviewers:
+      - 'Claude Code (capture, /cu:dev-journal + /cu:memory-update + /cu:readme-update invoked in order)'
+    evidence:
+      - 'docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md'
+      - '/cu:memory-update: activeContext.md (current work, phase, US-049 session block, next steps 0.5.0 and 0.6.0), progress.md (works, milestone 3 line, decision log), systemPatterns.md (/cue never through a proxy); US-006 block appended verbatim to archive/activeContext-archive.md before removal'
+      - 'check-memory-bank-consistency.py (COPPER_DOCS_ROOT=.): PASS exit 0; prune-memory-bank.py --check: live files pruned, size budget not checked (no budget table readable)'
+      - 'ROADMAP.md: milestone 3 heading "release 0.5.0 now, the rest as 0.6.0", release note line, US-049 listed [/]'
+      - '/cu:readme-update: README.md current (proxy sentence at 212-214, pkill line at 246-248); docs/dev-journal/README.md current; docs/roadmap/README.md notes local-only stories and that GitHub #49 is a PR, not US-049'
+      - 'Story progress entries reordered newest first (matches US-006) and S8 entry added'
+    commit: 'dbf3b9b'
+  S9_CLOSE:
+    status: completed
+    completed_at: '2026-11-29T19:45:00Z'
+    evidence:
+      - '/cu:story-update: AC1-AC5 each carry their evidence (path:line, commit); S9 progress entry added; status stays In Progress (Done, card DONE and the ROADMAP line flip in the post-merge close PR)'
+      - '/cu:readme-update: nothing changed since the S8 review (README.md, docs/dev-journal/README.md, docs/roadmap/README.md); no further edit'
+      - 'Closure checklist items 3-8: journal on disk, memory bank changed in dbf3b9b, README change in dbf3b9b, close docs committed here, DoD verified at S7, 6 verified_claims recorded'
+      - 'Tests 188 OK; pipeline audit 7/7; user-story-validator exit 0'
+      - 'origin/main moved: US-009 merged (PR #53, close PR #54). Merged origin/main into the branch (merge commit, no rewrite). Conflicts in ROADMAP.md, activeContext.md, progress.md resolved keeping both stories; the US-006 block both branches archived kept once; US-009 added to every current 0.5.0 list (ROADMAP, memory bank, story, journal); story AC evidence line numbers updated'
+      - 'After the merge: python3 -m unittest discover tests: Ran 210 tests, OK; uvx ruff@0.15.4 check --no-cache scripts tests: All checks passed!; plugin.json and hooks.json parse'
+    commit: '9df4103'
+  S10_MERGE: { status: pending, completed_at: '', evidence: [], commit: '' }
+closure_checks:
+  backlog_status: { status: pending, reason: '' }
+  board_status: { status: pending, reason: '' }
+  dev_journal:
+    status: pass
+    reason: 'docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md'
+  memory_bank:
+    status: pass
+    reason: 'activeContext, progress, systemPatterns updated; US-006 block archived; consistency check PASS'
+  readme_review:
+    status: pass
+    reason: '3 READMEs reviewed; docs/roadmap/README.md updated (local-only stories), README.md and docs/dev-journal/README.md already current'
+  commit_evidence:
+    status: pass
+    reason: 'Every completed stage records a commit; conventional commits on the branch (2991b30 .. S9)'
+  pr_readiness:
+    status: pass
+    reason: 'Branch clean, up to date with origin/main, 210 tests OK, S0-S9 verified; PR at S10'
+  pr_creation: { status: pending, reason: 'Created at S10 after all close docs committed and pushed' }
+  deliverables_resolved:
+    status: pass
+    reason: 'send_cue fix, real-socket test, mocked tests on OpenerDirector.open, README and avatar-interface.md lines, 0.5.0 bump, ROADMAP and memory bank on 0.5.0 and 0.6.0, journal; remote avatar behind a proxy out of scope and documented'
+  dod_verified:
+    status: pass
+    reason: 'S7 fresh DoD verification PASS (21 pass, 0 fail, 2 warn, 5 skip) on 22b83e8; both warnings (readme_review, ready_for_pr) closed at S8 and S9'
+quality_gates:
+  lint:
+    status: pass
+    evidence: 'uvx ruff@0.15.4 check --no-cache scripts tests (defaults) and --select E4,E7,E9,F,I: All checks passed! (at f338548); py_compile ok on claude_speak.py, server.py, test_client.py; plugin.json and hooks.json parse'
+  unit_tests:
+    status: pass
+    evidence: 'python3 -m unittest discover tests: Ran 188 tests, OK, exit 0 (at f338548); local env matches CI (numpy 2.5.4, no kokoro_onnx)'
+  integration_tests:
+    status: pass
+    evidence: 'CueTest.test_cue_bypasses_a_proxy: real HTTP server on 127.0.0.1 with a dead http_proxy/HTTP_PROXY; fails on a simulated revert to the default opener, passes with the fix'
+  functional_tests:
+    status: not_applicable
+    evidence: 'No live avatar run: the avatar side (agent-avatar US-003) is not deployed; the real-server test exercises the same /cue POST end to end'
+  docs_quality:
+    status: not_applicable
+    evidence: 'No markdown/JSON formatter in the project (no package.json or prettier config). README.md and docs/avatar-interface.md sentences reviewed at S4 and S5'
+  validators:
+    status: pass
+    evidence: 'user-story-validator.py docs/roadmap/backlog/: all pass, exit 0; pipeline_validator audit: 7/7 pass; verify S0-S5: pass. claude plugin validate exits 1 on the reserved plugin name claude-speak, same on main ed8d65b (pre-existing, not this story)'
+verified_claims:
+  - claim: 'Unit test suite passes'
+    command: 'python3 -m unittest discover tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+  - claim: 'Python lint passes (pinned ruff)'
+    command: 'uvx ruff@0.15.4 check --no-cache scripts tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'Python lint passes with import and error rules'
+    command: 'uvx ruff@0.15.4 check --no-cache --select E4,E7,E9,F,I scripts tests'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'lint'
+  - claim: 'All backlog stories pass validation'
+    command: 'python3 user-story-validator.py docs/roadmap/backlog/'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+  - claim: 'Pipeline corpus audit passes (7/7)'
+    command: 'python3 pipeline_validator.py audit --root .'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'validator'
+  - claim: 'New proxy test fails without the fix (red check)'
+    command: 'python3 scratchpad/red.py (build_opener patched to the default proxy opener): failures=1 is the expected result; the script itself exits 0'
+    expected: 'exit_code=0'
+    actual: 'exit_code=0'
+    exit_code: 0
+    scope: 'project'
+    category: 'test_suite'
+pr_readiness:
+  status: pass
+  branch: 'lucaschallamel/US-049-send-cue-no-proxy'
+  branch_clean: true
+  ready_for_pr: true
+  evidence:
+    - 'All work committed at S9; only the S9 commit hash line follows, committed at S10'
+    - 'python3 -m unittest discover tests: 210 OK after merging origin/main; uvx ruff@0.15.4 check: clean'
+    - 'Not pushed yet: push, PR and merge need Lucas at S10'
+bypasses: []
+notes: ''

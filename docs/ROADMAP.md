@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last Updated**: 2026-11-16
+**Last Updated**: 2026-11-29
 
 **Purpose**: the milestones and their stories. **Audience**: Lucas and the agents working on claude-speak. GitHub [milestones](https://github.com/lucaschallamel/claude-speak/milestones) and issues are the tracker; each story's spec is in [roadmap/backlog/](roadmap/backlog/), and its live status is on the [Kanban board](roadmap/KANBAN.md).
 
@@ -23,14 +23,17 @@ Never talk over Lucas. Shipped as v0.4.0 (2026-11-15).
 - [x] [US-004](roadmap/backlog/US-004-instant-replay-and-global-stop-replay.md) ([#4](https://github.com/lucaschallamel/claude-speak/issues/4)): Instant replay and global stop/replay hotkeys
 - [x] [US-005](roadmap/backlog/US-005-priority-lanes.md) ([#5](https://github.com/lucaschallamel/claude-speak/issues/5)): Priority lanes: urgent speech preempts chatty speech
 
-## 3 Smarter speech (next: release 0.5.0)
+## 3 Smarter speech (release 0.5.0 now, the rest as 0.6.0)
 
 Say what matters, when it matters, and keep the plumbing honest.
+
+Release 0.5.0 ships early (decision of 2026-11-29, US-049) with everything merged since 0.4.0: US-030, US-031, US-006, US-009 from this milestone, US-034 from milestone 4, and US-049. The stories still open below ship as 0.6.0.
 
 - [x] [US-030](roadmap/backlog/US-030-restart-a-stale-server-after-a.md) ([#30](https://github.com/lucaschallamel/claude-speak/issues/30)): Restart a stale server after a plugin update
 - [x] [US-031](roadmap/backlog/US-031-settings-drift-test.md) ([#31](https://github.com/lucaschallamel/claude-speak/issues/31)): Settings drift test
 - [x] [US-006](roadmap/backlog/US-006-speak-permission-prompts-and-alert-the.md) ([#6](https://github.com/lucaschallamel/claude-speak/issues/6)): Speak permission prompts and alert the avatar
 - [x] [US-009](roadmap/backlog/US-009-verbosity-levels-and-skipping-trivial-replies.md) ([#9](https://github.com/lucaschallamel/claude-speak/issues/9)): Skip trivial replies
+- [/] [US-049](roadmap/backlog/US-049-send-cue-never-uses-a-proxy.md) (local card, no issue): `send_cue` never uses a proxy; release 0.5.0
 - [ ] [US-032](roadmap/backlog/US-032-mute-one-session-not-all.md) ([#32](https://github.com/lucaschallamel/claude-speak/issues/32)): Mute one session, not all
 - [ ] [US-007](roadmap/backlog/US-007-pronounce-code-identifiers-and-paths-as.md) ([#7](https://github.com/lucaschallamel/claude-speak/issues/7)): Pronounce code identifiers and paths as words
 - [ ] [US-033](roadmap/backlog/US-033-session-lifecycle.md) ([#33](https://github.com/lucaschallamel/claude-speak/issues/33)): Session lifecycle: state registry, SessionEnd cleanup, log rotation

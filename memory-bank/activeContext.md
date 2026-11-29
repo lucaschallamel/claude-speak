@@ -7,14 +7,32 @@
 
 ## Currently working on
 
-Nothing in flight. US-009 merged as PR #53 (69153d5) on 2026-11-29 and closed; next story per
-`docs/ROADMAP.md` (milestone 3).
+US-049 (`send_cue` never uses a proxy; release 0.5.0): S0-S9 done in the Orca worktree
+`US-049-send-cue-no-proxy`, main (with US-009) merged in; S10 (push, PR, merge) next.
 
 ## Current phase
 
-Milestone 2 Quiet shipped as v0.4.0 (2026-11-15). Milestone 3 Smarter speech (release 0.5.0) is
-under way: US-030 and US-031 merged (2026-11-20). US-034, the first story of milestone 4
-Characters, was taken next (2026-11-28); order in `docs/ROADMAP.md`.
+Milestone 2 Quiet shipped as v0.4.0 (2026-11-15). Release 0.5.0 ships early with US-049: it
+carries US-030, US-031, US-006, US-009 (milestone 3), US-034 (milestone 4) and US-049 (decision
+of 2026-11-29). The rest of milestone 3 Smarter speech ships as 0.6.0; order in `docs/ROADMAP.md`.
+
+## Session 2026-11-29: US-049 , send_cue never uses a proxy; release 0.5.0
+
+- **Focus**: eighth story through `/cu:pipe` (lightweight profile), S0-S8 in the Orca worktree
+  `US-049-send-cue-no-proxy`; local card only, no GitHub issue. Fresh reviews at S4, S5, S7 and
+  one ponytail review; every finding mitigated at Lucas's request.
+- **Delivered**: `send_cue` posts through `build_opener(ProxyHandler({}))`, so `http_proxy`, the
+  other proxy variables and macOS system proxy settings no longer swallow a cue; README and
+  `docs/avatar-interface.md` say so. `plugin.json` is 0.5.0. A real-socket test with a dead proxy
+  fails on the old code; the mocked tests patch `OpenerDirector.open` so a revert to `urlopen` is
+  caught. 210 tests after merging main (US-009).
+- **Key decisions**: 0.5.0 ships now with US-030, US-031, US-034, US-006 and US-049 (US-009 merged first, so it ships too); the rest of
+  milestone 3 ships as 0.6.0 (Lucas, S1). Not security-sensitive (Lucas, S1). A remote avatar
+  behind a proxy is out of scope. Opener built per call, not at import (hooks start fast).
+- **Learnings**: `urlopen` and a custom opener share only `OpenerDirector`; mock there when a test
+  must notice which opener runs. A 0.4.0 server cannot `/quit`: the README `pkill` pattern was
+  checked against the live installed server before the bump.
+- **Journal**: [2026-11-29-us-049-send-cue-no-proxy](../docs/dev-journal/2026/11/2026-11-29-us-049-send-cue-no-proxy.md)
 
 ## Session 2026-11-29: US-009 , skip trivial replies
 
@@ -37,8 +55,10 @@ Characters, was taken next (2026-11-28); order in `docs/ROADMAP.md`.
 
 ## Next steps
 
-- [ ] 0.5.0 release (end of milestone 3): bump `plugin.json`, keep `pkill` once in the update
-      block for the 0.4.x server, then `claude-speak status` across a real 0.5.0 to 0.5.x update.
+- [/] 0.5.0 release (US-049): `plugin.json` bumped on the branch. After the merge, Lucas updates the installed plugin only after agent-avatar US-003
+      is deployed, runs the `pkill` line once, then `claude-speak status` across a real 0.5.0 to
+      0.5.x update.
+- [ ] 0.6.0: the rest of milestone 3 (#32, #7, #33, then #35, #37, #12).
 - [x] US-034: merged as PR #45 (d26b54a), CI 4/4 green; closed. The 0.5.0 release notes repeat
       the custom-player change (no `CLAUDE_SPEAK_*` in the player env).
 - [ ] agent-avatar #16: avatar-play forwards mood and gesture from the player env; until then

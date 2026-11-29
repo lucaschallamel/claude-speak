@@ -25,14 +25,17 @@
   sentence alone (first audio about 0.6-0.8 s after the dialog).
 - Merged to main (US-009, PR #53, 2026-11-29): a bare acknowledgement ("Done.", "OK", "Got it.")
   after a turn with no tool call is not spoken; tool turns, "Yes"/"No" and urgent speech always are.
-- 209 unit tests (17 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
+- On the US-049 branch (2026-11-29): the client's `/cue` post never goes through a proxy;
+  `plugin.json` is 0.5.0.
+- 210 unit tests (17 need numpy: CI runs them on the 3.13 jobs, the 3.10 jobs skip them), CI on
   Linux and macOS.
 
 ## Milestones
 
 - [x] 1 Foundation: v0.3.3 (2026-11-07), PRs #17, #18, #19.
 - [x] 2 Quiet: v0.4.0 (2026-11-15), PRs #20, #21, #23, #26.
-- [ ] 3 Smarter speech, next (release 0.5.0): #30, #31, #6, #9, #32, #7, #33, then #35, #37, #12.
+- [ ] 3 Smarter speech: #30, #31, #6, #9 ship in 0.5.0 (with #34 and US-049, decision of
+  2026-11-29); #32, #7, #33, then #35, #37, #12 ship as 0.6.0.
 - [ ] 4 Characters, after 3: #34, #36, #13, #16 (agent-avatar Foundation is done).
 - Parked: #8, #10, #14. Cut (not planned): #11, #15. Order and reasons: backlog review of
   2026-11-16 in `docs/ROADMAP.md` and each story file.
@@ -48,6 +51,12 @@
   status line can pass 2.5 s (Kokoro synthesis slows); met on a quiet machine (US-005 decision 23).
 
 ## Decision log
+
+- 2026-11-29 (US-049): release 0.5.0 now with US-030, US-031, US-034, US-006, US-009 and US-049; the
+  rest of milestone 3 as 0.6.0 (Lucas, S1; US-009 merged first, so it ships too). `send_cue` never
+  uses a proxy (`ProxyHandler({})`, built per call); the model download keeps proxy support; a
+  remote avatar behind a proxy is out of scope; not security-sensitive. Every S4, S5, S7 and
+  ponytail finding mitigated (Lucas).
 
 - 2026-11-28/29 (US-006): speak permission prompts from an observe-only `PermissionRequest`
   hook, not `Notification` (6 s late, no tool name); other notification types to US-047 (#47);
