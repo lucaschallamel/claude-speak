@@ -295,6 +295,12 @@ class TrivialReplyTest(unittest.TestCase):
                          f"`{word}`", f"{word} ✅", f"👍 {word}..."):
                 self.assertTrue(cs.is_trivial(text), text)
 
+    def test_long_text_is_not_trivial_and_stays_fast(self):
+        start = time.monotonic()
+        self.assertFalse(cs.is_trivial("done" + "1, " * 5000 + "done"))  # 15k chars
+        self.assertFalse(cs.is_trivial("✅" * 39 + " ok"))  # over the cap with its dressing
+        self.assertLess(time.monotonic() - start, 0.5)
+
     def test_answers_and_longer_replies_are_not(self):
         for text in ("Yes.", "No.", "Done, the tests pass.", "OK. I also fixed the import.",
                      "Got it, thanks for the log.", "Not done.", "Port 8080.", "", "✅"):
@@ -371,6 +377,13 @@ class TurnToolTest(unittest.TestCase):
                 {"type": "server_tool_use", "id": "s1", "name": "web_search", "input": {}}]}}
             path = self.write(tmp, [{"type": "summary"}, self.PROMPT, search, self.OK])
             self.assertTrue(cs.turn_used_tool(path))
+
+    def test_malformed_entry_counts_as_a_tool_turn(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for bad in ({"type": "user", "message": "a string"},
+                        {"type": "user", "message": {"content": 5}}):
+                path = self.write(tmp, [{"type": "summary"}, self.PROMPT, bad, self.OK])
+                self.assertTrue(cs.turn_used_tool(path), bad)
 
     def test_unreadable_transcript_counts_as_a_tool_turn(self):
         self.assertTrue(cs.turn_used_tool(Path("/nonexistent/t.jsonl")))

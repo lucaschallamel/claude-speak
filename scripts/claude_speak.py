@@ -124,12 +124,16 @@ def is_own_reply(text: str) -> bool:
 # after a quick question they are the answer.
 TRIVIAL_REPLIES = frozenset({"done", "ok", "okay", "got it", "noted", "sure", "will do",
                              "understood", "thanks"})
+# Longer text is never trivial; also keeps the trim regex, quadratic on a long run of
+# non-letters, off long replies.
+TRIVIAL_MAX_CHARS = 40
 
 
 def is_trivial(text: str) -> bool:
     """A bare acknowledgement such as "Done." or "**OK** 👍": markdown, emoji and punctuation
     around the words are ignored, words after them are not."""
-    return re.sub(r"^[^a-z]+|[^a-z]+$", "", text.lower()) in TRIVIAL_REPLIES
+    return (len(text) <= TRIVIAL_MAX_CHARS
+            and re.sub(r"^[^a-z]+|[^a-z]+$", "", text.lower()) in TRIVIAL_REPLIES)
 
 
 DEFAULTS = {
@@ -371,24 +375,23 @@ def turn_used_tool(transcript: Path) -> bool:
     long turn, which only tool output makes; an unreadable transcript counts as a tool
     turn too, so in doubt the reply is spoken."""
     try:
-        lines = _tail_lines(transcript)
-    except OSError:
+        prompt = False
+        for line in reversed(_tail_lines(transcript)):
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(entry, dict) or entry.get("isSidechain") or entry.get("isMeta"):
+                continue
+            if prompt:  # the entry just before the prompt
+                return _is_tool_step(entry)
+            if _is_user_prompt(entry):
+                prompt = True
+            elif _is_tool_step(entry):  # a tool call, or the result of one
+                return True
+        return not prompt
+    except (OSError, AttributeError, TypeError):  # unreadable or malformed: speak
         return True
-    prompt = False
-    for line in reversed(lines):
-        try:
-            entry = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(entry, dict) or entry.get("isSidechain") or entry.get("isMeta"):
-            continue
-        if prompt:  # the entry just before the prompt
-            return _is_tool_step(entry)
-        if _is_user_prompt(entry):
-            prompt = True
-        elif entry.get("type") == "assistant" and _is_tool_step(entry):
-            return True
-    return not prompt
 
 
 def maybe_interject(data: Path, session_id: str, transcript: Path, settings: dict, label: str) -> None:
