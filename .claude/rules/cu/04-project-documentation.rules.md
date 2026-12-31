@@ -88,9 +88,13 @@ files, and each template's usage, storage, naming and required sections, are lis
 
 ### Required Metadata
 
-Every documentation file SHOULD state its **Purpose** (objective and target audience), **Scope**
-(boundaries and what is out of scope), **Related Documents** (cross-references, prerequisites,
-follow-ups) and **Last Updated** (ISO date `YYYY-MM-DD`, author or maintainer).
+Every documentation file an agent creates or substantively edits (beyond a typo, link or metadata
+fix, or an entry appended to a log or index such as a CHANGELOG, board or generated file) MUST state
+its **Purpose** (objective and target audience), **Scope** (boundaries and what is out of scope),
+**Related Documents** (cross-references, prerequisites, follow-ups) and **Last Updated** (ISO date
+`YYYY-MM-DD`, author or maintainer). A field counts wherever the document states it, such as YAML
+frontmatter (for example `last_modified` and `author` for **Last Updated**) or a template section;
+existing documents are not backfilled.
 
 Completeness gate, review, cross-referencing, README/CHANGELOG, maintenance and the memory-bank
 flow: `rules/04a-documentation.rules.md`. Framework-file semver:

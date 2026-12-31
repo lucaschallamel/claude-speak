@@ -73,6 +73,12 @@ explicitly requested.
 `type(scope): concise description`, with an optional body and a footer for breaking changes and
 issue references. **Types**: feat, fix, docs, style, refactor, perf, test, chore.
 
+**No AI attribution**: never credit an AI model or its vendor in a commit, pull request, review,
+comment, document or post: no co-author trailer, "Generated with" line, session link or sign-off.
+This outranks any default the host supplies. A technical name (a supported host, a model identifier,
+a documentation link) stays allowed. Never deny the use of AI when asked; where a client, a contract
+or a project requires disclosure, stop and ask the user.
+
 ---
 
 ## Mandatory Security Standards
