@@ -19,14 +19,17 @@ always-on anchor is Rule 04.
 
 ### Completeness Quality Gate
 
-**Incomplete documentation is REJECTED** if missing:
+**Incomplete documentation is REJECTED** if it lacks a Rule 04 Required Metadata field (same reach
+as Rule 04: a document an agent creates or substantively edits, beyond a typo, link or metadata fix,
+with no backfill; an entry appended to a log or index is not a substantive edit; a field counts
+wherever the document states it, such as frontmatter or a template section):
 
-- [ ] Clear purpose statement
-- [ ] Defined scope and boundaries
-- [ ] Target audience identification
-- [ ] Last updated timestamp
-- [ ] Required template sections (if applicable)
-- [ ] Cross-references to related documents
+- [ ] **Purpose**: objective and target audience
+- [ ] **Scope**: boundaries and what is out of scope
+- [ ] **Related Documents**: cross-references, prerequisites, follow-ups
+- [ ] **Last Updated**: ISO date `YYYY-MM-DD`, author or maintainer
+
+Required template sections are checked under Rule 04 **[COM]**.
 
 ---
 
